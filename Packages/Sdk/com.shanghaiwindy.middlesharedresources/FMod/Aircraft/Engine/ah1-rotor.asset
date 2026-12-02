@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -491053474, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: ah1-rotor
+  m_EditorClassIdentifier: 
+  comment: 
+  runningEvent:
+    Guid:
+      Data1: 1782937054
+      Data2: 1319988079
+      Data3: -997725276
+      Data4: 610920766
+    Path: event:/aircraft/engines/ah1/rotor_ah1
+  runningInteriorEvent:
+    Guid:
+      Data1: -2131986734
+      Data2: 1278066474
+      Data3: 196537237
+      Data4: 158480672
+    Path: event:/aircraft/engines/ah1/rotor_ah1_cockpit
+  runningAIEvent:
+    Guid:
+      Data1: 974016481
+      Data2: 1296941985
+      Data3: 2034780051
+      Data4: 1462035606
+    Path: event:/aircraft/engines/heli/rotor_heli_ai

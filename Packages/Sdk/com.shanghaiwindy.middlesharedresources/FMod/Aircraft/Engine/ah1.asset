@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -491053474, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: ah1
+  m_EditorClassIdentifier: 
+  comment: 
+  runningEvent:
+    Guid:
+      Data1: 1089411773
+      Data2: 1143283687
+      Data3: 1824428215
+      Data4: 180112091
+    Path: event:/aircraft/engines/ah1/engine_ah1
+  runningInteriorEvent:
+    Guid:
+      Data1: -947569485
+      Data2: 1336300297
+      Data3: 1536587648
+      Data4: -376351693
+    Path: event:/aircraft/engines/ah1/engine_ah1_cockpit
+  runningAIEvent:
+    Guid:
+      Data1: -1333155704
+      Data2: 1180765115
+      Data3: 63877517
+      Data4: 1253005502
+    Path: event:/aircraft/engines/heli/engine_heli_ai
