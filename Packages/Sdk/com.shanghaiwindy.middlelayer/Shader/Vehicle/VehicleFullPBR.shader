@@ -318,6 +318,9 @@ Shader "WindyVerse/Vehicle/FullPBR"
 
         struct VehicleSurface
         {
+            #ifdef VEHICLE_TRANSPARENT_PBR
+                half opacity;
+            #endif
             half3 albedo;
             half3 normalTS;
             half metallic;
@@ -354,7 +357,8 @@ Shader "WindyVerse/Vehicle/FullPBR"
         {
             // Track scroll rides the base UV only; camo and dirt stay pinned to the mesh.
             float2 uvBase = uv + _TrackOffset.xy;
-            half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvBase).rgb;
+            half4 baseSample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvBase);
+            half3 albedo = baseSample.rgb;
 
             // Fetched before the camo branch: paint coverage now rewrites metallic and
             // smoothness, and the wear term reads the same occlusion channel.
@@ -437,6 +441,9 @@ Shader "WindyVerse/Vehicle/FullPBR"
             #endif
 
             VehicleSurface surface;
+            #ifdef VEHICLE_TRANSPARENT_PBR
+                surface.opacity = baseSample.a * _BaseColor.a;
+            #endif
             surface.albedo = saturate(_BaseColor.rgb * albedo);
             #ifdef _ENABLE_NORMAL
                 surface.normalTS = half3(UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvBase)));
@@ -593,7 +600,11 @@ Shader "WindyVerse/Vehicle/FullPBR"
             half3 viewDirWS = half3(GetWorldSpaceNormalizeViewDir(input.positionWS));
 
             half3 color = ShadeSimplePBR(surface, normalWS, viewDirWS, input.vertexSH);
-            return half4(WindyGuardOutput(WindyMixFog(color, input.normalWSAndFog.w) * WINDY_Exposure), 1.0);
+            half opacity = 1.0;
+            #ifdef VEHICLE_TRANSPARENT_PBR
+                opacity = surface.opacity;
+            #endif
+            return half4(WindyGuardOutput(WindyMixFog(color, input.normalWSAndFog.w) * WINDY_Exposure), opacity);
         }
         #endif
 

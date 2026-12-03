@@ -393,6 +393,13 @@ local MaterialConfig = {}
 
 return MaterialConfig
 
+---襟翼档位。
+---Flap lever position.
+---@class ShanghaiWindy.Core.FlapType
+local FlapType = {}
+
+return FlapType
+
 ---雷达工作模式：关机、搜索、单目标跟踪、格斗、边扫边跟。
 ---Radar work mode: off, search, single-target track, dogfight (auto-lock), track while scan.
 ---@class ShanghaiWindy.Core.ERadarWorkMode
@@ -491,8 +498,8 @@ return CaptureZoneTask
 ---基本初始化系统类，用于游戏任何载具的基本初始化。该类实现了 IDynamicDataPatchable 接口和 IIndex 接口。
 ---The BaseInitSystem class is used for basic initialization of any vehicle. This class implements the IDynamicDataPatchable and IIndex interfaces.
 ---@class ShanghaiWindy.Core.BaseInitSystem
----@field basePawn ShanghaiWindy.Core.IPawn @基础玩家状态类，用于处理玩家状态的改变，如受到伤害、击中反弹等事件。             Base player state class for handling changes in player states such as taking damage, ricocheting hits, etc.
----@field equipmentBuffDataList System.Collections.Generic.List`1[ShanghaiWindy.Core.EquipmentBuffData] @装备 Buff 数据列表             Equipment Buff Data List
+---@field basePawn ShanghaiWindy.Core.IPawn @基础玩家状态类，用于处理玩家状态的改变，如受到伤害、击中反弹等事件。 Base player state class for handling changes in player states such as taking damage, ricocheting hits, etc.
+---@field equipmentBuffDataList System.Collections.Generic.List`1[ShanghaiWindy.Core.EquipmentBuffData] @装备 Buff 数据列表 Equipment Buff Data List
 ---@field OnVehicleLoaded UnityEngine.Events.UnityEvent
 ---@field OnVehiclePreLoaded UnityEngine.Events.UnityEvent
 ---@field OnVehicleDestroyed UnityEngine.Events.UnityEvent
@@ -541,15 +548,15 @@ return EIconPosition
 ---战斗玩家数据
 ---Battle Player
 ---@class ShanghaiWindy.Core.AbstractBattlePlayer
----@field Uid System.Int32 @唯一 Id             Uid
----@field NickName System.String @昵称             Nick name
----@field AvatarInfo ShanghaiWindy.Core.ClientAvatarInfo @角色头像             Avatar
----@field VehicleInfo ShanghaiWindy.Core.VehicleInfo @载具信息             Vehicle Info
----@field Vehicle ShanghaiWindy.Core.BaseInitSystem @载具（主单位，只由带 Life 计分的单位写入）             Vehicle (the primary unit; only units scoring a Life write it)
+---@field Uid System.Int32 @唯一 Id Uid
+---@field NickName System.String @昵称 Nick name
+---@field AvatarInfo ShanghaiWindy.Core.ClientAvatarInfo @角色头像 Avatar
+---@field VehicleInfo ShanghaiWindy.Core.VehicleInfo @载具信息 Vehicle Info
+---@field Vehicle ShanghaiWindy.Core.BaseInitSystem @载具（主单位，只由带 Life 计分的单位写入） Vehicle (the primary unit; only units scoring a Life write it)
 ---@field Info System.Object
----@field OnVehicleLoaded UnityEngine.Events.UnityEvent
----@field OnVehicleDestroyed UnityEngine.Events.UnityEvent
----@field OnGameObjectDestroyed UnityEngine.Events.UnityEvent
+---@field OnVehicleLoaded UnityEngine.Events.UnityEvent @载具生成回调 On vehicle loaded callback
+---@field OnVehicleDestroyed UnityEngine.Events.UnityEvent @载具被击毁回调 On vehicle destroyed callback
+---@field OnGameObjectDestroyed UnityEngine.Events.UnityEvent @载具物体被删除回调 On vehicle gameobject removed callback
 ---@field IsAlive System.Boolean
 local AbstractBattlePlayer = {}
 
@@ -602,18 +609,18 @@ local UIEnum = {}
 return UIEnum
 
 ---@class ShanghaiWindy.Core.TankFire
----@field canControl System.Boolean @是否可控制             Can Control
----@field useGravity System.Boolean @使用重力             Use Gravity
----@field projectile ShanghaiWindy.Core.ProjectileManager @投射物管理器             Projectile Manager
----@field fireTransforms System.Collections.Generic.List`1[ShanghaiWindy.Core.TankFireTransformInstance] @开火位置             Tank Fire Transforms
+---@field canControl System.Boolean @是否可控制 Can Control
+---@field useGravity System.Boolean @使用重力 Use Gravity
+---@field projectile ShanghaiWindy.Core.ProjectileManager @投射物管理器 Projectile Manager
+---@field fireTransforms System.Collections.Generic.List`1[ShanghaiWindy.Core.TankFireTransformInstance] @开火位置 Tank Fire Transforms
 ---@field mainBody UnityEngine.Transform
 ---@field fireRecoilPoint UnityEngine.Transform
 ---@field attachedRigidbody UnityEngine.Rigidbody
 ---@field isAutoCalculateGravity System.Boolean
 ---@field isExtraTurret System.Boolean
----@field ffPoint UnityEngine.Transform
----@field fireEffectPoint UnityEngine.Transform
----@field gunDym UnityEngine.Transform
+---@field ffPoint UnityEngine.Transform @炮弹生成点 Transform FF Point Transform
+---@field fireEffectPoint UnityEngine.Transform @射击特效点 Transform Fire Effect Point Transform
+---@field gunDym UnityEngine.Transform @Gun Transform
 local TankFire = {}
 
 return TankFire
@@ -622,20 +629,20 @@ return TankFire
 ---Tank Initialization System
 ---@class ShanghaiWindy.Core.VehicleInitSystem
 ---@field groundType ShanghaiWindy.Core.EGroundControlType @载具类型
----@field InstanceMesh UnityEngine.GameObject @实例网格             Instance Mesh
----@field vehicleTextData ShanghaiWindy.Core.VehicleTextData @车辆文本数据             Vehicle Text Data
----@field referenceManager ShanghaiWindy.Core.VehicleComponentsReferenceManager @车辆组件引用管理器             Vehicle Components Reference Manager
----@field diyReferenceManager ShanghaiWindy.Core.DIYVehicleComponentsReferenceManager @DIY 车辆组件引用管理器             DIY Vehicle Components Reference Manager
----@field vehicleComponents ShanghaiWindy.Core.VehicleComponents @车辆组件集合             Vehicle Components Collection
----@field thinkLogic ShanghaiWindy.Core.BotLogic @机器人逻辑             Bot Logic
----@field vehicleRemoveManagerModule ShanghaiWindy.Core.VehicleRemoveManagerModule @车辆移除管理模块             Vehicle Remove Manager Module
----@field basePawn ShanghaiWindy.Core.IPawn @基础玩家状态类，用于处理玩家状态的改变，如受到伤害、击中反弹等事件。             Base player state class for handling changes in player states such as taking damage, ricocheting hits, etc.
----@field equipmentBuffDataList System.Collections.Generic.List`1[ShanghaiWindy.Core.EquipmentBuffData] @装备 Buff 数据列表             Equipment Buff Data List
----@field CurEngineParam ShanghaiWindy.Core.TankControllerParameter
----@field CurMainTankFireParam ShanghaiWindy.Core.TankFireParameter
----@field CurMainTurretParam ShanghaiWindy.Core.TurretParameter
----@field CurPlayerStateParam ShanghaiWindy.Core.PlayerStateParameter
----@field CurWaterPassiveParam ShanghaiWindy.Core.Data.PassiveWaterInteractParameter
+---@field InstanceMesh UnityEngine.GameObject @实例网格 Instance Mesh
+---@field vehicleTextData ShanghaiWindy.Core.VehicleTextData @车辆文本数据 Vehicle Text Data
+---@field referenceManager ShanghaiWindy.Core.VehicleComponentsReferenceManager @车辆组件引用管理器 Vehicle Components Reference Manager
+---@field diyReferenceManager ShanghaiWindy.Core.DIYVehicleComponentsReferenceManager @DIY 车辆组件引用管理器 DIY Vehicle Components Reference Manager
+---@field vehicleComponents ShanghaiWindy.Core.VehicleComponents @车辆组件集合 Vehicle Components Collection
+---@field thinkLogic ShanghaiWindy.Core.BotLogic @机器人逻辑 Bot Logic
+---@field vehicleRemoveManagerModule ShanghaiWindy.Core.VehicleRemoveManagerModule @车辆移除管理模块 Vehicle Remove Manager Module
+---@field basePawn ShanghaiWindy.Core.IPawn @基础玩家状态类，用于处理玩家状态的改变，如受到伤害、击中反弹等事件。 Base player state class for handling changes in player states such as taking damage, ricocheting hits, etc.
+---@field equipmentBuffDataList System.Collections.Generic.List`1[ShanghaiWindy.Core.EquipmentBuffData] @装备 Buff 数据列表 Equipment Buff Data List
+---@field CurEngineParam ShanghaiWindy.Core.TankControllerParameter @当前引擎参数 Current Engine Parameter
+---@field CurMainTankFireParam ShanghaiWindy.Core.TankFireParameter @当前主坦克火力参数 Current Main Tank Fire Parameter
+---@field CurMainTurretParam ShanghaiWindy.Core.TurretParameter @当前主炮塔参数 Current Main Turret Parameter
+---@field CurPlayerStateParam ShanghaiWindy.Core.PlayerStateParameter @当前玩家状态参数 Current Player State Parameter
+---@field CurWaterPassiveParam ShanghaiWindy.Core.Data.PassiveWaterInteractParameter @水体被动交互参数 Water Passive Interact Parameter
 ---@field OnVehicleLoaded UnityEngine.Events.UnityEvent
 ---@field OnVehiclePreLoaded UnityEngine.Events.UnityEvent
 ---@field OnVehicleDestroyed UnityEngine.Events.UnityEvent
@@ -655,36 +662,36 @@ return VehicleInitSystem
 ---车辆组件
 ---Vehicle Components
 ---@class ShanghaiWindy.Core.VehicleComponents
----@field multiInputWrapper ShanghaiWindy.Core.MultiInputWrapperManageComponent @多输入映射管理组件             Multi Input Mapping Manage Component
----@field trackController ShanghaiWindy.Core.TrackController @坦克履带控制器             Tank Track Controller
----@field playerCamera ShanghaiWindy.Core.VehicleCameraPlugin @玩家相机控制器             Player Camera Controller
----@field mainCamera UnityEngine.Camera @主相机             Main Camera
----@field mainTankFireIndex ShanghaiWindy.Core.PropValue`1[System.Int32] @主坦克火力索引             Main Tank Fire Index
----@field tankfireList ShanghaiWindy.Core.ObservedList`1[ShanghaiWindy.Core.TankFire] @坦克火力列表             Tank Fire List
----@field indexTankFireMap System.Collections.Generic.Dictionary`2[System.Int64,ShanghaiWindy.Core.TankFire] @坦克火力索引与火力的映射             Tank Fire Index and Fire Mapping
----@field selfExplosionList System.Collections.Generic.List`1[ShanghaiWindy.Core.VehicleSelfExplosionFireSystem] @自爆火力系统列表             Vehicle Self-Explosion Fire System List
----@field turretControllerList ShanghaiWindy.Core.ObservedList`1[ShanghaiWindy.Core.TurretController] @炮塔控制器列表             Turret Controller List
----@field identity ShanghaiWindy.Core.Identity @身份信息             Identity
----@field baseVehiclePawn ShanghaiWindy.Core.IVehiclePawn @坦克状态             Tank State
+---@field multiInputWrapper ShanghaiWindy.Core.MultiInputWrapperManageComponent @多输入映射管理组件 Multi Input Mapping Manage Component
+---@field trackController ShanghaiWindy.Core.TrackController @坦克履带控制器 Tank Track Controller
+---@field playerCamera ShanghaiWindy.Core.VehicleCameraPlugin @玩家相机控制器 Player Camera Controller
+---@field mainCamera UnityEngine.Camera @主相机 Main Camera
+---@field mainTankFireIndex ShanghaiWindy.Core.PropValue`1[System.Int32] @主坦克火力索引 Main Tank Fire Index
+---@field tankfireList ShanghaiWindy.Core.ObservedList`1[ShanghaiWindy.Core.TankFire] @坦克火力列表 Tank Fire List
+---@field indexTankFireMap System.Collections.Generic.Dictionary`2[System.Int64,ShanghaiWindy.Core.TankFire] @坦克火力索引与火力的映射 Tank Fire Index and Fire Mapping
+---@field selfExplosionList System.Collections.Generic.List`1[ShanghaiWindy.Core.VehicleSelfExplosionFireSystem] @自爆火力系统列表 Vehicle Self-Explosion Fire System List
+---@field turretControllerList ShanghaiWindy.Core.ObservedList`1[ShanghaiWindy.Core.TurretController] @炮塔控制器列表 Turret Controller List
+---@field identity ShanghaiWindy.Core.Identity @身份信息 Identity
+---@field baseVehiclePawn ShanghaiWindy.Core.IVehiclePawn @坦克状态 Tank State
 ---@field battleVehiclePawn ShanghaiWindy.Core.BattleVehiclePawn
----@field basePawn ShanghaiWindy.Core.IPawn @基本玩家状态             Base Player State
----@field damageStickManager ShanghaiWindy.Core.VehicleDamageStickManager @车辆伤害棒管理器             Vehicle Damage Stick Manager
----@field HitBoxes System.Collections.Generic.List`1[ShanghaiWindy.Core.HitBox] @碰撞箱列表             Hit Box List
----@field rigidbody UnityEngine.Rigidbody @刚体组件             Rigidbody Component
----@field vehicleFireCrossEffect ShanghaiWindy.Core.VehicleFireCrossEffect @车辆火力交叉特效             Vehicle Fire Cross Effect
----@field renderers UnityEngine.Renderer[] @渲染器数组             Renderer Array
----@field mainBodyTransform UnityEngine.Transform @主体变换组件             Main Body Transform Component
----@field tracksControllers System.Collections.Generic.List`1[ShanghaiWindy.Core.SplineTrackComponent] @履带控制器列表             Tracks Controller List
----@field tankFireFireGroupManager ShanghaiWindy.Core.TankFireFireGroupManager @坦克火力分组管理器             Tank Fire Group Manager
+---@field basePawn ShanghaiWindy.Core.IPawn @基本玩家状态 Base Player State
+---@field damageStickManager ShanghaiWindy.Core.VehicleDamageStickManager @车辆伤害棒管理器 Vehicle Damage Stick Manager
+---@field HitBoxes System.Collections.Generic.List`1[ShanghaiWindy.Core.HitBox] @碰撞箱列表 Hit Box List
+---@field rigidbody UnityEngine.Rigidbody @刚体组件 Rigidbody Component
+---@field vehicleFireCrossEffect ShanghaiWindy.Core.VehicleFireCrossEffect @车辆火力交叉特效 Vehicle Fire Cross Effect
+---@field renderers UnityEngine.Renderer[] @渲染器数组 Renderer Array
+---@field mainBodyTransform UnityEngine.Transform @主体变换组件 Main Body Transform Component
+---@field tracksControllers System.Collections.Generic.List`1[ShanghaiWindy.Core.SplineTrackComponent] @履带控制器列表 Tracks Controller List
+---@field tankFireFireGroupManager ShanghaiWindy.Core.TankFireFireGroupManager @坦克火力分组管理器 Tank Fire Group Manager
 ---@field groundAARadarSystem ShanghaiWindy.Core.GroundAARadarSystem
 ---@field engineFmodSoundModules System.Collections.Generic.List`1[ShanghaiWindy.Core.EngineFmodSoundModule]
 ---@field passiveWaterInteractComponent ShanghaiWindy.Core.PassiveWaterInteractComponent
 ---@field tankFireGuids ShanghaiWindy.Core.Framework.BiDirectionalDictionary`2[ShanghaiWindy.Core.TankFire,System.String]
 ---@field turretControllerGuids ShanghaiWindy.Core.Framework.BiDirectionalDictionary`2[ShanghaiWindy.Core.TurretController,System.String]
 ---@field attachments System.Collections.Generic.List`1[ShanghaiWindy.Core.AbstractVehicleAttachment]
----@field vehicleController ShanghaiWindy.Core.IVehicleController
----@field mainTankFire ShanghaiWindy.Core.TankFire
----@field mainTurretController ShanghaiWindy.Core.TurretController
+---@field vehicleController ShanghaiWindy.Core.IVehicleController @车辆输入控制器 Vehicle Input Controller
+---@field mainTankFire ShanghaiWindy.Core.TankFire @主坦克火力 Main Tank Fire
+---@field mainTurretController ShanghaiWindy.Core.TurretController @主炮塔控制器 Main Turret Controller
 local VehicleComponents = {}
 
 return VehicleComponents
@@ -719,11 +726,11 @@ return MultiInputWrapperManageComponent
 ---Lua 模组接口，用于定义模组的基本信息。
 ---Lua mod interface, providing basic information about the mod.
 ---@class ShanghaiWindy.Core.Lua.ILuaBase
----@field modName System.String
----@field author System.String
----@field description System.String
----@field isPreview System.Boolean
----@field isDefinitiveOnly System.Boolean
+---@field modName System.String @获取模组名称。 Get the mod name.
+---@field author System.String @获取模组作者。 Get the mod author.
+---@field description System.String @获取模组描述。 Get the mod description.
+---@field isPreview System.Boolean @是否开发预览 Is preview
+---@field isDefinitiveOnly System.Boolean @是否仅支持决定版 Is definitive only
 local ILuaBase = {}
 
 return ILuaBase
@@ -849,6 +856,27 @@ local OnLuaFloatEventDelegate = {}
 
 return OnLuaFloatEventDelegate
 
+---襟翼档位变化的回调。
+---Callback when an aircraft's flap lever moves.
+---@class ShanghaiWindy.Core.Delegate.OnLuaFlapEventDelegate
+local OnLuaFlapEventDelegate = {}
+
+return OnLuaFlapEventDelegate
+
+---拟真飞机机体部件的回调。
+---Callback for an airframe part of a realistic aircraft.
+---@class ShanghaiWindy.Core.Delegate.OnLuaAirframePartEventDelegate
+local OnLuaAirframePartEventDelegate = {}
+
+return OnLuaAirframePartEventDelegate
+
+---拟真飞机机体部件损伤的回调。
+---Callback when an airframe part of a realistic aircraft is damaged.
+---@class ShanghaiWindy.Core.Delegate.OnLuaAirframePartDamageEventDelegate
+local OnLuaAirframePartDamageEventDelegate = {}
+
+return OnLuaAirframePartDamageEventDelegate
+
 ---武器命中造成伤害时的回调。
 ---Callback when a weapon's hit deals damage.
 ---@class ShanghaiWindy.Core.Delegate.OnLuaHitEventDelegate
@@ -883,6 +911,20 @@ return OnLuaRadarModeEventDelegate
 local OnLuaRadarThreatEventDelegate = {}
 
 return OnLuaRadarThreatEventDelegate
+
+---挂点状态变化的回调。
+---Callback when a hardpoint changes state.
+---@class ShanghaiWindy.Core.Delegate.OnLuaHardpointEventDelegate
+local OnLuaHardpointEventDelegate = {}
+
+return OnLuaHardpointEventDelegate
+
+---挂载物离开挂点的回调。
+---Callback when a store leaves its hardpoint.
+---@class ShanghaiWindy.Core.Delegate.OnLuaReleasedStoreEventDelegate
+local OnLuaReleasedStoreEventDelegate = {}
+
+return OnLuaReleasedStoreEventDelegate
 
 ---@class ShanghaiWindy.Core.Delegate.OnBattleSceneLoadedDelegate
 local OnBattleSceneLoadedDelegate = {}
@@ -1076,24 +1118,30 @@ function BuffAPI.AddBuff(vehicle, buffCaster) end
 ---@param buffCaster ShanghaiWindy.Core.Lua.ILuaBuffCaster
 ---@param isInterrupt System.Boolean
 function BuffAPI.RemoveBuff(vehicle, buffCaster, isInterrupt) end
+---尝试获取 IBuffReceiver 上的坦克类型
+---Try to get buff receiver as tank
 ---@static
 ---@function [BuffAPI.TryGetBuffReceiverAsTank]
 ---@return System.Boolean
+---@return ShanghaiWindy.Core.VehicleInitSystem vehicleInitSystem
 ---@param buffReceiver ShanghaiWindy.Core.IBuffReceiver
----@param vehicleInitSystem ShanghaiWindy.Core.VehicleInitSystem&
-function BuffAPI.TryGetBuffReceiverAsTank(buffReceiver, vehicleInitSystem) end
+function BuffAPI.TryGetBuffReceiverAsTank(buffReceiver) end
+---尝试获取 IBuffReceiver 上的飞机类型
+---Try to get buff receiver as flight
 ---@static
 ---@function [BuffAPI.TryGetBuffReceiverAsFlight]
 ---@return System.Boolean
+---@return ShanghaiWindy.Core.FlightInitSystem flightInitSystem
 ---@param buffReceiver ShanghaiWindy.Core.IBuffReceiver
----@param flightInitSystem ShanghaiWindy.Core.FlightInitSystem&
-function BuffAPI.TryGetBuffReceiverAsFlight(buffReceiver, flightInitSystem) end
+function BuffAPI.TryGetBuffReceiverAsFlight(buffReceiver) end
+---尝试获取 IBuffReceiver 上的步兵类型
+---Try to get buff receiver as army
 ---@static
 ---@function [BuffAPI.TryGetBuffReceiverAsArmy]
 ---@return System.Boolean
+---@return ShanghaiWindy.Core.FPS.ArmyInitSystem armyInitSystem
 ---@param buffReceiver ShanghaiWindy.Core.IBuffReceiver
----@param armyInitSystem ShanghaiWindy.Core.FPS.ArmyInitSystem&
-function BuffAPI.TryGetBuffReceiverAsArmy(buffReceiver, armyInitSystem) end
+function BuffAPI.TryGetBuffReceiverAsArmy(buffReceiver) end
 ---创建一个数值可变的 buff。用属性自带的 AddBuff 挂上一次（例如 weapon.DamageBuffedCoff:AddBuff(buff)），之后只调用
 ---buff:SetValue(x)：属性原地刷新，不用反复移除再新建。不用时记得 RemoveBuff。
 ---Create a buff whose value can change. Attach it once with the stat's own AddBuff (for example
@@ -1159,12 +1207,14 @@ function CameraAPI.WorldToScreenPoint(camera, worldPoint) end
 ---@function [CameraAPI.GetGameCamera]
 ---@return UnityEngine.Camera 游戏摄像机 Game camera
 function CameraAPI.GetGameCamera() end
+---获取挂边 UI 位置
+---Get screen position
 ---@static
 ---@function [CameraAPI.GetScreenPosition]
----@return UnityEngine.Vector3
+---@return UnityEngine.Vector3 屏幕坐标 Screen position
+---@return ShanghaiWindy.Core.EIconPosition iconPosition 图标位置类型 Icon position type
 ---@param worldPos UnityEngine.Vector3
----@param iconPosition ShanghaiWindy.Core.EIconPosition&
-function CameraAPI.GetScreenPosition(worldPos, iconPosition) end
+function CameraAPI.GetScreenPosition(worldPos) end
 ---当前玩家相机的模式（第三人称、瞄准镜、望远镜、车内……）。没有玩家相机时返回 Unknown。
 ---The mode of the player's camera (third person, sight, binocular, interior …). Unknown when there is no player camera.
 ---@static
@@ -1472,6 +1522,223 @@ return CustomOptionUIAPI
 ---@class ShanghaiWindy.Core.API.FlightAPI
 local FlightAPI = {}
 
+---现在能不能控制这架飞机：本地玩家正在驾驶它，它没有被击毁，镜头和输入已就绪。为 false 时 Set 开头的接口都不起作用并返回 false，HoldControls 返回 nil。
+---Whether the aircraft can be controlled now: the local player flies it, it is not destroyed, and its camera and input are ready. While false every Set function does nothing and returns false, and HoldControls returns nil.
+---@static
+---@function [FlightAPI.CanControl]
+---@return System.Boolean 能否控制 Whether it can be controlled
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.CanControl(vehicle) end
+---设置油门一次，0 到 120，超过 100 为加力；直升机 50 为保持高度，越大爬升越快，越小下降越快。之后玩家照常能改。
+---Set the throttle once, 0 to 120, above 100 is boost; a helicopter holds its height at 50, climbs above it and sinks below it. The player can move it afterwards as usual.
+---@static
+---@function [FlightAPI.SetThrottle]
+---@return System.Boolean 是否执行 Whether it was done
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param throttle System.Single
+function FlightAPI.SetThrottle(vehicle, throttle) end
+---收放起落架。拟真飞机在地面上、起落架没走到位时和固定起落架不会动，与玩家按键相同。
+---Raise or lower the landing gear. A realistic aircraft's stays on the ground, while it is still moving and when it is fixed, as with the player's key.
+---@static
+---@function [FlightAPI.SetGearDown]
+---@return System.Boolean 命令是否送达 Whether the command was given
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param isDown System.Boolean
+function FlightAPI.SetGearDown(vehicle, isDown) end
+---设置襟翼档位。只有收起和放下两档的拟真飞机，收起以外的档位都放到底。
+---Set the flap lever. On a realistic aircraft with only up and down, anything but up lowers them fully.
+---@static
+---@function [FlightAPI.SetFlaps]
+---@return System.Boolean 命令是否送达 Whether the command was given
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param flaps ShanghaiWindy.Core.FlapType
+function FlightAPI.SetFlaps(vehicle, flaps) end
+---启动或关闭发动机（全部）。拟真飞机走启动过程，上一次的命令还没送完时不起作用。
+---Start or stop the engines, all of them. A realistic aircraft goes through its start sequence; a call while the last command is still being sent does nothing.
+---@static
+---@function [FlightAPI.SetEngineRunning]
+---@return System.Boolean 命令是否送达 Whether the command was given
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param isRunning System.Boolean
+function FlightAPI.SetEngineRunning(vehicle, isRunning) end
+---打开或关闭悬停（直升机）、定高（街机固定翼），与玩家的悬停键相同；直升机打开时油门回到 50。拟真飞机没有。
+---Switch the hover (helicopter) or height hold (arcade fixed wing), like the player's hover key; a helicopter's throttle goes back to 50 when it comes on. Realistic aircraft have none.
+---@static
+---@function [FlightAPI.SetHover]
+---@return System.Boolean 是否执行 Whether it was done
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param isHovering System.Boolean
+function FlightAPI.SetHover(vehicle, isHovering) end
+---设置拟真飞机一个轴的配平，-1 到 1，范围与配平键相同。
+---Set one trim of a realistic aircraft, -1 to 1, the range of the trim keys.
+---@static
+---@function [FlightAPI.SetTrim]
+---@return System.Boolean 是否执行；街机飞机或没有这个配平时为 false Whether it was done; false for arcade aircraft and where the type has no such trim
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param axis ShanghaiWindy.Core.API.FlightAxis
+---@param value System.Single
+function FlightAPI.SetTrim(vehicle, axis, value) end
+---设置拟真飞机的散热器：自动，或手动全开。
+---Set a realistic aircraft's radiator: automatic, or fully open by hand.
+---@static
+---@function [FlightAPI.SetRadiatorAutomatic]
+---@return System.Boolean 是否执行；街机飞机为 false Whether it was done; false for arcade aircraft
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param isAutomatic System.Boolean
+function FlightAPI.SetRadiatorAutomatic(vehicle, isAutomatic) end
+---锁定或松开拟真飞机的尾轮。
+---Lock or free a realistic aircraft's tail wheel.
+---@static
+---@function [FlightAPI.SetTailwheelLocked]
+---@return System.Boolean 是否执行；街机飞机或尾轮不能锁时为 false Whether it was done; false for arcade aircraft and where the tail wheel does not lock
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param isLocked System.Boolean
+function FlightAPI.SetTailwheelLocked(vehicle, isLocked) end
+---按住操纵：返回一个句柄，用它按住杆舵轴、刹车或瞄准方向，就像玩家一直按着一样，直到松开。行为销毁、玩家离开飞机或飞机被移除时自动松开。没有按住的轴仍归玩家和鼠标飞控。
+---Hold controls: returns a handle that holds stick axes, the wheel brake or the aim direction as though the player kept holding them, until let go. It lets go by itself when the behaviour is destroyed, the player leaves the aircraft or the aircraft is removed. Axes it does not hold stay the player's and the mouse aim's.
+---@static
+---@function [FlightAPI.HoldControls]
+---@return ShanghaiWindy.Core.API.FlightControlHold 句柄；不能控制这架飞机时为 nil The handle; nil when the aircraft cannot be controlled
+---@param owner ShanghaiWindy.Core.Lua.LuaBehaviorProxy
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.HoldControls(owner, vehicle) end
+---订阅襟翼档位变化，回调参数为新档位。
+---Subscribe to the flap lever moving; the callback gets the new position.
+---@static
+---@function [FlightAPI.OnFlapsChanged]
+---@return ShanghaiWindy.Core.API.LuaSubscription 订阅，失败时为 nil The subscription, nil on failure
+---@param owner ShanghaiWindy.Core.Lua.LuaBehaviorProxy
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param callback ShanghaiWindy.Core.Delegate.OnLuaFlapEventDelegate
+function FlightAPI.OnFlapsChanged(owner, vehicle, callback) end
+---订阅发动机启停，回调参数为是否在运转。
+---Subscribe to the engines starting and stopping; the callback gets whether they run.
+---@static
+---@function [FlightAPI.OnEngineRunningChanged]
+---@return ShanghaiWindy.Core.API.LuaSubscription 订阅，失败时为 nil The subscription, nil on failure
+---@param owner ShanghaiWindy.Core.Lua.LuaBehaviorProxy
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param callback ShanghaiWindy.Core.Delegate.OnLuaBoolEventDelegate
+function FlightAPI.OnEngineRunningChanged(owner, vehicle, callback) end
+---订阅失速告警的出现和解除，回调参数为是否告警。只对在本机计算的固定翼有效。
+---Subscribe to the stall warning coming on and off; the callback gets whether it is on. Only for fixed-wing aircraft simulated here.
+---@static
+---@function [FlightAPI.OnNearStallChanged]
+---@return ShanghaiWindy.Core.API.LuaSubscription 订阅，失败时为 nil The subscription, nil on failure
+---@param owner ShanghaiWindy.Core.Lua.LuaBehaviorProxy
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param callback ShanghaiWindy.Core.Delegate.OnLuaBoolEventDelegate
+function FlightAPI.OnNearStallChanged(owner, vehicle, callback) end
+---订阅悬停（定高）开关，回调参数为是否打开。
+---Subscribe to the hover (height hold) switching; the callback gets whether it is on.
+---@static
+---@function [FlightAPI.OnHoverChanged]
+---@return ShanghaiWindy.Core.API.LuaSubscription 订阅，失败时为 nil The subscription, nil on failure
+---@param owner ShanghaiWindy.Core.Lua.LuaBehaviorProxy
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param callback ShanghaiWindy.Core.Delegate.OnLuaBoolEventDelegate
+function FlightAPI.OnHoverChanged(owner, vehicle, callback) end
+---读取杆舵的实际操纵量：玩家、鼠标飞控、AI 和脚本合成后交给气动的值，-1 到 1。
+---Read the stick and pedals the flight model gets, after the player, the mouse-aim instructor, the AI and scripts: -1 to 1.
+---@static
+---@function [FlightAPI.GetStick]
+---@return System.Boolean 是否读到；不在本机计算时为 false Whether it was read; false when not simulated here
+---@return System.Single pitch 俯仰，抬头为正 Pitch, nose up positive
+---@return System.Single roll 横滚，右翼下沉为正 Roll, right wing down positive
+---@return System.Single yaw 偏航，机头向右为正 Yaw, nose right positive
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetStick(vehicle) end
+---读取玩家自己的杆舵输入（键盘、手柄、触屏摇杆），不含鼠标飞控和脚本，-1 到 1。想在玩家输入上叠加自己的控制律时用。
+---Read the player's own stick and pedals (keys, gamepad, touch stick), without the mouse-aim instructor and scripts: -1 to 1. For control laws on top of the player's input.
+---@static
+---@function [FlightAPI.GetPlayerStick]
+---@return System.Boolean 是否读到；不是本地玩家正在驾驶的飞机时为 false Whether it was read; false unless the local player flies it
+---@return System.Single pitch 俯仰，抬头为正 Pitch, nose up positive
+---@return System.Single roll 横滚，右翼下沉为正 Roll, right wing down positive
+---@return System.Single yaw 偏航，机头向右为正 Yaw, nose right positive
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetPlayerStick(vehicle) end
+---读取舵面的实际偏转，-1 到 1。联机的远程拟真飞机也能读，远程街机飞机的不同步。角度见 GetSurfaceAngle。
+---Read the control surfaces' actual deflections, -1 to 1. Works for remote realistic aircraft too; a remote arcade aircraft's are not sent. GetSurfaceAngle has them in degrees.
+---@static
+---@function [FlightAPI.GetSurfaces]
+---@return System.Boolean 是否读到 Whether it was read
+---@return System.Single elevator 升降舵，抬头为正 Elevator, nose up positive
+---@return System.Single aileron 副翼，右翼下沉为正 Aileron, right wing down positive
+---@return System.Single rudder 方向舵，机头向右为正 Rudder, nose right positive
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetSurfaces(vehicle) end
+---获取襟翼档位。AI 和联机远程的拟真飞机没有档位杆，按襟翼放下的程度归到最近的档。
+---Get the flap lever's position. A realistic aircraft flown by an AI or remotely has no lever; how far its flaps are down picks the position.
+---@static
+---@function [FlightAPI.GetFlaps]
+---@return ShanghaiWindy.Core.FlapType 襟翼档位 Flap lever position
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetFlaps(vehicle) end
+---获取襟翼实际放下的程度，0 收起，1 全放。
+---Get how far the flaps are down, 0 up, 1 full.
+---@static
+---@function [FlightAPI.GetFlapPosition]
+---@return System.Single 襟翼位置 Flap position
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetFlapPosition(vehicle) end
+---读取各起落架实际放下的程度，0 收起，1 放下。
+---Read how far each landing gear leg is down, 0 up, 1 down.
+---@static
+---@function [FlightAPI.GetGearPosition]
+---@return System.Boolean 是否读到 Whether it was read
+---@return System.Single left 左主起落架 Left main leg
+---@return System.Single right 右主起落架 Right main leg
+---@return System.Single centre 前轮或尾轮 Nose or tail wheel
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetGearPosition(vehicle) end
+---获取机轮刹车的输入，0 到 1。单个机轮上的刹车见 GetWheelBrake。
+---Get the wheel brake asked for, 0 to 1. GetWheelBrake has the brake on one wheel.
+---@static
+---@function [FlightAPI.GetBrake]
+---@return System.Single 刹车；不在本机计算时为 0 Brake; 0 when not simulated here
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetBrake(vehicle) end
+---读取拟真飞机的配平，-1 到 1。
+---Read a realistic aircraft's trims, -1 to 1.
+---@static
+---@function [FlightAPI.GetTrim]
+---@return System.Boolean 是否读到；街机飞机和远程副本为 false Whether it was read; false for arcade aircraft and remote copies
+---@return System.Single pitch 俯仰配平，抬头为正 Pitch trim, nose up positive
+---@return System.Single roll 横滚配平，右翼下沉为正 Roll trim, right wing down positive
+---@return System.Single yaw 偏航配平，机头向右为正 Yaw trim, nose right positive
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetTrim(vehicle) end
+---读取拟真飞机的散热器。
+---Read a realistic aircraft's radiator.
+---@static
+---@function [FlightAPI.GetRadiator]
+---@return System.Boolean 是否读到；街机飞机和远程副本为 false Whether it was read; false for arcade aircraft and remote copies
+---@return System.Single opening 开度，0 关 1 全开 Opening, 0 shut, 1 fully open
+---@return System.Boolean isAutomatic 是否自动 Whether it is automatic
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetRadiator(vehicle) end
+---是否处于悬停（直升机）或定高（街机固定翼）模式。
+---Whether the hover (helicopter) or height hold (arcade fixed wing) is on.
+---@static
+---@function [FlightAPI.IsHovering]
+---@return System.Boolean 是否悬停 Whether it hovers
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.IsHovering(vehicle) end
+---飞机此刻是否朝瞄准方向飞：街机始终如此，拟真看玩家是否开着鼠标飞控。为 false 时 FlightControlHold.SetAimDirection 不起作用，请改用 SetAxis。
+---Whether the aircraft steers toward the aim now: always in arcade, in realistic flight while the player's mouse aim is on. While false FlightControlHold.SetAimDirection does nothing: use SetAxis.
+---@static
+---@function [FlightAPI.IsAimSteered]
+---@return System.Boolean 是否朝瞄准方向飞；不是本地玩家正在驾驶的飞机时为 false Whether it steers toward the aim; false unless the local player flies it
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.IsAimSteered(vehicle) end
+---获取玩家此刻的瞄准方向（世界坐标，单位向量）；脚本用 SetAimDirection 接管时为脚本给的方向。
+---Get the aim direction now, a world-space unit vector; a script's while one holds it with SetAimDirection.
+---@static
+---@function [FlightAPI.GetAimDirection]
+---@return UnityEngine.Vector3 瞄准方向；不是本地玩家正在驾驶的飞机时为零向量 Aim direction; zero unless the local player flies it
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetAimDirection(vehicle) end
 ---从飞行载具中获取所有飞行火力系统。
 ---Get all the flight fire systems from the flight vehicle.
 ---@static
@@ -1481,9 +1748,11 @@ local FlightAPI = {}
 function FlightAPI.GetFlightFireList(vehicle) end
 ---飞机是否着地，与游戏自己的起降判定相同：任一机轮接地；起落架放下时机轮附近有地面或建筑也算。
 ---起落架放下且离地时，每次调用会为每个机轮做一次物理重叠检测（不分配内存），不需要每帧调用时请降低调用频率。
+---联机的远程拟真飞机看它的机轮下有没有地面。单个机轮见 IsWheelOnGround。
 ---Whether the aircraft is on the ground, the same test the game uses for take-off and landing: any wheel touching
 ---down, or, with the gear down, ground or a building right at a wheel. With the gear down in the air each call runs
----one physics overlap per wheel (no allocation); call it less often than every frame where you can.
+---one physics overlap per wheel (no allocation); call it less often than every frame where you can. For a remote
+---realistic aircraft it is whether there is ground under its wheels. IsWheelOnGround has each wheel.
 ---@static
 ---@function [FlightAPI.IsOnGround]
 ---@return System.Boolean 是否着地；不是飞机时为 false Whether it is on the ground; false for a vehicle that is not an aircraft
@@ -1496,8 +1765,8 @@ function FlightAPI.IsOnGround(vehicle) end
 ---@return System.Boolean 起落架是否放下 Whether the gear is down
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 function FlightAPI.IsGearDown(vehicle) end
----获取空速（公里/小时），沿机头方向，与飞行界面显示的一致。
----Get the airspeed in km/h along the nose, as the flight HUD shows it.
+---获取空速（公里/小时），与飞行界面显示的一致：街机为沿机头方向的速度，拟真为表速。要比较不同气动的飞机用 GetTrueAirspeedKmh。
+---Get the airspeed in km/h as the flight HUD shows it: along the nose in arcade, indicated in realistic flight. Use GetTrueAirspeedKmh to compare aircraft of different flight models.
 ---@static
 ---@function [FlightAPI.GetAirspeedKmh]
 ---@return System.Single 空速（公里/小时） Airspeed in km/h
@@ -1510,11 +1779,11 @@ function FlightAPI.GetAirspeedKmh(vehicle) end
 ---@return System.Single 高度（米） Altitude in metres
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 function FlightAPI.GetAltitude(vehicle) end
----获取油门，0 到 120，超过 100 为加力。
----Get the throttle, 0 to 120; above 100 is boost.
+---获取油门，0 到 120（拟真到 110），超过 100 为加力。直升机由玩家驾驶时 50 为保持高度、越大爬升越快，由 AI 驾驶时是要的速度占极速的百分比。
+---Get the throttle, 0 to 120 (110 in realistic flight), above 100 is boost. A helicopter the player flies holds its height at 50 and climbs above it; one an AI flies has the speed asked for, % of its top speed.
 ---@static
 ---@function [FlightAPI.GetThrottle]
----@return System.Single 油门 Throttle
+---@return System.Single 油门；联机的远程飞机不同步油门，停在出生时的值，请改看 GetEngineRpm 和 IsEngineRunning Throttle; a remote aircraft's is not sent and stays as it spawned: see GetEngineRpm and IsEngineRunning
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 function FlightAPI.GetThrottle(vehicle) end
 ---发动机是否在运转。
@@ -1533,7 +1802,789 @@ function FlightAPI.IsEngineRunning(vehicle) end
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 ---@param callback ShanghaiWindy.Core.Delegate.OnLuaBoolEventDelegate
 function FlightAPI.OnGearChanged(owner, vehicle, callback) end
+---获取发动机数量。
+---Get the number of engines.
+---@static
+---@function [FlightAPI.GetEngineCount]
+---@return System.Int32 发动机数量 Number of engines
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetEngineCount(vehicle) end
+---获取一台发动机的状态。
+---Get the state of one engine.
+---@static
+---@function [FlightAPI.GetEngineState]
+---@return ShanghaiWindy.Core.API.FlightEngineState 状态；没有这台发动机时为 None State; None when there is no such engine
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetEngineState(vehicle, index) end
+---获取一台发动机的转速（转/分）。
+---Get the rpm of one engine.
+---@static
+---@function [FlightAPI.GetEngineRpm]
+---@return System.Single 转速；没有这台发动机时为 0 Rpm; 0 when there is no such engine
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetEngineRpm(vehicle, index) end
+---获取一台发动机的油门杆位置：0 到 1，拟真的加力到 1.1，街机的加力到 1.2；直升机为总距。
+---Get one engine's throttle lever: 0 to 1, up to 1.1 with boost in realistic flight and 1.2 in arcade; a helicopter's collective.
+---@static
+---@function [FlightAPI.GetEngineThrottle]
+---@return System.Single 油门杆位置；不在本机计算时为 0 Throttle lever; 0 when not simulated here
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetEngineThrottle(vehicle, index) end
+---获取一台发动机的推力（牛）。直升机为 0，旋翼拉力见 GetForces。
+---Get one engine's thrust in newtons. 0 on a helicopter, whose rotor thrust GetForces has.
+---@static
+---@function [FlightAPI.GetEngineThrust]
+---@return System.Single 推力（牛）；不在本机计算时为 0 Thrust in N; 0 when not simulated here
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetEngineThrust(vehicle, index) end
+---读取拟真飞机一台发动机的仪表。没有的仪表为 0；喷气和火箭发动机没有进气压力。
+---Read the gauges of one engine of a realistic aircraft. A gauge the engine lacks reads 0; jets and rockets have no manifold pressure.
+---@static
+---@function [FlightAPI.GetEngineGauges]
+---@return System.Boolean 是否读到；街机飞机和远程副本为 false Whether it was read; false for arcade aircraft and remote copies
+---@return System.Single manifold 进气压力（大气压） Manifold pressure in atmospheres
+---@return System.Single oil 滑油出口温度（℃） Oil outlet temperature in °C
+---@return System.Single oilLimit 滑油温度极限（℃） Oil temperature limit in °C
+---@return System.Single water 水温，气冷为缸温（℃） Water temperature, cylinder heads on an air-cooled engine, in °C
+---@return System.Single waterLimit 水温（缸温）极限（℃） Its limit in °C
+---@return System.Single propPitch 桨叶角（度） Propeller blade angle in degrees
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetEngineGauges(vehicle, index) end
+---读取一台发动机的螺旋桨。
+---Read one engine's propeller.
+---@static
+---@function [FlightAPI.GetPropeller]
+---@return System.Boolean 是否读到；没有螺旋桨的发动机和直升机为 false Whether it was read; false for an engine without a propeller and for helicopters
+---@return System.Single rpm 桨的转速（转/分），拟真已算上减速比 Propeller rpm; on a realistic aircraft past the reduction gear
+---@return System.Single radius 桨叶半径（米）；街机为 0 Blade radius in metres; 0 in arcade
+---@return System.Boolean isFeathered 是否顺桨；街机和远程副本为 false Whether it is feathered; false in arcade and for remote copies
+---@return System.Boolean isDamaged 桨是否打坏；街机为 false Whether it is broken; false in arcade
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetPropeller(vehicle, index) end
+---读取拟真飞机一台活塞发动机的轴功率。喷气和火箭发动机看 GetEngineThrust。
+---Read the shaft power of one piston engine of a realistic aircraft. GetEngineThrust has a jet's or rocket's thrust.
+---@static
+---@function [FlightAPI.GetEnginePower]
+---@return System.Boolean 是否读到；不是在本机计算的拟真活塞发动机时为 false Whether it was read; false for anything but a realistic piston engine simulated here
+---@return System.Single power 功率（千瓦） Power in kW
+---@return System.Single torque 扭矩（牛·米） Torque in N m
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetEnginePower(vehicle, index) end
+---读取拟真飞机一台发动机的损伤。远程副本也能读。
+---Read the damage of one engine of a realistic aircraft. Works for remote copies too.
+---@static
+---@function [FlightAPI.GetEngineCondition]
+---@return System.Boolean 是否读到；街机飞机为 false Whether it was read; false for arcade aircraft
+---@return System.Single readiness 还能出的力，0 到 1 How much it can still give, 0 to 1
+---@return System.Int32 cylinders 气缸数，喷气和火箭发动机为 0 Cylinders, 0 on a jet or rocket
+---@return System.Int32 workingCylinders 还在工作的气缸数 Cylinders still working
+---@return System.Boolean isOilLeaking 是否漏滑油 Whether it leaks oil
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetEngineCondition(vehicle, index) end
+---获取拟真飞机一台发动机冒烟和着火的程度。远程副本也能读。
+---Get how badly one engine of a realistic aircraft smokes or burns. Works for remote copies too.
+---@static
+---@function [FlightAPI.GetEngineSmoke]
+---@return ShanghaiWindy.Core.API.FlightEngineSmoke 程度；街机飞机为 Clean How badly; Clean for arcade aircraft
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetEngineSmoke(vehicle, index) end
+---读取拟真飞机一台发动机的增压器。
+---Read the supercharger of one engine of a realistic aircraft.
+---@static
+---@function [FlightAPI.GetSupercharger]
+---@return System.Boolean 是否读到；没有增压器或不是在本机计算的拟真飞机时为 false Whether it was read; false without a supercharger and for anything but a realistic aircraft simulated here
+---@return System.Int32 gear 现在的挡位，从 1 开始 The gear it is in, from 1
+---@return System.Int32 gearCount 挡数 Number of gears
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetSupercharger(vehicle, index) end
+---加力是否打开：拟真为加力（WEP、加力燃烧、增压），街机固定翼为油门超过 100。
+---Whether boost is on: WEP, afterburner or boost in realistic flight, a throttle above 100 for arcade fixed wing.
+---@static
+---@function [FlightAPI.IsBoostOn]
+---@return System.Boolean 加力是否打开；不在本机计算时为 false Whether boost is on; false when not simulated here
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.IsBoostOn(vehicle) end
+---读取拟真飞机的燃油（千克）。
+---Read a realistic aircraft's fuel, in kg.
+---@static
+---@function [FlightAPI.GetFuel]
+---@return System.Boolean 是否读到；街机飞机不耗油，和远程副本一样为 false Whether it was read; false for arcade aircraft, which burn none, and remote copies
+---@return System.Single fuel 剩余燃油 Fuel left
+---@return System.Single capacity 满油量 Full tanks
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetFuel(vehicle) end
+---读取拟真飞机的加力液（水甲醇、GM-1 等，千克）。
+---Read a realistic aircraft's boost fluid (MW 50, GM-1 and the like), in kg.
+---@static
+---@function [FlightAPI.GetBoostFluid]
+---@return System.Boolean 是否读到；没有加力液罐或不是在本机计算的拟真飞机时为 false Whether it was read; false without such a tank and for anything but a realistic aircraft simulated here
+---@return System.Single fluid 剩余 Fluid left
+---@return System.Single capacity 满罐 A full tank
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetBoostFluid(vehicle) end
+---获取拟真飞机一个油箱漏油和着火的程度，机体部件 Tank1 到 Tank4 就是这四个油箱。远程副本也能读。
+---Get how badly one fuel tank of a realistic aircraft leaks or burns; the airframe parts Tank1 to Tank4 are these four tanks. Works for remote copies too.
+---@static
+---@function [FlightAPI.GetFuelTankState]
+---@return ShanghaiWindy.Core.API.FlightFuelTankState 程度；街机飞机和没有这个油箱时为 Intact How badly; Intact for arcade aircraft and without such a tank
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetFuelTankState(vehicle, index) end
+---读取直升机的旋翼。
+---Read a helicopter's rotor.
+---@static
+---@function [FlightAPI.GetRotor]
+---@return System.Boolean 是否读到；不是在本机计算的直升机时为 false Whether it was read; false for anything but a helicopter simulated here
+---@return System.Single collective 总距，0 到 1 Collective, 0 to 1
+---@return System.Single thrust 旋翼拉力占最大拉力的比例，0 到 1 Rotor thrust as a share of the most it gives, 0 to 1
+---@return System.Single power 发动机可用功率的比例，0 到 1 Engine power on hand, 0 to 1
+---@return System.Boolean powerLimited 总距要的拉力是否超过发动机给得出的 Whether the collective asks for more than the engines give
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetRotor(vehicle) end
+---读取一种操纵面在模型上的偏转角（度）；同种的几片取平均。
+---Read the angle one kind of control surface shows on the model, in degrees; the mean of its pieces.
+---@static
+---@function [FlightAPI.GetSurfaceAngle]
+---@return System.Boolean 是否读到；模型没有这种操纵面时为 false Whether it was read; false when the model has no such surface
+---@return System.Single angle 偏转角（度）：升降舵抬头为正，副翼右翼下沉为正，方向舵机头向右为正，襟翼放下为正 Angle in degrees: elevator nose up, aileron right wing down, rudder nose right and flaps down are positive
+---@return System.Single limit 最大偏转角（度） The most it turns, in degrees
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param surface ShanghaiWindy.Core.API.FlightSurface
+function FlightAPI.GetSurfaceAngle(vehicle, surface) end
+---拟真飞机的一种操纵面是否失去操纵（操纵线断了，或这架飞机本来就没有）。街机飞机的损伤见 InternalModuleAPI。
+---Whether a realistic aircraft's controls no longer reach a surface: the run is cut, or the aircraft never had it. InternalModuleAPI has an arcade aircraft's damage.
+---@static
+---@function [FlightAPI.IsSurfaceLost]
+---@return System.Boolean 是否失去操纵；街机飞机为 false Whether control is lost; false for arcade aircraft
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param surface ShanghaiWindy.Core.API.FlightSurface
+function FlightAPI.IsSurfaceLost(vehicle, surface) end
+---飞机有没有某样设备。没有的设备，对应的命令不起作用。
+---Whether the aircraft has a piece of equipment. A command for one it lacks does nothing.
+---@static
+---@function [FlightAPI.HasEquipment]
+---@return System.Boolean 有没有 Whether it has it
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param equipment ShanghaiWindy.Core.API.FlightEquipment
+function FlightAPI.HasEquipment(vehicle, equipment) end
+---获取拟真飞机一个机体部件的损伤等级。
+---Get the damage level of one airframe part of a realistic aircraft.
+---@static
+---@function [FlightAPI.GetPartDamage]
+---@return System.Int32 0 完好到 3 最重；街机飞机为 0 0 intact to 3 worst; 0 for arcade aircraft
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param part ShanghaiWindy.Core.API.FlightAirframePart
+function FlightAPI.GetPartDamage(vehicle, part) end
+---拟真飞机的一个机体部件是否已经脱落或失效。
+---Whether an airframe part of a realistic aircraft is torn off or out of action.
+---@static
+---@function [FlightAPI.IsPartLost]
+---@return System.Boolean 是否脱落；街机飞机为 false Whether it is gone; false for arcade aircraft
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param part ShanghaiWindy.Core.API.FlightAirframePart
+function FlightAPI.IsPartLost(vehicle, part) end
+---订阅拟真飞机机体部件的损伤，回调参数为部件和新的损伤等级（1 到 3）。
+---Subscribe to the airframe parts of a realistic aircraft being damaged; the callback gets the part and its new level, 1 to 3.
+---@static
+---@function [FlightAPI.OnPartDamaged]
+---@return ShanghaiWindy.Core.API.LuaSubscription 订阅；街机飞机和失败时为 nil The subscription; nil for arcade aircraft and on failure
+---@param owner ShanghaiWindy.Core.Lua.LuaBehaviorProxy
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param callback ShanghaiWindy.Core.Delegate.OnLuaAirframePartDamageEventDelegate
+function FlightAPI.OnPartDamaged(owner, vehicle, callback) end
+---订阅拟真飞机机体部件的脱落，回调参数为部件。
+---Subscribe to the airframe parts of a realistic aircraft being torn off; the callback gets the part.
+---@static
+---@function [FlightAPI.OnPartLost]
+---@return ShanghaiWindy.Core.API.LuaSubscription 订阅；街机飞机和失败时为 nil The subscription; nil for arcade aircraft and on failure
+---@param owner ShanghaiWindy.Core.Lua.LuaBehaviorProxy
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param callback ShanghaiWindy.Core.Delegate.OnLuaAirframePartEventDelegate
+function FlightAPI.OnPartLost(owner, vehicle, callback) end
+---飞机有几组武器：一组机炮、炸弹或火箭，或挂载方案里的一种挂载物。
+---How many weapon groups the aircraft has: its guns, bombs or rockets of one key, or one kind of store of the loadout.
+---@static
+---@function [FlightAPI.GetWeaponGroupCount]
+---@return System.Int32 组数；车库里和不是飞机时为 0 Number of groups; 0 in the garage and for anything but an aircraft
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetWeaponGroupCount(vehicle) end
+---读取一组武器。
+---Read one weapon group.
+---@static
+---@function [FlightAPI.GetWeaponGroup]
+---@return System.Boolean 是否读到 Whether it was read
+---@return ShanghaiWindy.Core.API.FlightTrigger trigger 由哪个扳机释放 The trigger that lets it go
+---@return System.String storeId 挂载物编号；机炮和飞机自带的炸弹、火箭为空字符串 Store id; an empty string for guns and the aircraft's own bombs and rockets
+---@return System.Int32 rounds 剩余数量 Rounds left
+---@return System.Int32 capacity 满载数量 Rounds when full
+---@return System.Boolean isSelected 是否是炸弹、火箭扳机现在选中的组；机炮和副油箱总是 false Whether it is the chosen group of the bomb or rocket trigger; always false for guns and drop tanks
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param group System.Int32
+function FlightAPI.GetWeaponGroup(vehicle, group) end
+---让炸弹或火箭扳机改用这一组，与玩家的换组键相同。
+---Make the bomb or rocket trigger use this group, like the player's key for it.
+---@static
+---@function [FlightAPI.SelectWeaponGroup]
+---@return System.Boolean 是否执行；机炮和副油箱组为 false Whether it was done; false for groups of guns and drop tanks
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param group System.Int32
+function FlightAPI.SelectWeaponGroup(vehicle, group) end
+---获取投放方式：单发、成对或齐射。只影响挂载物。
+---Get the release mode: single, pair or salvo. It only concerns stores.
+---@static
+---@function [FlightAPI.GetReleaseMode]
+---@return ShanghaiWindy.Core.API.FlightReleaseMode 投放方式 Release mode
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetReleaseMode(vehicle) end
+---设置投放方式，玩家之后照常能改。
+---Set the release mode; the player can change it afterwards as usual.
+---@static
+---@function [FlightAPI.SetReleaseMode]
+---@return System.Boolean 是否执行 Whether it was done
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param mode ShanghaiWindy.Core.API.FlightReleaseMode
+function FlightAPI.SetReleaseMode(vehicle, mode) end
+---按一下炸弹、火箭或副油箱扳机，与玩家按键相同：放选中的那组，打空了自动换到还有的；挂载物按投放方式，飞机自带的炸弹和火箭每件打一发。装填、受损和负过载时与玩家一样放不出来。
+---Press the bomb, rocket or tank trigger once, like the player's key: the chosen group goes, an empty one gives way to one with rounds; stores go by the release mode, the aircraft's own bombs and rockets fire one round each. Reloading, damage and negative load hold them as they do the player's.
+---@static
+---@function [FlightAPI.PressTrigger]
+---@return System.Boolean 是否有东西离开 Whether anything left
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param trigger ShanghaiWindy.Core.API.FlightTrigger
+function FlightAPI.PressTrigger(vehicle, trigger) end
+---现在能不能从这个挂点投放或发射：挂着能打的挂载物，武器没有受损，自由投放的不在负过载下。
+---Whether this hardpoint can release or launch now: a round hangs there, the weapon is undamaged, and one that falls off is not under negative load.
+---@static
+---@function [FlightAPI.CanReleaseHardpoint]
+---@return System.Boolean 能否投放；副油箱为 false，抛弃它用 JettisonHardpoint Whether it can; false for a drop tank, which JettisonHardpoint lets go
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param hardpoint System.Int32
+function FlightAPI.CanReleaseHardpoint(vehicle, hardpoint) end
+---从指定的挂点投放或发射一枚，不管选中的组和投放方式。
+---Release or launch the round of one hardpoint, whatever group is chosen and whatever the release mode.
+---@static
+---@function [FlightAPI.ReleaseHardpoint]
+---@return System.Boolean 是否离开 Whether it left
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param hardpoint System.Int32
+function FlightAPI.ReleaseHardpoint(vehicle, hardpoint) end
+---抛弃一个挂点上的东西，落地不起爆；副油箱也用它。负过载时抛不掉。
+---Jettison what hangs on one hardpoint, unarmed; drop tanks too. Nothing goes under negative load.
+---@static
+---@function [FlightAPI.JettisonHardpoint]
+---@return System.Boolean 是否离开 Whether it left
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param hardpoint System.Int32
+function FlightAPI.JettisonHardpoint(vehicle, hardpoint) end
+---抛弃全部挂载物，落地不起爆，与玩家按住抛副油箱键相同。负过载时抛不掉。
+---Jettison every store, unarmed, like holding the player's drop key. Nothing goes under negative load.
+---@static
+---@function [FlightAPI.JettisonAll]
+---@return System.Boolean 是否有东西离开 Whether anything left
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.JettisonAll(vehicle) end
+---现在投下炸弹扳机选中的那组，会落在哪里。沿下落轨迹逐段探测地面和水面，每次调用都重新算，不需要时不要每帧调用。
+---Where the chosen group of the bomb trigger would hit if let go now. It follows the fall and probes the ground and the water on the way, anew with every call: do not call it every frame without need.
+---@static
+---@function [FlightAPI.PredictBombImpact]
+---@return System.Boolean 是否算出；没有炸弹、炸弹投完或 60 秒内落不到地面时为 false Whether there is one; false without bombs left and when they meet nothing within 60 s
+---@return UnityEngine.Vector3 point 落点（世界坐标）Point of impact, world position
+---@return System.Single seconds 下落时间（秒）Time of fall in seconds
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.PredictBombImpact(vehicle) end
+---订阅挂点状态变化：挂上、投放、抛弃、丢失。回调参数为挂点序号和新状态。看不见的敌机不通知。
+---Subscribe to hardpoints changing state: mounted, released, jettisoned or lost. The callback gets the hardpoint and its new state. Enemies that are not seen are left out.
+---@static
+---@function [FlightAPI.OnHardpointChanged]
+---@return ShanghaiWindy.Core.API.LuaSubscription 订阅；没有挂点的飞机和失败时为 nil The subscription; nil for an aircraft without hardpoints and on failure
+---@param owner ShanghaiWindy.Core.Lua.LuaBehaviorProxy
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param callback ShanghaiWindy.Core.Delegate.OnLuaHardpointEventDelegate
+function FlightAPI.OnHardpointChanged(owner, vehicle, callback) end
+---订阅挂载物离开挂点：投放、发射和抛弃都算，别人的飞机也会通知，看不见的敌机除外。回调参数是这件挂载物，可以一直读它的位置和速度。
+---Subscribe to stores leaving their hardpoints: released, launched or jettisoned, on other players' aircraft too except enemies that are not seen. The callback gets the store, whose position and velocity can be read on its way.
+---@static
+---@function [FlightAPI.OnStoreReleased]
+---@return ShanghaiWindy.Core.API.LuaSubscription 订阅；没有挂点的飞机和失败时为 nil The subscription; nil for an aircraft without hardpoints and on failure
+---@param owner ShanghaiWindy.Core.Lua.LuaBehaviorProxy
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param callback ShanghaiWindy.Core.Delegate.OnLuaReleasedStoreEventDelegate
+function FlightAPI.OnStoreReleased(owner, vehicle, callback) end
+---这架飞机由哪套气动飞行：街机固定翼、街机直升机或拟真（AeroLib）。
+---Which flight model flies the aircraft: arcade fixed wing, arcade helicopter or realistic (AeroLib).
+---@static
+---@function [FlightAPI.GetFlightModel]
+---@return ShanghaiWindy.Core.API.FlightModelKind 气动种类；不是飞机或没装配好时为 None Flight model; None for a vehicle that is not an aircraft or not assembled
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetFlightModel(vehicle) end
+---气动是否在本机计算：本地玩家和本机 AI 的飞机为 true，联机远程副本、车库展示和残骸为 false。为 false 时受力、过载、操纵和发动机仪表为 0 或 false，姿态、速度、高度、迎角、侧滑仍可读；起落架、襟翼、舵面和转速只有远程拟真飞机在同步，远程街机飞机停在出生时的值。
+---Whether the flight model runs on this machine: true for the local player's and local AI aircraft, false for a remote copy, a garage display and a wreck. While false forces, load, controls and engine gauges are 0 or false; attitude, speed, height, angle of attack and sideslip can still be read. Gear, flaps, surfaces and rpm follow a remote realistic aircraft; a remote arcade one keeps the values it spawned with.
+---@static
+---@function [FlightAPI.IsSimulated]
+---@return System.Boolean 是否在本机计算 Whether it is simulated here
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.IsSimulated(vehicle) end
+---读取姿态（度）。
+---Read the attitude, in degrees.
+---@static
+---@function [FlightAPI.GetAttitude]
+---@return System.Boolean 是否读到 Whether it was read
+---@return System.Single pitch 俯仰，抬头为正，-90 到 90 Pitch, nose up positive, -90 to 90
+---@return System.Single roll 横滚，右翼下沉为正，-180 到 180 Roll, right wing down positive, -180 to 180
+---@return System.Single heading 航向，0 为世界 +Z，顺时针到 360 Heading, 0 is world +Z, clockwise to 360
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetAttitude(vehicle) end
+---读取机体角速度（度/秒）。
+---Read the body rates, in degrees per second.
+---@static
+---@function [FlightAPI.GetBodyRates]
+---@return System.Boolean 是否读到；不在本机计算时为 false Whether it was read; false when not simulated here
+---@return System.Single pitchRate 俯仰角速度，抬头为正 Pitch rate, nose up positive
+---@return System.Single rollRate 横滚角速度，右翼下沉为正 Roll rate, right wing down positive
+---@return System.Single yawRate 偏航角速度，机头向右为正 Yaw rate, nose right positive
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetBodyRates(vehicle) end
+---获取真空速（公里/小时）。GetAirspeedKmh 给的是飞行界面的空速（拟真为表速）。
+---Get the true airspeed in km/h. GetAirspeedKmh gives the flight HUD's airspeed (indicated in realistic flight).
+---@static
+---@function [FlightAPI.GetTrueAirspeedKmh]
+---@return System.Single 真空速（公里/小时） True airspeed in km/h
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetTrueAirspeedKmh(vehicle) end
+---获取马赫数。
+---Get the Mach number.
+---@static
+---@function [FlightAPI.GetMach]
+---@return System.Single 马赫数 Mach number
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetMach(vehicle) end
+---获取垂直速度（米/秒），上升为正。
+---Get the vertical speed in m/s, climbing positive.
+---@static
+---@function [FlightAPI.GetVerticalSpeed]
+---@return System.Single 垂直速度（米/秒） Vertical speed in m/s
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetVerticalSpeed(vehicle) end
+---获取重心离地高度（米）。下方没有地面时为 math.huge。每个物理步最多发一条射线。
+---Get the height of the centre of mass above the ground in metres. math.huge with no ground below. One ray at most per physics step.
+---@static
+---@function [FlightAPI.GetHeightAboveGround]
+---@return System.Single 离地高度（米） Height above the ground in metres
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetHeightAboveGround(vehicle) end
+---获取迎角（度），气流从下方来为正。
+---Get the angle of attack in degrees, positive with the air coming from below.
+---@static
+---@function [FlightAPI.GetAngleOfAttack]
+---@return System.Single 迎角（度）；几乎不动时为 0 Angle of attack; 0 when hardly moving
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetAngleOfAttack(vehicle) end
+---获取侧滑角（度），气流从右侧来（飞机向右滑）为正。
+---Get the sideslip in degrees, positive with the air coming from the right (the aircraft sliding right).
+---@static
+---@function [FlightAPI.GetSideslip]
+---@return System.Single 侧滑角（度）；几乎不动时为 0 Sideslip; 0 when hardly moving
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetSideslip(vehicle) end
+---获取法向过载（G），平飞为 1。直升机为旋翼拉力与重量之比。
+---Get the load factor in g along the lift, 1 in level flight. For a helicopter the rotor's thrust over the weight.
+---@static
+---@function [FlightAPI.GetLoadFactor]
+---@return System.Single 过载；不在本机计算时为 0 Load factor; 0 when not simulated here
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetLoadFactor(vehicle) end
+---获取这套气动此刻用的空气密度（千克/立方米）。街机固定翼不随高度变化。
+---Get the air density the flight model uses now, kg/m³. Arcade fixed wing uses one value at every height.
+---@static
+---@function [FlightAPI.GetAirDensity]
+---@return System.Single 空气密度 Air density
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetAirDensity(vehicle) end
+---获取动压（帕）。
+---Get the dynamic pressure in pascals.
+---@static
+---@function [FlightAPI.GetDynamicPressure]
+---@return System.Single 动压（帕） Dynamic pressure in Pa
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetDynamicPressure(vehicle) end
+---是否接近或已经失速，与飞行界面的失速告警相同。直升机和远程副本始终为 false。
+---Whether the aircraft is near or past the stall, the flight HUD's stall warning. Always false for a helicopter and a remote copy.
+---@static
+---@function [FlightAPI.IsNearStall]
+---@return System.Boolean 是否失速告警 Whether the stall warning is on
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.IsNearStall(vehicle) end
+---拟真飞机的过载是否接近结构极限，与飞行界面的过载告警相同。街机飞机没有过载极限，始终为 false。
+---Whether a realistic aircraft's load nears its structural limit, the flight HUD's overload warning. Arcade aircraft have no such limit: always false.
+---@static
+---@function [FlightAPI.IsNearOverload]
+---@return System.Boolean 是否过载告警 Whether the overload warning is on
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.IsNearOverload(vehicle) end
+---读取拟真飞机此刻的结构过载极限（受损会降低）。
+---Read a realistic aircraft's structural load limits as they are now (damage lowers them).
+---@static
+---@function [FlightAPI.GetLoadLimits]
+---@return System.Boolean 是否读到；街机飞机和远程副本为 false Whether it was read; false for arcade aircraft and remote copies
+---@return System.Single positive 正过载极限（G） Positive limit in g
+---@return System.Single negative 负过载极限（G，负值） Negative limit in g, a negative number
+---@return System.Single share 当前过载占其一侧极限的比例，1 为到极限 The current load as a share of the limit on its side, 1 at the limit
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetLoadLimits(vehicle) end
+---读取临界（失速）迎角（度），随襟翼变化。
+---Read the critical (stall) angles of attack in degrees, with the flaps as they are.
+---@static
+---@function [FlightAPI.GetCriticalAngleOfAttack]
+---@return System.Boolean 是否读到；直升机和远程副本为 false Whether it was read; false for helicopters and remote copies
+---@return System.Single positive 正临界迎角 Positive critical angle
+---@return System.Single negative 负临界迎角（负值） Negative critical angle, a negative number
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetCriticalAngleOfAttack(vehicle) end
+---读取速度限制（公里/小时，拟真为表速）。气动没有的项为 0。街机固定翼的 maxLevel 每次现算，请取一次存起来。
+---Read the speed limits in km/h (indicated in realistic flight). An entry the flight model does not have is 0. Arcade fixed wing works maxLevel out on every call: read it once and keep it.
+---@static
+---@function [FlightAPI.GetSpeedLimits]
+---@return System.Boolean 是否读到；不在本机计算时为 false Whether it was read; false when not simulated here
+---@return System.Single stall 净形失速速度 Clean stall speed
+---@return System.Single maxLevel 最大平飞速度；直升机为极速 Top level speed; a helicopter's top speed
+---@return System.Single neverExceed 不可超过的速度：拟真超过会解体，街机为限速 Never-exceed speed: realistic aircraft break up past it, arcade ones are held back there
+---@return System.Single maxFlap 放襟翼的最大速度 Top speed with flaps down
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetSpeedLimits(vehicle) end
+---获取质量（千克）。拟真含燃油和挂载，随消耗变化；街机为气动用的固定质量，不含挂载（见 GetStoresLoad）。
+---Get the mass in kg. Realistic: fuel and stores included, falling as they go; arcade: the flight model's fixed mass without stores, see GetStoresLoad.
+---@static
+---@function [FlightAPI.GetMass]
+---@return System.Single 质量（千克）；不在本机计算时为 0 Mass in kg; 0 when not simulated here
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetMass(vehicle) end
+---读取机翼尺寸。
+---Read the wing's size.
+---@static
+---@function [FlightAPI.GetWing]
+---@return System.Boolean 是否读到；直升机和远程副本为 false Whether it was read; false for helicopters and remote copies
+---@return System.Single area 翼面积（平方米） Wing area in m²
+---@return System.Single span 翼展（米） Wing span in m
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetWing(vehicle) end
+---读取此刻的受力（牛）。升力、阻力、侧力按气流方向分解，固定翼不含推力；直升机的 thrust 为旋翼拉力，另外三项是连旋翼在内的合力。不含重力和地面支撑。
+---Read the forces now, in newtons. Lift, drag and side force are taken along the airflow and leave the thrust out; for a helicopter thrust is the rotor's and the other three are of the whole force, rotor included. Gravity and the ground are left out.
+---@static
+---@function [FlightAPI.GetForces]
+---@return System.Boolean 是否读到；不在本机计算时为 false Whether it was read; false when not simulated here
+---@return System.Single thrust 推力 Thrust
+---@return System.Single lift 升力 Lift
+---@return System.Single drag 阻力，向后为正 Drag, positive backwards
+---@return System.Single side 侧力，向右为正 Side force, positive to the right
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetForces(vehicle) end
+---这架飞机在当前气动下可选的挂载方案编号，第一个是默认方案。
+---Ids of the loadouts the aircraft is offered with its flight model; the first is the default.
+---@static
+---@function [FlightAPI.GetLoadouts]
+---@return System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]] 方案编号；没有挂载的飞机为空 Loadout ids; empty for an aircraft without loadouts
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetLoadouts(vehicle) end
+---这架飞机带着的挂载方案编号。
+---Id of the loadout the aircraft carries.
+---@static
+---@function [FlightAPI.GetActiveLoadout]
+---@return System.String 方案编号；没有时为空字符串 Loadout id; an empty string for none
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetActiveLoadout(vehicle) end
+---各挂点现在挂着什么，按挂点次序；投掉、打光或从没挂过的挂点是空字符串。
+---What hangs on each hardpoint now, in their order; an empty string where nothing does.
+---@static
+---@function [FlightAPI.GetStores]
+---@return System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]] 挂载物编号；没有挂载的飞机为空 Store ids; empty for an aircraft without hardpoints
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetStores(vehicle) end
+---获取挂载方案在当前语言下的名称。
+---Get a loadout's name in the current language.
+---@static
+---@function [FlightAPI.GetLoadoutName]
+---@return System.String 名称；没有这个方案时为空字符串 Name; an empty string without such a loadout
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param loadoutId System.String
+function FlightAPI.GetLoadoutName(vehicle, loadoutId) end
+---飞机有几个挂点，不管现在挂没挂东西。挂点序号从 0 开始，同一型号的飞机不变。
+---How many hardpoints the aircraft has, whether or not something hangs there. Their indices start at 0 and stay the same for an aircraft type.
+---@static
+---@function [FlightAPI.GetHardpointCount]
+---@return System.Int32 挂点数；没有挂载的飞机为 0 Number of hardpoints; 0 for an aircraft without
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetHardpointCount(vehicle) end
+---获取挂点的编号。
+---Get the id of a hardpoint.
+---@static
+---@function [FlightAPI.GetHardpointId]
+---@return System.String 编号；没有这个挂点时为空字符串 Id; an empty string without such a hardpoint
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param hardpoint System.Int32
+function FlightAPI.GetHardpointId(vehicle, hardpoint) end
+---获取挂点的状态。
+---Get the state of a hardpoint.
+---@static
+---@function [FlightAPI.GetHardpointState]
+---@return ShanghaiWindy.Core.API.FlightHardpointState 状态 State
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param hardpoint System.Int32
+function FlightAPI.GetHardpointState(vehicle, hardpoint) end
+---获取挂点的位置和朝向（世界坐标）。
+---Get the world position and rotation of a hardpoint.
+---@static
+---@function [FlightAPI.GetHardpointPose]
+---@return System.Boolean 是否读到 Whether it was read
+---@return UnityEngine.Vector3 position 位置 Position
+---@return UnityEngine.Quaternion rotation 朝向，+Z 为弹头方向 Rotation, +Z is where the nose of a store points
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param hardpoint System.Int32
+function FlightAPI.GetHardpointPose(vehicle, hardpoint) end
+---当前方案在这个挂点挂的东西的编号，投掉之后也返回。现在还挂着什么见 GetStores。
+---Id of what the loadout hangs on this hardpoint, after it has gone as well. GetStores has what still hangs.
+---@static
+---@function [FlightAPI.GetLoadedStore]
+---@return System.String 挂载物编号；没有时为空字符串 Store id; an empty string for none
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param hardpoint System.Int32
+function FlightAPI.GetLoadedStore(vehicle, hardpoint) end
+---当前方案在这个挂点挂的东西在当前语言下的名称。
+---Name of what the loadout hangs on this hardpoint, in the current language.
+---@static
+---@function [FlightAPI.GetStoreName]
+---@return System.String 名称；没有时为空字符串 Name; an empty string for none
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param hardpoint System.Int32
+function FlightAPI.GetStoreName(vehicle, hardpoint) end
+---读取当前方案在这个挂点挂的东西的参数，投掉之后也能读。
+---Read the figures of what the loadout hangs on this hardpoint, after it has gone as well.
+---@static
+---@function [FlightAPI.GetStoreInfo]
+---@return System.Boolean 是否读到 Whether it was read
+---@return ShanghaiWindy.Core.API.FlightStoreKind kind 种类 Kind
+---@return System.Single mass 质量（千克），副油箱连满油 Mass in kg, a drop tank's with its fuel
+---@return System.Single caliber 直径（米）Diameter in m
+---@return System.Single dragArea 挂着时的阻力面积（平方米）Drag area while it hangs, in m²
+---@return System.Single fuel 满副油箱的燃油（千克），其他为 0 Fuel of a full drop tank in kg, 0 for anything else
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param hardpoint System.Int32
+function FlightAPI.GetStoreInfo(vehicle, hardpoint) end
+---读取当前方案在这个挂点挂的火箭或导弹的发动机，投掉之后也能读。
+---Read the motor of the rocket or missile the loadout hangs on this hardpoint, after it has gone as well.
+---@static
+---@function [FlightAPI.GetStoreMotor]
+---@return System.Boolean 是否读到；没有发动机时为 false Whether it was read; false without a motor
+---@return System.Single thrust 推力（牛）Thrust in N
+---@return System.Single burnTime 燃烧时间（秒）Burn time in seconds
+---@return System.Single igniteDelay 离开挂点到点火（秒）Seconds from leaving the hardpoint to ignition
+---@return System.Single launchSpeed 离轨时加上的速度（米/秒）Speed added along the rail at launch, in m/s
+---@return System.Single burnoutMass 燃尽后的质量（千克）Mass after burnout in kg
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param hardpoint System.Int32
+function FlightAPI.GetStoreMotor(vehicle, hardpoint) end
+---读取当前方案在这个挂点挂的弹药的威力（数据里的值，不含加成），投掉之后也能读。
+---Read the warhead of the round the loadout hangs on this hardpoint, as the data has it without buffs, after it has gone as well.
+---@static
+---@function [FlightAPI.GetStoreWarhead]
+---@return System.Boolean 是否读到；副油箱为 false Whether it was read; false for a drop tank
+---@return System.Int32 damage 伤害 Damage
+---@return System.Int32 penetration 穿深（毫米）Penetration in mm
+---@return System.Single blastRadius 爆炸半径（米），不爆炸的为 0 Blast radius in m, 0 for a round that does not explode
+---@return System.Single tnt TNT 当量（千克）TNT equivalent in kg
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param hardpoint System.Int32
+function FlightAPI.GetStoreWarhead(vehicle, hardpoint) end
+---读取现在挂着的东西和挂架给飞机加了多少。投掉以后街机立刻变轻，拟真最多晚 0.9 秒，这里返回的是挂着的总和。
+---Read what the hanging stores and the racks add to the aircraft. After a release an arcade aircraft is lighter at once and a realistic one within 0.9 s; this is the sum of what hangs.
+---@static
+---@function [FlightAPI.GetStoresLoad]
+---@return System.Boolean 是否读到；没有挂点的飞机为 false Whether it was read; false for an aircraft without hardpoints
+---@return System.Single mass 质量（千克），副油箱按满油算 Mass in kg, drop tanks counted full
+---@return System.Single dragArea 阻力面积（平方米）Drag area in m²
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetStoresLoad(vehicle) end
+---读取拟真飞机挂着的副油箱里剩多少油，GetFuel 不含它。
+---Read the fuel left in a realistic aircraft's hanging drop tanks, which GetFuel leaves out.
+---@static
+---@function [FlightAPI.GetDropTankFuel]
+---@return System.Boolean 是否读到；不是在本机计算的拟真飞机时为 false Whether it was read; false for anything but a realistic aircraft simulated here
+---@return System.Single fuel 剩余燃油（千克）Fuel left in kg
+---@return System.Int32 tanks 挂着几个副油箱，空的也算 Tanks that hang, empty ones too
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetDropTankFuel(vehicle) end
+---读取重新挂弹。街机是能打的全打完后开始，拟真要在地面停住。只对本机驾驶的飞机有效。
+---Read the rearming: an arcade aircraft starts when every round has gone, a realistic one when it stands on the ground. Only for aircraft flown here.
+---@static
+---@function [FlightAPI.GetRearm]
+---@return System.Boolean 是否正在重新挂弹 Whether it is rearming
+---@return System.Single secondsLeft 还剩几秒 Seconds left
+---@return System.Single progress 进度 0 到 1，不在挂弹时为 1 Progress 0 to 1; 1 when not rearming
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetRearm(vehicle) end
+---获取机轮数量。固定翼（街机和拟真）固定为 3：0 左主轮、1 右主轮、2 前轮或尾轮，一条腿上的几个轮子算一个；直升机为轮式碰撞体的数量，滑橇为 0。
+---Get the number of wheels. A fixed-wing aircraft (arcade or realistic) always has 3: 0 left main, 1 right main, 2 nose or tail, the tyres of one leg counting as one. A helicopter has its wheel colliders, 0 on skids.
+---@static
+---@function [FlightAPI.GetWheelCount]
+---@return System.Int32 机轮数量 Number of wheels
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetWheelCount(vehicle) end
+---获取一个机轮的位置种类。
+---Get which wheel of the aircraft a wheel is.
+---@static
+---@function [FlightAPI.GetWheelKind]
+---@return ShanghaiWindy.Core.API.FlightWheelKind 种类；没有这个机轮时为 None Kind; None when there is no such wheel
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetWheelKind(vehicle, index) end
+---获取一个机轮的轮胎半径（米）。
+---Get a wheel's tyre radius in metres.
+---@static
+---@function [FlightAPI.GetWheelRadius]
+---@return System.Single 半径（米）；没有这个机轮或不知道时为 0 Radius in metres; 0 when there is no such wheel or it is not known
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetWheelRadius(vehicle, index) end
+---读取一个机轮中心的世界坐标。有起落架数据的飞机跟着模型收放。
+---Read the world position of a wheel's centre. On an aircraft with landing gear data it follows the model up and down.
+---@static
+---@function [FlightAPI.GetWheelPosition]
+---@return System.Boolean 是否读到 Whether it was read
+---@return UnityEngine.Vector3 position 世界坐标 World position
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetWheelPosition(vehicle, index) end
+---一个机轮是否压在地面上。联机远程副本看机轮下有没有地面，没有起落架数据的远程街机飞机为 false。
+---Whether a wheel stands on the ground. For a remote copy it is whether there is ground under the wheel; false for a remote arcade aircraft without landing gear data.
+---@static
+---@function [FlightAPI.IsWheelOnGround]
+---@return System.Boolean 是否着地 Whether it is on the ground
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.IsWheelOnGround(vehicle, index) end
+---一个机轮是否还在飞机上。只有拟真飞机的起落架会折断或被打掉。
+---Whether a wheel is still on the aircraft. Only a realistic aircraft's leg can break or be shot off.
+---@static
+---@function [FlightAPI.IsWheelAttached]
+---@return System.Boolean 是否还在；没有这个机轮时为 false Whether it is; false when there is no such wheel
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.IsWheelAttached(vehicle, index) end
+---读取一个机轮的支柱。
+---Read a wheel's strut.
+---@static
+---@function [FlightAPI.GetWheelSuspension]
+---@return System.Boolean 是否读到 Whether it was read
+---@return System.Single extension 起落架放下的程度，0 收起，1 放下 How far the leg is down, 0 up, 1 down
+---@return System.Single travel 支柱行程（米），以停放时为 0，压缩为正，伸长为负；直升机收起时为 0 Strut travel in metres from where it rests, compressed positive, hanging negative; 0 on a helicopter with its gear up
+---@return System.Single load 地面给的支撑力（牛）；不在本机计算时为 0 Load from the ground in newtons; 0 when not simulated here
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetWheelSuspension(vehicle, index) end
+---读取一个机轮的滚动和转向。离地后轮子自己慢慢停下。
+---Read a wheel's rolling and steering. Off the ground it spins down by itself.
+---@static
+---@function [FlightAPI.GetWheelMotion]
+---@return System.Boolean 是否读到 Whether it was read
+---@return System.Single speed 滚动速度（米/秒），向前为正 Rolling speed in m/s, forward positive
+---@return System.Single rpm 转速（转/分） Revolutions per minute
+---@return System.Single steer 转向角（度），向右为正；自由尾轮为它摆到的角度 Steering angle in degrees, right positive; a free tail wheel's swivel
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetWheelMotion(vehicle, index) end
+---获取一个机轮上的刹车，0 到 1。已经算上差动刹车和防拿大顶的限制，所以左右轮可以不同，也可以比 GetBrake 小。
+---Get the brake on one wheel, 0 to 1. Differential braking and the nose-over limit are in it, so the sides may differ and it may be less than GetBrake.
+---@static
+---@function [FlightAPI.GetWheelBrake]
+---@return System.Single 刹车；没有刹车的机轮和不在本机计算时为 0 Brake; 0 for a wheel without brakes and when not simulated here
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param index System.Int32
+function FlightAPI.GetWheelBrake(vehicle, index) end
+---拟真飞机的尾轮是否锁住。用 SetTailwheelLocked 锁或解锁。
+---Whether a realistic aircraft's tail wheel is locked. SetTailwheelLocked locks and unlocks it.
+---@static
+---@function [FlightAPI.IsTailwheelLocked]
+---@return System.Boolean 是否锁住；街机飞机和远程副本为 false Whether it is locked; false for arcade aircraft and remote copies
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.IsTailwheelLocked(vehicle) end
 return FlightAPI
+
+---脚本按住的飞机操纵，由 FlightAPI.HoldControls 取得。按住的值一直有效，不用每帧重设；同一操纵被几个句柄按住时，最后取得的句柄优先。
+---Aircraft controls a script holds, from FlightAPI.HoldControls. A held value stays until changed, there is no need to set it every frame; when several handles hold the same control the newest handle wins.
+---@class ShanghaiWindy.Core.API.FlightControlHold
+---@field IsActive System.Boolean @句柄是否仍然有效。玩家离开飞机、飞机被移除、行为销毁或调用 Dispose 之后为 false，需要时重新 HoldControls。 Whether the handle still works. False after the player left the aircraft, the aircraft was removed, the behaviour was destroyed or Dispose was called; call HoldControls again when needed.
+local FlightControlHold = {}
+
+---按住一个轴。按住 0 是回中不动，与松开（归还玩家和鼠标飞控）不同。
+---Hold an axis. Holding 0 keeps it centred, which is not letting go (giving it back to the player and the mouse aim).
+---@instance
+---@function [FlightControlHold:SetAxis]
+---@return System.Boolean 是否按住 Whether it is held
+---@param axis ShanghaiWindy.Core.API.FlightAxis
+---@param value System.Single
+function FlightControlHold:SetAxis(axis, value) end
+---松开一个轴。
+---Let go of an axis.
+---@instance
+---@function [FlightControlHold:ReleaseAxis]
+---@param axis ShanghaiWindy.Core.API.FlightAxis
+function FlightControlHold:ReleaseAxis(axis) end
+---踩住或松开机轮刹车。
+---Hold or let go of the wheel brake.
+---@instance
+---@function [FlightControlHold:SetBrake]
+---@return System.Boolean 是否执行 Whether it was done
+---@param isHeld System.Boolean
+function FlightControlHold:SetBrake(isHeld) end
+---接管瞄准方向：飞机由自带的飞控朝这个世界方向飞，玩家仍可转视角。FlightAPI.IsAimSteered 为 false 时（拟真飞机关着鼠标飞控）不起作用。
+---Take over the aim: the aircraft's own flight control steers toward this world direction while the player still looks around. Does nothing while FlightAPI.IsAimSteered is false (a realistic aircraft with mouse aim off).
+---@instance
+---@function [FlightControlHold:SetAimDirection]
+---@return System.Boolean 是否接管；方向为零向量时为 false Whether it was taken; false for a zero vector
+---@param direction UnityEngine.Vector3
+function FlightControlHold:SetAimDirection(direction) end
+---把瞄准方向还给玩家。
+---Give the aim back to the player.
+---@instance
+---@function [FlightControlHold:ReleaseAim]
+function FlightControlHold:ReleaseAim() end
+---松开全部操纵，句柄继续可用。
+---Let go of everything; the handle still works.
+---@instance
+---@function [FlightControlHold:ReleaseAll]
+function FlightControlHold:ReleaseAll() end
+---松开全部操纵并结束句柄。
+---Let go of everything and end the handle.
+---@instance
+---@function [FlightControlHold:Dispose]
+function FlightControlHold:Dispose() end
+return FlightControlHold
+
+---离开挂点、正在飞的一件挂载物，由 FlightAPI.OnStoreReleased 给出。落地或消失后 IsFlying 为 false，位置和速度停在最后的值。
+---A store on its way after it left its hardpoint, from FlightAPI.OnStoreReleased. When it has hit or is gone IsFlying is false and the position and velocity stay at their last values.
+---@class ShanghaiWindy.Core.API.FlightReleasedStore
+---@field Hardpoint System.Int32 @它离开的挂点序号，从 0 开始。 Index of the hardpoint it left, from 0.
+---@field StoreId System.String @挂载物编号。 Store id.
+---@field Kind ShanghaiWindy.Core.API.FlightStoreKind @挂载物种类。 Store kind.
+---@field IsArmed System.Boolean @是否会起爆：投放和发射的会，抛弃的不会。 Whether it goes off: released and launched ones do, jettisoned ones do not.
+---@field IsFlying System.Boolean @是否还在飞。 Whether it is still on its way.
+---@field IsMotorBurning System.Boolean @发动机是否正在工作，炸弹总是 false。 Whether its motor burns; always false for a bomb.
+---@field Age System.Single @离开挂点多久了（秒）。 Seconds since it left the hardpoint.
+---@field Position UnityEngine.Vector3 @世界坐标位置。 World position.
+---@field Rotation UnityEngine.Quaternion @朝向，+Z 为弹头。 Rotation, +Z is the nose.
+---@field Velocity UnityEngine.Vector3 @世界坐标速度（米/秒）。 World velocity in m/s.
+local FlightReleasedStore = {}
+
+return FlightReleasedStore
 
 ---字体 API
 ---Font API
@@ -1897,11 +2948,102 @@ local VehicleRelation = {}
 
 return VehicleRelation
 
+---飞机由哪套气动飞行。
+---Which flight model flies an aircraft.
+---@class ShanghaiWindy.Core.API.FlightModelKind
+local FlightModelKind = {}
+
+return FlightModelKind
+
+---飞机的操纵轴。
+---A control axis of an aircraft.
+---@class ShanghaiWindy.Core.API.FlightAxis
+local FlightAxis = {}
+
+return FlightAxis
+
+---飞机发动机的状态。
+---State of an aircraft engine.
+---@class ShanghaiWindy.Core.API.FlightEngineState
+local FlightEngineState = {}
+
+return FlightEngineState
+
+---飞机的机轮种类。
+---Which wheel of an aircraft a wheel is.
+---@class ShanghaiWindy.Core.API.FlightWheelKind
+local FlightWheelKind = {}
+
+return FlightWheelKind
+
+---飞机的操纵面种类。
+---A kind of control surface of an aircraft.
+---@class ShanghaiWindy.Core.API.FlightSurface
+local FlightSurface = {}
+
+return FlightSurface
+
+---飞机可能有的设备。
+---Equipment an aircraft may have.
+---@class ShanghaiWindy.Core.API.FlightEquipment
+local FlightEquipment = {}
+
+return FlightEquipment
+
+---拟真飞机的发动机冒烟和着火的程度。
+---How badly a realistic aircraft's engine smokes or burns.
+---@class ShanghaiWindy.Core.API.FlightEngineSmoke
+local FlightEngineSmoke = {}
+
+return FlightEngineSmoke
+
+---拟真飞机的油箱漏油和着火的程度。
+---How badly a realistic aircraft's fuel tank leaks or burns.
+---@class ShanghaiWindy.Core.API.FlightFuelTankState
+local FlightFuelTankState = {}
+
+return FlightFuelTankState
+
+---拟真飞机的机体部件。一种飞机只有其中的一部分。
+---An airframe part of a realistic aircraft. A type has only some of them.
+---@class ShanghaiWindy.Core.API.FlightAirframePart
+local FlightAirframePart = {}
+
+return FlightAirframePart
+
+---飞机的扳机，决定一组武器由哪个键释放。
+---A trigger of an aircraft: which key lets a weapon group go.
+---@class ShanghaiWindy.Core.API.FlightTrigger
+local FlightTrigger = {}
+
+return FlightTrigger
+
+---按一下炸弹或火箭扳机投下多少挂载物。
+---How much one press of the bomb or rocket trigger lets go of the stores.
+---@class ShanghaiWindy.Core.API.FlightReleaseMode
+local FlightReleaseMode = {}
+
+return FlightReleaseMode
+
+---挂载物的种类。
+---Kind of a store.
+---@class ShanghaiWindy.Core.API.FlightStoreKind
+local FlightStoreKind = {}
+
+return FlightStoreKind
+
+---一个挂点的状态。
+---State of a hardpoint.
+---@class ShanghaiWindy.Core.API.FlightHardpointState
+local FlightHardpointState = {}
+
+return FlightHardpointState
+
 ---一次事件订阅。订阅时传入 owner（self.script）的，行为销毁时自动退订；目标载具被移除时也自动退订。也可以随时调用 Dispose 提前退订。
 ---One event subscription. With an owner (self.script) it ends when the behaviour is destroyed; it also ends when the target vehicle
 ---is removed. Call Dispose to end it earlier.
 ---@class ShanghaiWindy.Core.API.LuaSubscription
----@field IsActive System.Boolean
+---@field IsActive System.Boolean @订阅是否仍然有效。 Whether the subscription is still active.
 local LuaSubscription = {}
 
 ---退订。重复调用无效果。
@@ -2219,12 +3361,14 @@ return PointAPI
 ---@class ShanghaiWindy.Core.API.RadarAPI
 local RadarAPI = {}
 
+---尝试获取载具的雷达。没有配置雷达或关闭了雷达玩法的载具没有。
+---Try to get a vehicle's radar. A vehicle without a configured radar, or with radar gameplay off, has none.
 ---@static
 ---@function [RadarAPI.TryGetRadar]
----@return System.Boolean
+---@return System.Boolean 是否有雷达 Has a radar
+---@return ShanghaiWindy.Core.BaseRadarSystem radar 雷达 Radar
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
----@param radar ShanghaiWindy.Core.BaseRadarSystem&
-function RadarAPI.TryGetRadar(vehicle, radar) end
+function RadarAPI.TryGetRadar(vehicle) end
 ---雷达是否开机。
 ---Whether the radar is on.
 ---@static
@@ -2274,19 +3418,21 @@ function RadarAPI.GetOwner(radar) end
 ---@return System.Int32 目标数量 Number of contacts
 ---@param radar ShanghaiWindy.Core.BaseRadarSystem
 function RadarAPI.GetContactCount(radar) end
+---读取第 index 个目标（从 0 开始）。数据是波束上次扫过它时的，两次扫过之间不变。方位角、俯仰角是雷达坐标系下的（度，0 为正前方，方位向右为正，俯仰向上为正）：地面防空雷达以炮塔为准；水平稳定的机载雷达方位从机头航向量起、俯仰从地平线量起。
+---Read contact number index (0-based). Values are from the last time the beam swept it and stay put between sweeps. Azimuth and elevation are in the radar's frame, in degrees (0 straight ahead, azimuth positive to the right, elevation positive up): the turret for ground air defence; a horizon-stabilized airborne radar measures azimuth from the nose heading and elevation from the horizon.
 ---@static
 ---@function [RadarAPI.GetContact]
----@return System.Boolean
+---@return System.Boolean 是否读到；越界或不可读时为 false Whether it was read; false when out of range or unreadable
+---@return ShanghaiWindy.Core.BaseInitSystem target 目标载具；箔条假回波为 nil Target vehicle; nil for a chaff false echo
+---@return System.Single distance 距离（米）Distance in metres
+---@return System.Single azimuth 方位角（度，-180~180）Azimuth in degrees, -180 to 180
+---@return System.Single elevation 俯仰角（度）Elevation in degrees
+---@return System.Single altitude 目标高度（世界 Y，米）Target height (world Y) in metres
+---@return System.Single radialSpeed 相对径向速度（米/秒，远离为正）；任一方没有刚体时为 0 Range rate in m/s, positive opening; 0 when either side has no rigid body
+---@return System.Boolean isFriendly 是否友方。友方只在雷达有 IFF（hasIFF）时出现，没有 IFF 的雷达不显示友方 Is friendly. Friends only appear on a radar with IFF (hasIFF); a radar without IFF leaves them out
 ---@param radar ShanghaiWindy.Core.BaseRadarSystem
 ---@param index System.Int32
----@param target ShanghaiWindy.Core.BaseInitSystem&
----@param distance System.Single&
----@param azimuth System.Single&
----@param elevation System.Single&
----@param altitude System.Single&
----@param radialSpeed System.Single&
----@param isFriendly System.Boolean&
-function RadarAPI.GetContact(radar, index, target, distance, azimuth, elevation, altitude, radialSpeed, isFriendly) end
+function RadarAPI.GetContact(radar, index) end
 ---获取第 index 个目标的世界方位（度，-180~180，从世界 +Z 顺时针），为波束扫过时的快照，画正北朝上的 PPI 用。
 ---Get the world bearing of contact number index in degrees, -180 to 180, clockwise from world +Z, as of the beam's sweep; for a north-up PPI.
 ---@static
@@ -2586,16 +3732,22 @@ function TankAPI.GetTurretTransform(vehicle, index) end
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 ---@param index System.Int32
 function TankAPI.GetGunTransform(vehicle, index) end
+---一次读取发动机和传动状态，数值与游戏的引擎声音、驾驶界面用的相同，来自本机的物理模拟。
+---履带车：全部有值。轮式车：开启了变速箱才有转速和档位变化，否则转速为 0、档位为 1。舰船：有转速和速度，档位为 1、倒车为 false。
+---固定式载具（炮台等）：转速、速度为 0，档位为 1。
+---Read the engine and drivetrain state in one call; the same values the game's engine sound and driving HUD use, from
+---this machine's physics. Tracked: all values. Wheeled: rpm and gear change only with a gearbox enabled, else rpm 0 and
+---gear 1. Ships: rpm and speed; gear 1 and reversing false. Fixed emplacements: rpm and speed 0, gear 1.
 ---@static
 ---@function [TankAPI.GetEngineState]
----@return System.Boolean
+---@return System.Boolean 是否读到（不是地面载具或尚未装配好时为 false） Whether the state was read (false for a vehicle that is not a ground vehicle or not assembled yet)
+---@return System.Single rpm 发动机转速 Engine rpm
+---@return System.Single rpmPercent 转速百分比，0 到 100 Rpm as a percentage, 0 to 100
+---@return System.Int32 gear 档位，与驾驶界面显示的相同：1 为一档，履带车倒挡为 0 Gear as the driving HUD shows it: 1 is first gear, a tracked vehicle's reverse is 0
+---@return System.Single speedKmh 速度（公里/小时）；履带车和轮式车为车头方向的速度，倒车为负 Speed in km/h; for tracked and wheeled vehicles along the hull, negative when reversing
+---@return System.Boolean reversing 是否在倒车 Whether it is reversing
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
----@param rpm System.Single&
----@param rpmPercent System.Single&
----@param gear System.Int32&
----@param speedKmh System.Single&
----@param reversing System.Boolean&
-function TankAPI.GetEngineState(vehicle, rpm, rpmPercent, gear, speedKmh, reversing) end
+function TankAPI.GetEngineState(vehicle) end
 return TankAPI
 
 ---团队接口
@@ -2744,11 +3896,11 @@ function TransformAPI.Find(trans, path) end
 ---@return UnityEngine.Transform 新建的 Transform New transform
 ---@param transformName System.String
 function TransformAPI.CreateTransform(transformName) end
----在所有层级的子物体里按名字查找（含未激活物体，不含 root 自身），没有时返回 nil。在 C# 里一次完成，不产生垃圾；
+---在所有层级的子物体里按名字查找（含未激活物体，不含 root 自身），没有时返回 nil。在 C# 里一次完成，名字里不含 / 时不产生垃圾；
 ---每一层先找直接子物体，再往下找。请在 OnVehicleReady 里查一次并缓存，返回 nil 就说明模型上没有这个节点，不要每帧重试。
 ---Find a descendant by exact name at any depth (inactive ones included, root excluded); nil when there is none. Done in one
----C# call without garbage; each level checks its direct children before going deeper. Look it up once in OnVehicleReady and
----cache it: nil means the model has no such node, so do not retry every frame.
+---C# call, without garbage unless the name contains '/'; each level checks its direct children before going deeper. Look it
+---up once in OnVehicleReady and cache it: nil means the model has no such node, so do not retry every frame.
 ---@static
 ---@function [TransformAPI.FindDeep]
 ---@return UnityEngine.Transform 找到的 Transform，没有时为 nil The transform found, or nil
@@ -3016,30 +4168,38 @@ function VehicleAPI.IsFlightVehicle(vehicle) end
 ---@return System.Boolean 返回载具是否为陆军类型 true if ArmyVehicle, false otherwise
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 function VehicleAPI.IsArmyVehicle(vehicle) end
+---尝试从目标游戏对象中获取载具
+---Try get vehicle from target gameobject.
 ---@static
 ---@function [VehicleAPI.TryGetBaseInitSystemFromGameObject]
----@return System.Boolean
+---@return System.Boolean 是否为载具 Is vehicle
+---@return ShanghaiWindy.Core.BaseInitSystem baseInitSystem 载具 Vehicle
 ---@param gameObject UnityEngine.GameObject
----@param baseInitSystem ShanghaiWindy.Core.BaseInitSystem&
-function VehicleAPI.TryGetBaseInitSystemFromGameObject(gameObject, baseInitSystem) end
+function VehicleAPI.TryGetBaseInitSystemFromGameObject(gameObject) end
+---尝试从目标游戏对象中获取坦克载具。
+---Try get tank vehicle from target gameobject.
 ---@static
 ---@function [VehicleAPI.TryGetTankInitSystemFromGameObject]
----@return System.Boolean
+---@return System.Boolean 是否为坦克载具 Is tank vehicle
+---@return ShanghaiWindy.Core.VehicleInitSystem vehicleInitSystem 坦克 Tank
 ---@param gameObject UnityEngine.GameObject
----@param vehicleInitSystem ShanghaiWindy.Core.VehicleInitSystem&
-function VehicleAPI.TryGetTankInitSystemFromGameObject(gameObject, vehicleInitSystem) end
+function VehicleAPI.TryGetTankInitSystemFromGameObject(gameObject) end
+---尝试从目标游戏对象中获取飞行载具。
+---Try get flight vehicle from target gameobject.
 ---@static
 ---@function [VehicleAPI.TryGetFlightInitSystemFromGameObject]
----@return System.Boolean
+---@return System.Boolean 是否为飞行载具 Is flight
+---@return ShanghaiWindy.Core.FlightInitSystem flightInitSystem 飞行载具 Flight
 ---@param gameObject UnityEngine.GameObject
----@param flightInitSystem ShanghaiWindy.Core.FlightInitSystem&
-function VehicleAPI.TryGetFlightInitSystemFromGameObject(gameObject, flightInitSystem) end
+function VehicleAPI.TryGetFlightInitSystemFromGameObject(gameObject) end
+---尝试从目标游戏对象中获取陆军载具。
+---Try get army vehicle from target gameobject.
 ---@static
 ---@function [VehicleAPI.TryGetArmyInitSystemFromGameObject]
----@return System.Boolean
+---@return System.Boolean 是否为步兵载具 Is army
+---@return ShanghaiWindy.Core.FPS.ArmyInitSystem armyInitSystem 步兵载具 Army
 ---@param gameObject UnityEngine.GameObject
----@param armyInitSystem ShanghaiWindy.Core.FPS.ArmyInitSystem&
-function VehicleAPI.TryGetArmyInitSystemFromGameObject(gameObject, armyInitSystem) end
+function VehicleAPI.TryGetArmyInitSystemFromGameObject(gameObject) end
 ---从载具中获取所有火力系统。
 ---Get all the fire system from vehicle.
 ---@static
@@ -3101,12 +4261,12 @@ return VehicleAPI
 ---战场载具查询：按类型、敌友、距离筛选场上存活的载具（含联机远程玩家、召唤和部署的单位），可按距离排序并限量。用 VehicleAPI.CreateQuery 建一次，反复 Run；Run 之后用 Count / Get / GetDistance 读结果。联机时只返回本队当前看得到的敌方。
 ---Battlefield vehicle query: filters the live vehicles in the battle (remote players online, summoned and deployed units included) by kind, relation and distance, optionally sorted by distance and capped. Create it once with VehicleAPI.CreateQuery and Run it again and again; read the results with Count / Get / GetDistance after Run. Online it only returns enemies your team can currently see.
 ---@class ShanghaiWindy.Core.API.VehicleQuery
----@field Kind ShanghaiWindy.Core.API.VehicleKind
----@field Relation ShanghaiWindy.Core.API.VehicleRelation
----@field MaxDistance System.Single
----@field MaxCount System.Int32
----@field SortByDistance System.Boolean
----@field Count System.Int32
+---@field Kind ShanghaiWindy.Core.API.VehicleKind @载具类型过滤，默认 Any（坦克等地面载具、飞机、步兵都算）。 Kind filter, Any by default (ground vehicles, aircraft and infantry).
+---@field Relation ShanghaiWindy.Core.API.VehicleRelation @敌友过滤，相对于 Run 传入的载具或 RunAt 传入的队伍，默认 Any。 Relation filter, relative to the vehicle given to Run or the team given to RunAt; Any by default.
+---@field MaxDistance System.Single @最大距离（米），0 表示不限。 Maximum distance in metres; 0 means unlimited.
+---@field MaxCount System.Int32 @最多返回多少辆，默认 32，范围 1–256。排序时保留最近的那些。 How many vehicles to return at most, 32 by default, 1–256. When sorting, the nearest ones are kept.
+---@field SortByDistance System.Boolean @是否按距离由近到远排序，默认 true。为 false 时按场上顺序取前 MaxCount 辆。 Whether to sort nearest first, true by default. When false, the first MaxCount vehicles in battle order are kept.
+---@field Count System.Int32 @上一次 Run / RunAt 的结果数量。 Number of results of the last Run / RunAt.
 local VehicleQuery = {}
 
 ---以某辆载具为中心查询：距离从它的位置量起，敌友相对它的队伍，不含它自己。
@@ -3235,13 +4395,18 @@ function WeaponAPI.GetMuzzle(weapon) end
 ---@return System.Single 初速（米/秒） Muzzle velocity in m/s
 ---@param weapon ShanghaiWindy.Core.IBaseFireSystem
 function WeaponAPI.GetShellSpeed(weapon) end
+---计算提前量瞄准点：现在开火、炮弹与运动中的目标相遇的位置（含下坠）。与游戏自己的提前量标记同一套算法，
+---使用射手的主武器（坦克为当前主炮的当前弹种，飞机为第一组武器）。联机时，本队看不到的敌方目标返回 false。
+---Compute the lead point: where a shell fired now meets the moving target, drop included. The same computation as the
+---game's own lead marker, with the shooter's main weapon (a tank's main gun and its selected shell, an aircraft's
+---first weapon). Online, an enemy target the local team cannot see returns false.
 ---@static
 ---@function [WeaponAPI.PredictLead]
----@return System.Boolean
+---@return System.Boolean 是否算出 Whether a point was computed
+---@return UnityEngine.Vector3 point 提前量瞄准点（世界坐标） Lead point in world space
 ---@param shooter ShanghaiWindy.Core.BaseInitSystem
 ---@param target ShanghaiWindy.Core.BaseInitSystem
----@param point UnityEngine.Vector3&
-function WeaponAPI.PredictLead(shooter, target, point) end
+function WeaponAPI.PredictLead(shooter, target) end
 ---订阅开火（多发齐射在整组打完后发出一次）。
 ---Subscribe to the weapon firing (a salvo raises it once, after its last round).
 ---@static
