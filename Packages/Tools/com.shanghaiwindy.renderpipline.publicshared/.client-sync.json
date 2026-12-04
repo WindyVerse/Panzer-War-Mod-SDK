@@ -1,6 +1,6 @@
 {
  "source": "Panzer-War-Client/Packages/com.shanghaiwindy.renderpipline.publicshared",
- "commit": "d80b564d9d93e48e21cd1f39d36f3b72bb003212",
+ "commit": "369a59e60081e71b51e1f358e7b3c63138492747",
  "files": {
   "Material.meta": "3d100c480e9dcdcc845e0b91a22a276c38c4bd54d378c4eb0d4812b6b02efb28",
   "Material/Boundary.mat": "42c38d921a18187e9d1653ce6e11a269ff680c71e6191dda6bb41446def97522",

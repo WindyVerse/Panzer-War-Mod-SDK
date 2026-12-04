@@ -4307,3 +4307,5 @@ StorePlaceBellyFrontRight=Kadłub, prawy przód
 StorePlaceBellyRearLeft=Kadłub, lewy tył
 StorePlaceBellyRearRight=Kadłub, prawy tył
 LoadoutResearchInGarage=Zbadaj ten zestaw w garażu, aby go użyć
+GravityControl=Przechył
+JettisonAllHold=Przytrzymaj: wszystko

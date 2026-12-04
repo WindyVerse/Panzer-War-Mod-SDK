@@ -4307,3 +4307,5 @@ StorePlaceBellyFrontRight=Ventre avant droit
 StorePlaceBellyRearLeft=Ventre arrière gauche
 StorePlaceBellyRearRight=Ventre arrière droit
 LoadoutResearchInGarage=Recherchez cet emport au garage pour l'utiliser
+GravityControl=Inclinaison
+JettisonAllHold=Maintenir : tout larguer

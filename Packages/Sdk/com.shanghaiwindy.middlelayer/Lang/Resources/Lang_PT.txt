@@ -4307,3 +4307,5 @@ StorePlaceBellyFrontRight=Ventre, frente direita
 StorePlaceBellyRearLeft=Ventre, trás esquerda
 StorePlaceBellyRearRight=Ventre, trás direita
 LoadoutResearchInGarage=Pesquise esta carga na garagem para usá-la
+GravityControl=Inclinação
+JettisonAllHold=Segurar: soltar tudo

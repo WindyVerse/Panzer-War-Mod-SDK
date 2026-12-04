@@ -4307,3 +4307,5 @@ StorePlaceBellyFrontRight=Под фюзеляжем, справа спереди
 StorePlaceBellyRearLeft=Под фюзеляжем, слева сзади
 StorePlaceBellyRearRight=Под фюзеляжем, справа сзади
 LoadoutResearchInGarage=Исследуйте этот вариант подвески в гараже, чтобы использовать его
+GravityControl=Наклон
+JettisonAllHold=Удерж.: сбросить всё

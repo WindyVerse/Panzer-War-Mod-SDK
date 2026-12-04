@@ -4307,3 +4307,5 @@ StorePlaceBellyFrontRight=Belly, Front Right
 StorePlaceBellyRearLeft=Belly, Rear Left
 StorePlaceBellyRearRight=Belly, Rear Right
 LoadoutResearchInGarage=Research this loadout in the garage to use it
+GravityControl=Tilt
+JettisonAllHold=Hold: Drop All

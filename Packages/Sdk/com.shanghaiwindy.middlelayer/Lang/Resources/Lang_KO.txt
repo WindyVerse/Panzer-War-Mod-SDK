@@ -4307,3 +4307,5 @@ StorePlaceBellyFrontRight=동체 하부 오른쪽 앞
 StorePlaceBellyRearLeft=동체 하부 왼쪽 뒤
 StorePlaceBellyRearRight=동체 하부 오른쪽 뒤
 LoadoutResearchInGarage=차고에서 연구하면 이 무장을 사용할 수 있습니다
+GravityControl=기울기 조종
+JettisonAllHold=길게: 모두 투하

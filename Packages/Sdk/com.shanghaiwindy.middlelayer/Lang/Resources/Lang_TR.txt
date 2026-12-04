@@ -4307,3 +4307,5 @@ StorePlaceBellyFrontRight=Gövde Altı, Sağ Ön
 StorePlaceBellyRearLeft=Gövde Altı, Sol Arka
 StorePlaceBellyRearRight=Gövde Altı, Sağ Arka
 LoadoutResearchInGarage=Bu yükü kullanmak için garajda araştırın
+GravityControl=Eğim
+JettisonAllHold=Basılı tut: hepsi

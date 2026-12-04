@@ -4307,3 +4307,5 @@ StorePlaceBellyFrontRight=Rumpf vorne rechts
 StorePlaceBellyRearLeft=Rumpf hinten links
 StorePlaceBellyRearRight=Rumpf hinten rechts
 LoadoutResearchInGarage=Diese Zuladung in der Werkstatt erforschen, um sie zu nutzen
+GravityControl=Neigung
+JettisonAllHold=Halten: alles ab

@@ -4307,3 +4307,5 @@ StorePlaceBellyFrontRight=胴体下・右前
 StorePlaceBellyRearLeft=胴体下・左後
 StorePlaceBellyRearRight=胴体下・右後
 LoadoutResearchInGarage=ガレージで研究するとこの装備を使えます
+GravityControl=傾き操縦
+JettisonAllHold=長押し：全投棄

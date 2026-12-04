@@ -4307,3 +4307,5 @@ StorePlaceBellyFrontRight=Perut, Kanan Hadapan
 StorePlaceBellyRearLeft=Perut, Kiri Belakang
 StorePlaceBellyRearRight=Perut, Kanan Belakang
 LoadoutResearchInGarage=Kaji muatan ini di garaj untuk menggunakannya
+GravityControl=Condong
+JettisonAllHold=Tahan: lepas semua

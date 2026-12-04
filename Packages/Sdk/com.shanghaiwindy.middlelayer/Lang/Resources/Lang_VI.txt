@@ -4307,3 +4307,5 @@ StorePlaceBellyFrontRight=Bụng, trước phải
 StorePlaceBellyRearLeft=Bụng, sau trái
 StorePlaceBellyRearRight=Bụng, sau phải
 LoadoutResearchInGarage=Nghiên cứu bộ treo này ở nhà để xe để sử dụng
+GravityControl=Nghiêng
+JettisonAllHold=Giữ: thả hết

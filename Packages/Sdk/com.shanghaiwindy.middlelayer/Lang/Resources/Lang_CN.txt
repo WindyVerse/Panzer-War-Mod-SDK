@@ -4307,3 +4307,5 @@ StorePlaceBellyFrontRight=机腹右前
 StorePlaceBellyRearLeft=机腹左后
 StorePlaceBellyRearRight=机腹右后
 LoadoutResearchInGarage=回到车库研发后即可使用这套挂载
+GravityControl=重力操控
+JettisonAllHold=长按全部抛弃
