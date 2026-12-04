@@ -1,0 +1,689 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1440586599, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: BF-109F-2_Cockpit
+  m_EditorClassIdentifier: 
+  model: {fileID: 919132149155446097, guid: a27def096efb5dddbc867ff06d8ca5bd, type: 3}
+  hiddenNodes:
+  - Revi_D1
+  - Z_FuelWarning1
+  - Z_GearLRed1
+  - Z_GearRRed1
+  - Z_GearLGreen1
+  - Z_GearRGreen1
+  - PoppedPanel_D1
+  - Radio_D1
+  - Z_ArmorGlass1
+  - Z_Holes1_D1
+  - Z_Holes2_D1
+  - Z_Holes3_D1
+  - Z_OilSplats_D1
+  hideAirframeNodes:
+  - CF_D0
+  - CF_D1
+  - CF_D2
+  - CF_D3
+  - Blister1_D0
+  - Pilot1_D0
+  - Pilot1_D1
+  - Head1_D0
+  - HMask1_D0
+  eyePosition: {x: 0.026901, y: 0.742105, z: -0.765708}
+  lookAzimuth: 145
+  lookUp: 90
+  lookDown: 60
+  dawnHour: 6
+  duskHour: 18.5
+  materials:
+  - material: {fileID: 2100000, guid: b793b885aa555795af7015667aeeaa7e, type: 2}
+    surface: 2
+    cutoff: 0.004
+    depthWrite: 0
+    glow: 0
+    isNight: 0
+  - material: {fileID: 2100000, guid: 836f733fa83852f0a7fd5b1b0281a833, type: 2}
+    surface: 0
+    cutoff: 0
+    depthWrite: 1
+    glow: 0
+    isNight: 0
+  - material: {fileID: 2100000, guid: 504a28831b115cac90922870431d49aa, type: 2}
+    surface: 1
+    cutoff: 0.5
+    depthWrite: 1
+    glow: 0
+    isNight: 0
+  - material: {fileID: 2100000, guid: d6f1eac299175e71abc49afdc088840a, type: 2}
+    surface: 1
+    cutoff: 0.5
+    depthWrite: 1
+    glow: 0
+    isNight: 0
+  - material: {fileID: 2100000, guid: 697bc3773e8e507d932ce3bad7b7df81, type: 2}
+    surface: 0
+    cutoff: 0
+    depthWrite: 1
+    glow: 0
+    isNight: 0
+  - material: {fileID: 2100000, guid: b2ec11b458e7559eab351132ab4034bd, type: 2}
+    surface: 2
+    cutoff: 0.004
+    depthWrite: 0
+    glow: 0
+    isNight: 0
+  - material: {fileID: 2100000, guid: d37e3c55301b5edebee2f0689bb71af2, type: 2}
+    surface: 1
+    cutoff: 0.5
+    depthWrite: 1
+    glow: 0
+    isNight: 0
+  - material: {fileID: 2100000, guid: 6766cbfe506a5a6bad99254eaf0023b6, type: 2}
+    surface: 2
+    cutoff: 0.1
+    depthWrite: 1
+    glow: 1
+    isNight: 1
+  - material: {fileID: 2100000, guid: b290c0ce458354a4a2752172cd0ec275, type: 2}
+    surface: 4
+    cutoff: 0
+    depthWrite: 0
+    glow: 0
+    isNight: 0
+  - material: {fileID: 2100000, guid: 74587fbbe1e1569195c9f8e1e84daacf, type: 2}
+    surface: 5
+    cutoff: 0
+    depthWrite: 0
+    glow: 0
+    isNight: 0
+  - material: {fileID: 2100000, guid: c0c1e0a5c8a65c53a7bd26b2659454bf, type: 2}
+    surface: 6
+    cutoff: 0.004
+    depthWrite: 0
+    glow: 1
+    isNight: 0
+  - material: {fileID: 2100000, guid: 5633c37676955cba9e9f2d43148047bd, type: 2}
+    surface: 2
+    cutoff: 0.004
+    depthWrite: 1
+    glow: 0
+    isNight: 0
+  - material: {fileID: 2100000, guid: 3a79e69d4ffc5aa6a9995d3ba6224133, type: 2}
+    surface: 2
+    cutoff: 0.1
+    depthWrite: 1
+    glow: 1
+    isNight: 1
+  - material: {fileID: 2100000, guid: 2e3841fe621d572bbe4b527a0ca319bc, type: 2}
+    surface: 3
+    cutoff: 0.004
+    depthWrite: 0
+    glow: 0
+    isNight: 0
+  - material: {fileID: 2100000, guid: 6f62bed1aab9565788b2d8fd22cbfae2, type: 2}
+    surface: 2
+    cutoff: 0.004
+    depthWrite: 0
+    glow: 0
+    isNight: 0
+  needles:
+  - node: Z_Altimeter1
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: Altitude
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 10000, y: 3600}
+        extrapolate: 0
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_Altimeter2
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: Altitude
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 10000, y: 180}
+        extrapolate: 0
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_ATA1
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 15.5
+      inputs:
+      - channel: ManifoldPressure
+        index: 0
+        curve:
+        - {x: 0.6, y: 0}
+        - {x: 1.8, y: 336}
+        extrapolate: 0
+        repeat: 0
+        smoothTime: 0.09
+        isAngle: 0
+  - node: Z_Speedometer1
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: Airspeed
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 50, y: -12.333333}
+        - {x: 100, y: 18.5}
+        - {x: 150, y: 37}
+        - {x: 200, y: 62.5}
+        - {x: 250, y: 90}
+        - {x: 300, y: 110.5}
+        - {x: 350, y: 134}
+        - {x: 400, y: 158.5}
+        - {x: 450, y: 186}
+        - {x: 500, y: 212.5}
+        - {x: 550, y: 238.5}
+        - {x: 600, y: 265}
+        - {x: 650, y: 289.5}
+        - {x: 700, y: 315}
+        - {x: 750, y: 339.5}
+        - {x: 800, y: 346}
+        extrapolate: 0
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_RPM1
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: Rpm
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 500, y: 11.25}
+        - {x: 1000, y: 54}
+        - {x: 1500, y: 111}
+        - {x: 2000, y: 171.5}
+        - {x: 2500, y: 229.5}
+        - {x: 3000, y: 282.5}
+        - {x: 3500, y: 334}
+        - {x: 4000, y: 342.5}
+        extrapolate: 0
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_FuelQuantity1
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: -44.5
+      inputs:
+      - channel: Fuel
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 36, y: 9}
+        - {x: 72, y: 21}
+        - {x: 108, y: 29.5}
+        - {x: 144, y: 37}
+        - {x: 180, y: 48}
+        - {x: 216, y: 61.5}
+        - {x: 252, y: 75.5}
+        - {x: 288, y: 92}
+        extrapolate: 0
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_EngTemp1
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: OilTemperatureIn
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 160, y: 58.5}
+        extrapolate: 0
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_FuelPress1
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: Fuel
+        index: 0
+        curve:
+        - {x: 1, y: 0}
+        - {x: 1.001, y: 11.7}
+        extrapolate: 0
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_OilPress1
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: OilTemperatureOut
+        index: 0
+        curve:
+        - {x: -20, y: 0}
+        - {x: 280, y: 135}
+        extrapolate: 0
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_TurnBank1
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: YawRate
+        index: 0
+        curve:
+        - {x: -13.500031, y: -30}
+        - {x: 13.500031, y: 30}
+        extrapolate: 0
+        repeat: 0
+        smoothTime: 0.36
+        isAngle: 0
+  - node: Z_TurnBank2
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: SlipBall
+        index: 0
+        curve:
+        - {x: -6, y: -7}
+        - {x: 6, y: 7}
+        extrapolate: 0
+        repeat: 0
+        smoothTime: 2.61
+        isAngle: 0
+  - node: Z_Compass1
+    turns:
+    - axis: {x: -1, y: 0, z: 0}
+      offset: 0
+      inputs:
+      - channel: Heading
+        index: 0
+        curve:
+        - {x: 0, y: 90}
+        - {x: 1, y: 89}
+        extrapolate: 1
+        repeat: 0
+        smoothTime: 0
+        isAngle: 1
+  - node: Z_PropPitch1
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: PropBladeAngle
+        index: 0
+        curve:
+        - {x: 0, y: 270}
+        - {x: 1, y: 210}
+        extrapolate: 1
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_PropPitch2
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: PropBladeAngle
+        index: 0
+        curve:
+        - {x: 0, y: 105}
+        - {x: 1, y: 100}
+        extrapolate: 1
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_Hour1
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: ClockHours
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 24, y: 720}
+        extrapolate: 0
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_Minute1
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: ClockHours
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 1, y: 360}
+        extrapolate: 0
+        repeat: 1
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_Second1
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: ClockHours
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 0.016666668, y: 360}
+        extrapolate: 0
+        repeat: 0.016666668
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_Column
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: StickRoll
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 1, y: 15}
+        extrapolate: 1
+        repeat: 0
+        smoothTime: 0.18
+        isAngle: 0
+    - axis: {x: 0, y: -1, z: 0}
+      offset: 0
+      inputs:
+      - channel: StickPitch
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 1, y: 10}
+        extrapolate: 1
+        repeat: 0
+        smoothTime: 0.18
+        isAngle: 0
+  - node: Z_PedalStrut
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: Rudder
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 1, y: 15}
+        extrapolate: 1
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_LeftPedal
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: Rudder
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 1, y: -15}
+        extrapolate: 1
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+    - axis: {x: 0, y: -1, z: 0}
+      offset: 0
+      inputs:
+      - channel: Brake
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 1, y: 15}
+        extrapolate: 1
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_RightPedal
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: Rudder
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 1, y: -15}
+        extrapolate: 1
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+    - axis: {x: 0, y: -1, z: 0}
+      offset: 0
+      inputs:
+      - channel: Brake
+        index: 1
+        curve:
+        - {x: 0, y: 0}
+        - {x: 1, y: -15}
+        extrapolate: 1
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  - node: Z_Throttle
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: ThrottleLever
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 1, y: 68.181816}
+        extrapolate: 1
+        repeat: 0
+        smoothTime: 0.3
+        isAngle: 0
+  - node: Z_Mix
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: MixtureLever
+        index: 0
+        curve:
+        - {x: 0, y: 0}
+        - {x: 1, y: 62.5}
+        extrapolate: 1
+        repeat: 0
+        smoothTime: 0.24
+        isAngle: 0
+  - node: Z_MagnetoSwitch
+    turns:
+    - axis: {x: 0, y: 0, z: -1}
+      offset: 0
+      inputs:
+      - channel: MagnetoSwitch
+        index: 0
+        curve:
+        - {x: 0, y: -45}
+        - {x: 1, y: -16.667}
+        extrapolate: 1
+        repeat: 0
+        smoothTime: 0
+        isAngle: 0
+  switches:
+  - node: Z_FuelWarning1
+    channel: Fuel
+    index: 0
+    min: -1e+9
+    max: 35.999
+    glow: 1
+  - node: Z_GearLRed1
+    channel: GearPosition
+    index: 0
+    min: -0.001
+    max: 0.001
+    glow: 1
+  - node: Z_GearRRed1
+    channel: GearPosition
+    index: 1
+    min: -0.001
+    max: 0.001
+    glow: 1
+  - node: Z_GearLGreen1
+    channel: GearPosition
+    index: 0
+    min: 0.999
+    max: 1.001
+    glow: 1
+  - node: Z_GearRGreen1
+    channel: GearPosition
+    index: 1
+    min: 0.999
+    max: 1.001
+    glow: 1
+  - node: Z_Holes3_D1
+    channel: Health
+    index: 0
+    min: -1e+9
+    max: 0.35
+    glow: 0
+  - node: Revi_D0
+    channel: Health
+    index: 0
+    min: 0.3501
+    max: 1e+9
+    glow: 0
+  - node: Z_ReViTint
+    channel: Health
+    index: 0
+    min: 0.3501
+    max: 1e+9
+    glow: 0
+  - node: Z_ReViTinter
+    channel: Health
+    index: 0
+    min: 0.3501
+    max: 1e+9
+    glow: 0
+  - node: Z_Z_RETICLE
+    channel: Health
+    index: 0
+    min: 0.3501
+    max: 1e+9
+    glow: 0
+  - node: Z_Z_MASK
+    channel: Health
+    index: 0
+    min: 0.3501
+    max: 1e+9
+    glow: 0
+  - node: Revi_D1
+    channel: Health
+    index: 0
+    min: -1e+9
+    max: 0.35
+    glow: 0
+  - node: Z_Holes2_D1
+    channel: Health
+    index: 0
+    min: -1e+9
+    max: 0.75
+    glow: 0
+  - node: PoppedPanel_D0
+    channel: Health
+    index: 0
+    min: 0.4501
+    max: 1e+9
+    glow: 0
+  - node: Z_Repeater1
+    channel: Health
+    index: 0
+    min: 0.4501
+    max: 1e+9
+    glow: 0
+  - node: Z_Azimuth1
+    channel: Health
+    index: 0
+    min: 0.4501
+    max: 1e+9
+    glow: 0
+  - node: Z_Compass1
+    channel: Health
+    index: 0
+    min: 0.4501
+    max: 1e+9
+    glow: 0
+  - node: Z_Speedometer1
+    channel: Health
+    index: 0
+    min: 0.4501
+    max: 1e+9
+    glow: 0
+  - node: Z_TurnBank1
+    channel: Health
+    index: 0
+    min: 0.4501
+    max: 1e+9
+    glow: 0
+  - node: Z_TurnBank2
+    channel: Health
+    index: 0
+    min: 0.4501
+    max: 1e+9
+    glow: 0
+  - node: PoppedPanel_D1
+    channel: Health
+    index: 0
+    min: -1e+9
+    max: 0.45
+    glow: 0
+  - node: Z_Holes1_D1
+    channel: Health
+    index: 0
+    min: -1e+9
+    max: 0.6
+    glow: 0
+  - node: Z_OilSplats_D1
+    channel: Health
+    index: 0
+    min: -1e+9
+    max: 0.5
+    glow: 0
+  - node: Radio_D0
+    channel: Health
+    index: 0
+    min: 0.5501
+    max: 1e+9
+    glow: 0
+  - node: Radio_D1
+    channel: Health
+    index: 0
+    min: -1e+9
+    max: 0.55
+    glow: 0

@@ -51,6 +51,7 @@ Use the [modding documentation](https://doc.game.windyverse.net/) for the full c
 | Content | Example assets |
 | --- | --- |
 | Vehicles | `Assets/Template-Vehicle` |
+| Aircraft exterior, landing gear and cockpit | [Bf 109 F-2 configuration sample](UnityProject/Assets/Template-Bf109F2/README.md) |
 | Maps | `Assets/Template-Scene` |
 | Sights | `Assets/Template-UserSight` |
 | Camouflage | `Assets/Template-Camo` |

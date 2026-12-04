@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -277838191, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: BF-109F-2_CoreRPMatData
+  m_EditorClassIdentifier: 
+  comment: 
+  coreRPMatParams:
+  - coreRPShaderType: 7
+    vehicleCamoflageMatParam:
+      hasMask: 0
+      maskTex: {fileID: 0}
+    transparencyMatParam:
+      color: {r: 1, g: 1, b: 1, a: 1}
+      smoothness: 0
+    customNatParam:
+      customTextureChannels: []
+      customColorChannel: []
+      urpMaterialGuid: 
+      hdrpMaterialGuid: 
+    reflexSightMatParam:
+      lensColor: {r: 0.12, g: 0.22, b: 0.19, a: 0.025}
+    scopeLensMatParam:
+      lensColor: {r: 0.03, g: 0.05, b: 0.06, a: 0.92}
+    linkedMaterial: {fileID: 2100000, guid: 09b9819bc7f6587e896eb363a929f4fb, type: 2}
+  - coreRPShaderType: 1
+    vehicleCamoflageMatParam:
+      hasMask: 0
+      maskTex: {fileID: 0}
+    transparencyMatParam:
+      color: {r: 1, g: 1, b: 1, a: 1}
+      smoothness: 0.8
+    customNatParam:
+      customTextureChannels: []
+      customColorChannel: []
+      urpMaterialGuid: 
+      hdrpMaterialGuid: 
+    reflexSightMatParam:
+      lensColor: {r: 0.12, g: 0.22, b: 0.19, a: 0.025}
+    scopeLensMatParam:
+      lensColor: {r: 0.03, g: 0.05, b: 0.06, a: 0.92}
+    linkedMaterial: {fileID: 2100000, guid: a4931f50cf6a5314870cf62b42f040bb, type: 2}
+  - coreRPShaderType: 1
+    vehicleCamoflageMatParam:
+      hasMask: 0
+      maskTex: {fileID: 0}
+    transparencyMatParam:
+      color: {r: 1, g: 1, b: 1, a: 1}
+      smoothness: 0.2
+    customNatParam:
+      customTextureChannels: []
+      customColorChannel: []
+      urpMaterialGuid: 
+      hdrpMaterialGuid: 
+    reflexSightMatParam:
+      lensColor: {r: 0.12, g: 0.22, b: 0.19, a: 0.025}
+    scopeLensMatParam:
+      lensColor: {r: 0.03, g: 0.05, b: 0.06, a: 0.92}
+    linkedMaterial: {fileID: 2100000, guid: c691ca9004ef5d518fc7e75c7411859d, type: 2}
+  - coreRPShaderType: 1
+    vehicleCamoflageMatParam:
+      hasMask: 0
+      maskTex: {fileID: 0}
+    transparencyMatParam:
+      color: {r: 1, g: 1, b: 1, a: 1}
+      smoothness: 0.2
+    customNatParam:
+      customTextureChannels: []
+      customColorChannel: []
+      urpMaterialGuid: 
+      hdrpMaterialGuid: 
+    reflexSightMatParam:
+      lensColor: {r: 0.12, g: 0.22, b: 0.19, a: 0.025}
+    scopeLensMatParam:
+      lensColor: {r: 0.03, g: 0.05, b: 0.06, a: 0.92}
+    linkedMaterial: {fileID: 2100000, guid: ac0d5e730fa55fdf9517a8d00a2be694, type: 2}
+  - coreRPShaderType: 7
+    vehicleCamoflageMatParam:
+      hasMask: 0
+      maskTex: {fileID: 0}
+    transparencyMatParam:
+      color: {r: 1, g: 1, b: 1, a: 1}
+      smoothness: 0
+    customNatParam:
+      customTextureChannels: []
+      customColorChannel: []
+      urpMaterialGuid: 
+      hdrpMaterialGuid: 
+    reflexSightMatParam:
+      lensColor: {r: 0.12, g: 0.22, b: 0.19, a: 0.025}
+    scopeLensMatParam:
+      lensColor: {r: 0.03, g: 0.05, b: 0.06, a: 0.92}
+    linkedMaterial: {fileID: 2100000, guid: f16ee375709f5d5fb9059b35cae39222, type: 2}

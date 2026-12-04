@@ -51,6 +51,7 @@ UnityProject/Build/Mod-Package/StandaloneWindows64/Template-Blank-Vehicle/
 | 内容 | 示例目录 |
 | --- | --- |
 | 载具 | `Assets/Template-Vehicle` |
+| 飞机外观、起落架和座舱 | [Bf 109 F-2 配置示例](UnityProject/Assets/Template-Bf109F2/README.md) |
 | 地图 | `Assets/Template-Scene` |
 | 瞄具 | `Assets/Template-UserSight` |
 | 涂装 | `Assets/Template-Camo` |

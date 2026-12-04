@@ -1,0 +1,140 @@
+{
+  "use": "The reduced airframe, cockpit and textures are derived from the project's licensed IL-2 Bf 109 F-2 artwork and are cleared for distribution in the public Panzer War Mod SDK as an aircraft configuration sample.",
+  "imageSource": {
+    "generator": "Codex built-in ImageGen, existing Bf 109 material study",
+    "original": "Bf109-Surface-Swatches.png",
+    "sha256": "f5e6e47c833e39fabc70667b3313860db5f034c48e48e913860755946ad5758f",
+    "prompt": "prompt.txt",
+    "promptSha256": "c2ac80aa090ba9fd7ecc63686bec5e2ba968ef06972c67d8308b5324024266b6",
+    "use": "Upper-left paint and lower-right cockpit finish supply subtle luminance variation on the downsampled Airframe and Structure base colors."
+  },
+  "textureProcessing": "Original UV0 and paint layout. Base colors, instrument artwork, glass opacity and night emission use the corresponding source atlases, reduced with Lanczos. Airframe and Structure use five-unit channel steps plus the ImageGen finish. Bump and packed mask maps are omitted.",
+  "textures": [
+    {
+      "file": "Art/Cockpit/Textures/Damage.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "sha256": "efeb0535797c607f2da43e7d703fe6f400de274a657562a5d9cd6af9558ae1f1"
+    },
+    {
+      "file": "Art/Cockpit/Textures/Damage_Emission.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "sha256": "98aff24bb8670aafd3fd1264ca17e3573b1bcd53dd281abfebefe6ff79cde199"
+    },
+    {
+      "file": "Art/Cockpit/Textures/Glass.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "sha256": "fdc0becae83d9da13db34bd2ff35b78da9000689c701beea818e59639c2f2ae5"
+    },
+    {
+      "file": "Art/Cockpit/Textures/Instruments.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "sha256": "af736e0de96f72daa858223cf9de57a95ae9d441272410a1c9665e52fb7637ef"
+    },
+    {
+      "file": "Art/Cockpit/Textures/Instruments_Emission.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "sha256": "368b5347991e818166d5304d1648c78e2c5fdab5a11e3216c5c80ef0a6b5fed6"
+    },
+    {
+      "file": "Art/Cockpit/Textures/Structure.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "sha256": "983581c7a745a1132f2b45c41431c73a20ee738aacfa7fc9eeb79e6e0947bd9a"
+    },
+    {
+      "file": "Art/Textures/Airframe.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "sha256": "f711118d13e34ad67ef930f9ef3eb786e32e3c4a65c50d7c4005a099b1329b29"
+    },
+    {
+      "file": "Art/Textures/bf-109f-2_damage1o.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "sha256": "f5b0ee975f14a387ffabaaf4368852bea98310f38f8ca020f62d5ea3dbeae00d"
+    },
+    {
+      "file": "Art/Textures/bf-109f-2_damage2o.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "sha256": "a35b408ed8a4a7d006be44b0cd3af492ee015d345fb91ae6d7c26d244c00de2d"
+    },
+    {
+      "file": "Art/Textures/GlassPilotDE.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "sha256": "64db5bb4543f387d8ec52f7899c38aecadcbf9dbe30d0edf01b8357f4ea5df86"
+    },
+    {
+      "file": "Art/Textures/PilotDE.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "sha256": "417fe18fb3eb36657e83417839e2926c941c08fdbc959303c3737e58c2ed369b"
+    },
+    {
+      "file": "Art/Textures/Transparency.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "sha256": "82b50837e0e64e8f56867a0b3b314d66fc2f95b2db9427ff2ed15ad505ffaeb2"
+    }
+  ],
+  "fbx": {
+    "Exterior": {
+      "sourceSha256": "e7e91c44a743297e19b6ba5e6b4e2aca6c9155f44de64a1736d6b0275bdf6cd1",
+      "outputSha256": "91973e3a58edd6d5c14ddca2286615ed26213e2dcb48f51fd6f2fe2291b72885",
+      "nodes": 399,
+      "allStateTriangles": [
+        114984,
+        27075
+      ],
+      "defaultVisibleTriangles": [
+        38885,
+        8598
+      ],
+      "largestBoundChangeMetres": 0.007550477981567383
+    },
+    "Cockpit": {
+      "sourceSha256": "b0877e08df96b0ed0b8775e023d24ecef46b200ddea469c64c1cdcad29f065a0",
+      "outputSha256": "9046972f23c01598ce6ca58bc8a2a950995cb71b3106d6dd2d60a1035de9263e",
+      "nodes": 57,
+      "allStateTriangles": [
+        27634,
+        9168
+      ],
+      "defaultVisibleTriangles": [
+        26019,
+        8572
+      ],
+      "largestBoundChangeMetres": 0.004127681255340576
+    }
+  }
+}

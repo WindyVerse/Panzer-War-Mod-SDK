@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 935110173, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: Template-Bf109F2
+  m_EditorClassIdentifier: 
+  localizedModName:
+    isLocalizeTable: 0
+    defaultName: Bf 109 F-2 Configuration Sample
+    items:
+    - lang: 0
+      localizedName: Bf 109 F-2 飞机配置示例
+    localizeTableKey:
+  localizedDescription:
+    isLocalizeTable: 0
+    defaultName: Explore the exterior, moving controls and first-person cockpit of a training aircraft.
+    items:
+    - lang: 0
+      localizedName: 通过可编辑的机体、舵面、起落架和第一人称座舱学习飞机配置。
+    localizeTableKey:
+  author: WindyVerse
+  supportURL: https://doc.game.windyverse.net/
+  modVersion: 1
+  testedGameVersion: 
+  buildTarget: StandaloneWindows64
+  shipTypes: 1
+  isAuthorizeOwnerShip: 0
+  packUuid: 
+  guid: 35b8f301-750b-5cfc-b965-258d47189e07
+  dependencyGuids: []
+  buildCaches: []
+  modFileManifiests: []
+  isLoadManifest: 0
+  luaScripts: []

@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -340947966, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: Sample-Bf109F2_FlightTextData
+  m_EditorClassIdentifier: 
+  assetName: Sample-Bf109F2
+  editorAssetGuid: 556bfcfb55c45e38ba634dd5b1151b46
+  causalData:
+    flightCausualType: 0
+    landingGearExtraRadius: 0.75
+    semiRealisticData:
+      wingArea: 35
+      liftCoefficient: 11
+      stallAngle: 18
+      stallSharpness: 2
+      cd0: 0.022
+      inducedDragK: 0.04
+      stabilityFactor: 0.8
+      verticalStabilityFactor: 0.8
+      tailArm: 5.5
+      controlAuthority: 20
+      aileronEffectiveness: 22
+      wingSpan: 9.9
+      stallWarningRatio: 0.85
+      bodySideLift: 0.9
+      groundEffectLiftBoost: 0.4
+      velocityAlignment: 3
+      controlSurfaceSpeedCapKmh: 300
+      flapLiftBoost: 0.15
+      flapDragBoost: 0.08
+      flapStallAngleBoost: 4
+      pitchDamping: 1
+      yawDamping: 1
+      rollDamping: 0.4
+  profile: {fileID: 0}
+  mass: 2758
+  drag: 0.0125
+  angularDrag: 0.15
+  maxKnot: 270
+  combatFlap: 0.2
+  landingFlap: 1
+  takeOffFlap: 0.4
+  flapMoveSpeed: 0.5
+  flightFireDatas: []
+  stores: {fileID: 0}
+  flightTurretDatas: []
+  weaponCrossingDistance: 400
+  rocketCricleDistance: 200
+  requireRocketCircle: 0
+  HP: 90
+  defaultHeight: 300
+  defaultAirSpeed: 120
+  flyingAnimationName: Flying
+  maxCameraDistance: 16
+  climbRateLimit: -1
+  hoverOnSummon: 0
+  nationType: 2
+  hasThermalVision: 0
+  thermalVisionProfile:
+    isCustomize: 0
+    resolution: 0.4
+    color: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+    noiseIntensity: 1
+  flightModuleGuid:
+    gunGuids: []
+    turretGuids: []
+  vehicleLuaBehaviors: []
+  radarData:
+    hasRadar: 0
+    radarType: 0
+    maxDetectionRange: 80000
+    searchAzimuthHalfAngle: 60
+    searchElevationHalfAngle: 5
+    scanRate: 80
+    acmScanHalfAngle: 15
+    acmMaxRange: 10000
+    trackConeHalfAngle: 30
+    displayRanges:
+    - 10000
+    - 20000
+    - 40000
+    - 80000
+    twsMaxTracks: 8
+    pdMinDetectableSpeed: 60
+    lookDownPenalty: 0.8
+    hasIRST: 0
+    irstDetectionRange: 20000
+    scanBars: 1
+    antennaElevationLimit: 30
+    isStabilized: 1
+    lockAcquireTime: 0.6
+    detectSurfaceTargets: 1
+    eccm: 0
+    hasIFF: 1
+    hasNCTR: 0
+    chaffCount: 30
+    chaffDuration: 8
+    chaffDeployCooldown: 0.5
+  countermeasureData:
+    dataVersion: 1
+    flareCount: 0
+    flareBurnTime: 4.5
+    flareHeat: 3
+    chaffCount: 0
+    chaffDuration: 8
+    chaffRcs: 40
+    salvoCount: 2
+    salvoInterval: 0.2
+    deployCooldown: 0.5
+    ejectSpeed: 25
+    hasMAWS: 0
+    mawsRange: 4000
+  radarCrossSection: 5
+  isOverrideModuleOrthographicSize: 0
+  overrideModuleOrthographicSize: 5

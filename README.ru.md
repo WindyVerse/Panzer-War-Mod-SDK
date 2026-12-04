@@ -51,6 +51,7 @@ UnityProject/Build/Mod-Package/StandaloneWindows64/Template-Blank-Vehicle/
 | Тип контента | Папка с примерами |
 | --- | --- |
 | Техника | `Assets/Template-Vehicle` |
+| Модель самолёта, шасси и кабина | [Пример настройки Bf 109 F-2](UnityProject/Assets/Template-Bf109F2/README.md) |
 | Карты | `Assets/Template-Scene` |
 | Прицелы | `Assets/Template-UserSight` |
 | Камуфляжи | `Assets/Template-Camo` |

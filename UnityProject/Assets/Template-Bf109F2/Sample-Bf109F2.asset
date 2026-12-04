@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1273490627, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: Sample-Bf109F2
+  m_EditorClassIdentifier: 
+  defaultName: Bf 109 F-2 (Configuration Sample)
+  localizedNames: []
+  localizedDescription:
+    isLocalizeTable: 0
+    defaultName: 
+    items: []
+    localizeTableKey: 
+  safeName: 
+  rank: 4
+  isArtillery: 0
+  isAA: 0
+  isModuleReady: 1
+  isUnlock: 1
+  isInAppPurchase: 0
+  isBotDirveable: 0
+  vehicleProduceYear: 1941
+  thumbnail: {fileID: 0}
+  streamingThumnail:
+    assetGUID: 7d2a5aefd6c858399da665374226fb6f
+    extra: Assets/Template-Bf109F2/BF-109F-2_DynamicsData.png
+  nationType: 2
+  isOversea: 0
+  extraRepairCost: 0
+  vehicleName: Sample-Bf109F2
+  type: 1
+  assetGuid: 2259ce5b-77df-5e32-aaa1-da043deec958
+  internalIdentifier: b2fc4b97-3f99-44dd-8e8d-89e310ad4244
+  vehicleInfoVersion: 1
+  lodType: 0
+  modelStats:
+    isCollected: 1
+    triangleCount: 21916
+    meshSizeKB: 0
+    textureSizeKB: 0
+  cookedDirectory: Assets/Template-Bf109F2
+  version: 0
+  preferSpawnPoint: 0
+  forbidCustomize: 0
+  isSPCostOverride: 0
+  spCostCoefficient: 1
+  spawnPolicy: 0
+  summonContract:
+    role: 0
+    lifetime: 0
+    parentTypes: 0
+    maxPerParent: 0

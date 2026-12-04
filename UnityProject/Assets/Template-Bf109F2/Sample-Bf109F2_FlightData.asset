@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -442042277, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: Sample-Bf109F2_FlightData
+  m_EditorClassIdentifier: 
+  dynamicsData: {fileID: 11400000, guid: eb81e95e68005bb2bf51cfe5422ed485, type: 2}
+  flightTextData: {fileID: 11400000, guid: 556bfcfb55c45e38ba634dd5b1151b46, type: 2}
+  vehicleHitBox: {fileID: 11400000, guid: 56f1229da43251228188578d40a0a577, type: 2}
+  cacheData:
+    MainCameraFollowTarget:
+      localPosition: {x: 0, y: 2.6, z: 0}
+      localEulerAngle: {x: 0, y: 0, z: 0}
+    BotPoint:
+      localPosition: {x: 0, y: 0.5, z: 1}
+      localEulerAngle: {x: 0, y: 0, z: 0}
+    FFRefer:
+      localPosition: {x: 0, y: 0.5, z: 2.5}
+      localEulerAngle: {x: 0, y: 0, z: 0}
+  authoredLeftSupport:
+    isAuthored: 0
+    x: 0
+    y: 0
+    z: 0
+    radius: 0
+  authoredRightSupport:
+    isAuthored: 0
+    x: 0
+    y: 0
+    z: 0
+    radius: 0
+  authoredCentreSupport:
+    isAuthored: 0
+    x: 0
+    y: 0
+    z: 0
+    radius: 0
+  cockpitData: {fileID: 11400000, guid: 1492f08dfca45af1b79917989061e7d1, type: 2}
+  cookedLocation: 1
+  cookedMeshCompression: 1
+  isGenLOD: 0
+  isPriorityAdvanceLOD: 0
+  lodExtraItemPaths: []
+  IsConvexCollider: 0
