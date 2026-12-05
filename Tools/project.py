@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import time
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -155,6 +156,9 @@ def package(tag, output):
     if archive_path.exists():
         raise ValueError(f'Archive already exists: {archive_path}')
     sha = git('rev-parse', 'HEAD').decode().strip()
+    # Entries carry the release commit's time. Unity's script build keeps a DLL's digest while the file's time is
+    # unchanged, so one fixed date for every release left upgraded projects building with the old DLLs' types.
+    stamp = time.gmtime(int(git('log', '-1', '--format=%ct', sha)))[:6]
     metadata = None
     count = 0
     with zipfile.ZipFile(archive_path, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
@@ -163,7 +167,7 @@ def package(tag, output):
                 metadata = json.loads(data)
             if relative.startswith('.github/') or relative in {'.gitignore', '.gitattributes'}:
                 continue
-            info = zipfile.ZipInfo(f'{name}/{relative}', (2026, 1, 1, 0, 0, 0))
+            info = zipfile.ZipInfo(f'{name}/{relative}', stamp)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             archive.writestr(info, data)

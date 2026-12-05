@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -61,6 +62,16 @@ class DistributionTests(unittest.TestCase):
             self.assertTrue(archive.read(binary).startswith(b'MZ-test-library'))
             release = json.loads(archive.read(next(n for n in archive.namelist() if n.endswith('/release.json'))))
             self.assertEqual(release['sdk']['modsCommit'], 'a'*40)
+
+    def test_entries_carry_the_release_commit_time(self):
+        self.write('Packages/sdk/package.json', '{"name":"sdk","version":"2"}')
+        self.git('add', '.')
+        subprocess.check_output(['git', '-C', str(self.root), 'commit', '-qm', 'release'],
+                                env={**os.environ, 'GIT_COMMITTER_DATE': '2026-12-05T08:30:10Z'})
+        project.package('sdk-2026.12.05.1', self.root/'out')
+        with zipfile.ZipFile(next((self.root/'out').glob('*.zip'))) as archive:
+            dates = {info.date_time for info in archive.infolist() if not info.filename.endswith('/release.json')}
+        self.assertEqual(dates, {(2026, 12, 5, 8, 30, 10)})
 
     def test_pointer_checkout_cannot_be_released(self):
         self.write('Packages/sdk/example.dll', self.git('show', 'HEAD:Packages/sdk/example.dll'))
