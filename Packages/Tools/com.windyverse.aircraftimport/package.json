@@ -1,0 +1,7 @@
+{
+  "name": "com.windyverse.aircraftimport",
+  "version": "0.1.0",
+  "displayName": "WindyVerse Aircraft Import",
+  "description": "Internal aircraft import tool: a generic editor executor and the Python generator (Tools~).",
+  "unity": "2022.3"
+}

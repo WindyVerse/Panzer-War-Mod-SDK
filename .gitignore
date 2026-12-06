@@ -9,6 +9,7 @@ Artifacts/
 .sdk-sync/
 .vs/
 .idea/
+node_modules/
 __pycache__/
 .pytest_cache/
 *.csproj

@@ -1,0 +1,437 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -640665749, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: Sample-Bf109F2_Contacts
+  m_EditorClassIdentifier: 
+  data:
+    wheelPoints:
+    - pointIndex: 0
+      modelNode: GearL2_D0
+    - pointIndex: 1
+      modelNode: GearR2_D0
+    - pointIndex: 2
+      modelNode: GearC2_D0
+    airframePoints:
+    - pointIndex: 3
+      modelNode: Prop1_D0
+    - pointIndex: 4
+      modelNode: Prop1_D0
+    - pointIndex: 5
+      modelNode: Prop1_D0
+    - pointIndex: 6
+      modelNode: Prop1_D0
+    - pointIndex: 7
+      modelNode: WingLOut_D0
+    - pointIndex: 8
+      modelNode: WingROut_D0
+    - pointIndex: 9
+      modelNode: WingLMid_D0
+    - pointIndex: 10
+      modelNode: WingRMid_D0
+    - pointIndex: 11
+      modelNode: WingLIn_D0
+    - pointIndex: 12
+      modelNode: WingRIn_D0
+    - pointIndex: 13
+      modelNode: CF_D0
+    - pointIndex: 14
+      modelNode: CF_D0
+    - pointIndex: 15
+      modelNode: Tail1_D0
+    - pointIndex: 16
+      modelNode: Tail1_D0
+    - pointIndex: 17
+      modelNode: Keel1_D0
+    - pointIndex: 18
+      modelNode: StabL_D0
+    - pointIndex: 19
+      modelNode: StabR_D0
+    - pointIndex: 20
+      modelNode: Engine1_D0
+    - pointIndex: 21
+      modelNode: CF_D0
+    - pointIndex: 22
+      modelNode: Engine1_D0
+    propellerTips:
+    - pointIndex: 3
+      engineIndex: 0
+      modelNode: Prop1_D0
+    - pointIndex: 4
+      engineIndex: 0
+      modelNode: Prop1_D0
+    - pointIndex: 5
+      engineIndex: 0
+      modelNode: Prop1_D0
+    - pointIndex: 6
+      engineIndex: 0
+      modelNode: Prop1_D0
+    parts:
+    - name: CF
+      damagePart: CF
+      damagePartIndex: 2
+      role: 0
+      modelNode: CF_D0
+      followsNodes: []
+      volumeM3: 1.32594
+      boundsMin:
+        x: -5.15039
+        y: -0.440491
+        z: -0.571869
+      boundsMax:
+        x: 1.65497
+        y: 0.440491
+        z: 0.67868
+    - name: Cockpit
+      damagePart: NullPart
+      damagePartIndex: 43
+      role: 1
+      modelNode: Cockpit_D0
+      followsNodes: []
+      volumeM3: 0.70998
+      boundsMin:
+        x: -1.3465
+        y: -0.347992
+        z: -0.320343
+      boundsMax:
+        x: -0.013245
+        y: 0.369812
+        z: 0.848328
+    - name: Engine1
+      damagePart: Engine1
+      damagePartIndex: 3
+      role: 0
+      modelNode: Engine1_D0
+      followsNodes: []
+      volumeM3: 1.33549
+      boundsMin:
+        x: 0.241258
+        y: -0.433014
+        z: -0.560218
+      boundsMax:
+        x: 2.69692
+        y: 0.433014
+        z: 0.408501
+    - name: Engine2
+      damagePart: Engine2
+      damagePartIndex: 4
+      role: 0
+      modelNode: Engine2_D0
+      followsNodes: []
+      volumeM3: 0.2645
+      boundsMin:
+        x: -0.255554
+        y: -0.324921
+        z: -0.177216
+      boundsMax:
+        x: 2.75494
+        y: 0.324921
+        z: 0.671509
+    - name: Oil
+      damagePart: Oil
+      damagePartIndex: 14
+      role: 1
+      modelNode: Oil_D0
+      followsNodes: []
+      volumeM3: 0.13567
+      boundsMin:
+        x: 0.572632
+        y: -0.371765
+        z: -0.606018
+      boundsMax:
+        x: 2.20074
+        y: 0.371765
+        z: 0.362183
+    - name: Pilot1
+      damagePart: NullPart
+      damagePartIndex: 43
+      role: 1
+      modelNode: Pilot1_D0
+      followsNodes: []
+      volumeM3: 0.09129
+      boundsMin:
+        x: -1.100581
+        y: -0.249713
+        z: -0.250582
+      boundsMax:
+        x: -0.044035
+        y: 0.260694
+        z: 0.809115
+    - name: Tail1
+      damagePart: Tail1
+      damagePartIndex: 19
+      role: 0
+      modelNode: Tail1_D0
+      followsNodes: []
+      volumeM3: 1.55579
+      boundsMin:
+        x: -5.55695
+        y: -0.408325
+        z: -0.53384
+      boundsMax:
+        x: -1.29941
+        y: 0.408325
+        z: 0.829746
+    - name: Keel1
+      damagePart: Keel1
+      damagePartIndex: 11
+      role: 0
+      modelNode: Keel1_D0
+      followsNodes: []
+      volumeM3: 0.03838
+      boundsMin:
+        x: -5.55847
+        y: -0.059479
+        z: 0.467457
+      boundsMax:
+        x: -4.680083
+        y: 0.059479
+        z: 1.468067
+    - name: Rudder1
+      damagePart: Rudder1
+      damagePartIndex: 15
+      role: 0
+      modelNode: Rudder1_D0
+      followsNodes:
+      - Rudder1_D0
+      volumeM3: 0.03095
+      boundsMin:
+        x: -6.176563
+        y: -0.070709
+        z: 0.202802
+      boundsMax:
+        x: -5.244434
+        y: 0.065186
+        z: 1.479077
+    - name: StabL
+      damagePart: StabL
+      damagePartIndex: 17
+      role: 0
+      modelNode: StabL_D0
+      followsNodes: []
+      volumeM3: 0.02007
+      boundsMin:
+        x: -5.484628
+        y: 0.058503
+        z: 0.708861
+      boundsMax:
+        x: -4.884164
+        y: 1.490846
+        z: 0.78485
+    - name: StabR
+      damagePart: StabR
+      damagePartIndex: 18
+      role: 0
+      modelNode: StabR_D0
+      followsNodes: []
+      volumeM3: 0.01954
+      boundsMin:
+        x: -5.484628
+        y: -1.490846
+        z: 0.708861
+      boundsMax:
+        x: -4.884164
+        y: -0.058503
+        z: 0.78485
+    - name: VatorL
+      damagePart: VatorL
+      damagePartIndex: 31
+      role: 0
+      modelNode: VatorL_D0
+      followsNodes:
+      - VatorL_D0
+      volumeM3: 0.01255
+      boundsMin:
+        x: -5.851288
+        y: 0.057251
+        z: 0.709044
+      boundsMax:
+        x: -5.273041
+        y: 1.486877
+        z: 0.786986
+    - name: VatorR
+      damagePart: VatorR
+      damagePartIndex: 32
+      role: 0
+      modelNode: VatorR_D0
+      followsNodes:
+      - VatorR_D0
+      volumeM3: 0.01231
+      boundsMin:
+        x: -5.851288
+        y: -1.486877
+        z: 0.709044
+      boundsMax:
+        x: -5.273041
+        y: -0.057251
+        z: 0.786986
+    - name: WingLIn
+      damagePart: WingLIn
+      damagePartIndex: 33
+      role: 0
+      modelNode: WingLIn_D0
+      followsNodes: []
+      volumeM3: 0.51703
+      boundsMin:
+        x: -1.56581
+        y: 0.34339
+        z: -0.613877
+      boundsMax:
+        x: 0.64391
+        y: 1.97913
+        z: -0.13881
+    - name: WingRIn
+      damagePart: WingRIn
+      damagePartIndex: 36
+      role: 0
+      modelNode: WingRIn_D0
+      followsNodes: []
+      volumeM3: 0.50819
+      boundsMin:
+        x: -1.56581
+        y: -1.97913
+        z: -0.613877
+      boundsMax:
+        x: 0.64391
+        y: -0.34339
+        z: -0.13881
+    - name: WingLMid
+      damagePart: WingLMid
+      damagePartIndex: 34
+      role: 0
+      modelNode: WingLMid_D0
+      followsNodes: []
+      volumeM3: 0.23679
+      boundsMin:
+        x: -1.264571
+        y: 1.13811
+        z: -0.390979
+      boundsMax:
+        x: 0.526292
+        y: 3.63857
+        z: -0.04378
+    - name: WingRMid
+      damagePart: WingRMid
+      damagePartIndex: 37
+      role: 0
+      modelNode: WingRMid_D0
+      followsNodes: []
+      volumeM3: 0.23663
+      boundsMin:
+        x: -1.264571
+        y: -3.63857
+        z: -0.390979
+      boundsMax:
+        x: 0.526292
+        y: -1.13811
+        z: -0.04378
+    - name: WingLOut
+      damagePart: WingLOut
+      damagePartIndex: 35
+      role: 0
+      modelNode: WingLOut_D0
+      followsNodes: []
+      volumeM3: 0.11387
+      boundsMin:
+        x: -0.841718
+        y: 3.368684
+        z: -0.218237
+      boundsMax:
+        x: 0.424701
+        y: 4.99271
+        z: 0.033533
+    - name: WingROut
+      damagePart: WingROut
+      damagePartIndex: 38
+      role: 0
+      modelNode: WingROut_D0
+      followsNodes: []
+      volumeM3: 0.11068
+      boundsMin:
+        x: -0.841718
+        y: -4.99271
+        z: -0.218237
+      boundsMax:
+        x: 0.424701
+        y: -3.368684
+        z: 0.033533
+    - name: AroneL
+      damagePart: AroneL
+      damagePartIndex: 0
+      role: 0
+      modelNode: AroneL_D0
+      followsNodes:
+      - AroneL_D0
+      volumeM3: 0.01112
+      boundsMin:
+        x: -1.108586
+        y: 2.823526
+        z: -0.237683
+      boundsMax:
+        x: -0.573576
+        y: 4.323572
+        z: -0.035832
+    - name: AroneR
+      damagePart: AroneR
+      damagePartIndex: 1
+      role: 0
+      modelNode: AroneR_D0
+      followsNodes:
+      - AroneR_D0
+      volumeM3: 0.01084
+      boundsMin:
+        x: -1.108595
+        y: -4.323582
+        z: -0.237675
+      boundsMax:
+        x: -0.573587
+        y: -2.823537
+        z: -0.035852
+    - name: GearL2
+      damagePart: GearL2
+      damagePartIndex: 9
+      role: 2
+      modelNode: GearL2_D0
+      followsNodes:
+      - GearL2_D0
+      - GearL3_D0
+      volumeM3: 0.033
+      boundsMin:
+        x: -0.167539
+        y: 1.313716
+        z: -0.380939
+      boundsMax:
+        x: 0.370455
+        y: 1.91891
+        z: -0.211352
+    - name: GearR2
+      damagePart: GearR2
+      damagePartIndex: 10
+      role: 2
+      modelNode: GearR2_D0
+      followsNodes:
+      - GearR2_D0
+      - GearR3_D0
+      volumeM3: 0.03296
+      boundsMin:
+        x: -0.167539
+        y: -1.91891
+        z: -0.380939
+      boundsMax:
+        x: 0.370455
+        y: -1.313716
+        z: -0.211352
+    cockpitNode: Cockpit_D0
+    legCollisionParents:
+    - partName: GearL2
+      parentNode: GearL2_D0
+    - partName: GearR2
+      parentNode: GearR2_D0

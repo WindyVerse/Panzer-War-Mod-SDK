@@ -51,7 +51,7 @@ UnityProject/Build/Mod-Package/StandaloneWindows64/Template-Blank-Vehicle/
 | 内容 | 示例目录 |
 | --- | --- |
 | 载具 | `Assets/Template-Vehicle` |
-| 飞机外观、起落架和座舱 | [Bf 109 F-2 配置示例](UnityProject/Assets/Template-Bf109F2/README.md) |
+| 飞机外观、座舱、伤害、武器和拟真飞行 | [Bf 109 F-2 配置示例](UnityProject/Assets/Template-Bf109F2/README.md) |
 | 地图 | `Assets/Template-Scene` |
 | 瞄具 | `Assets/Template-UserSight` |
 | 涂装 | `Assets/Template-Camo` |
@@ -63,6 +63,18 @@ UnityProject/Build/Mod-Package/StandaloneWindows64/Template-Blank-Vehicle/
 游戏路径和可选的打包后自动复制目录，在编辑器的配置工具中设置。个人配置保存在 `UnityProject/Assets/EditorStorage.json`，无需随作品分享给其他作者。
 
 工程中的 `Tutorials` 文件夹保留了旧版参考资料，其中部分截图、下载链接和 Unity 版本已经过时。安装当前工程请以本 README 为准，制作教程请优先查阅新的文档站。
+
+## 5. 飞机导入工具与 AI 助手（MCP）
+
+**飞机导入工具**在 `Packages/Tools/com.windyverse.aircraftimport`：编辑器动作是两个未混淆的编辑器 DLL（附 `.pdb`，可以调试），生成器 `aircraft.py`、伤害配方 `damage.py` 等脚本在包内的 `Tools~` 文件夹（Unity 不导入它）。脚本需要 Python 3，`damage.py` 还需要 Blender。从模型、规格文件到校验、打包和试飞的完整流程见[从零导入一架飞机](https://doc.game.windyverse.net/manual/mod/aircraft-import.html)；[Bf 109 F-2 示例](UnityProject/Assets/Template-Bf109F2/README.md)是这套流程产出的完整配置，可以对照查看。
+
+编辑器打开工程后会自动启动调试服务器（GM 窗口的 **# MCP Agent 调试服务器**，默认端口 19840，被占用时顺延到下一个）。`Packages/Sdk/com.shanghaiwindy.middlelayer/Tools~/mcp-unity-debug` 是连接它的 MCP 服务器：导入工具的 `editor_run`、按路径检查和修改对象、截图、控制台、试驾与飞行调试等工具都通过它调用。
+
+1. 安装 Node.js 18 或更新版本，在 `Packages/Sdk/com.shanghaiwindy.middlelayer/Tools~/mcp-unity-debug` 文件夹运行 `npm ci`。
+2. 工程根目录的 `.mcp.json` 已登记这个服务器，`UNITY_DEBUG_PROJECT` 指向 `UnityProject`。Claude Code 等读取 `.mcp.json` 的客户端在工程根目录启动即可使用；其他客户端用同样的命令和环境变量配置。
+3. 先用 Unity 打开 `UnityProject` 并等编译完成，再启动客户端。工具列表从运行中的编辑器读取，`unity_reload_tools` 可以重新读取。
+
+Unity 只在窗口获得焦点时导入改动并编译。`unity_focus` 工具用 `Tools~/unity_focus.py` 把 Unity 切到前台并等待编译结果，仅支持 Windows。
 
 ## 通过 Git 获取工程
 

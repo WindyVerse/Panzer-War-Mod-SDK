@@ -1594,6 +1594,14 @@ function FlightAPI.SetRadiatorAutomatic(vehicle, isAutomatic) end
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 ---@param isLocked System.Boolean
 function FlightAPI.SetTailwheelLocked(vehicle, isLocked) end
+---折起或展开拟真飞机的机翼，与玩家的折叠机翼键相同：只在地面上，并且机翼停在展开或折起的位置时才动。折起的过程见 GetWingFoldPosition。
+---Fold or spread a realistic aircraft's wings, like the player's wing fold key: only on the ground, and only while the wings rest spread or folded. GetWingFoldPosition follows them as they move.
+---@static
+---@function [FlightAPI.SetWingsFolded]
+---@return System.Boolean 机翼现在是否按要求折起或展开；在空中、机翼还在转动、街机飞机和机翼不能折叠时为 false Whether the wings are now set to fold or spread as asked; false in the air, while the wings are still moving, for arcade aircraft and where the wings do not fold
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param isFolded System.Boolean
+function FlightAPI.SetWingsFolded(vehicle, isFolded) end
 ---按住操纵：返回一个句柄，用它按住杆舵轴、刹车或瞄准方向，就像玩家一直按着一样，直到松开。行为销毁、玩家离开飞机或飞机被移除时自动松开。没有按住的轴仍归玩家和鼠标飞控。
 ---Hold controls: returns a handle that holds stick axes, the wheel brake or the aim direction as though the player kept holding them, until let go. It lets go by itself when the behaviour is destroyed, the player leaves the aircraft or the aircraft is removed. Axes it does not hold stay the player's and the mouse aim's.
 ---@static
@@ -1692,6 +1700,13 @@ function FlightAPI.GetFlapPosition(vehicle) end
 ---@return System.Single centre 前轮或尾轮 Nose or tail wheel
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 function FlightAPI.GetGearPosition(vehicle) end
+---获取拟真飞机机翼折起的程度，0 展开，1 完全折起。没折到 0 时机枪不能开火。有没有折叠机翼见 HasEquipment(vehicle, FlightEquipment.FoldingWings)，折叠和展开用 SetWingsFolded。
+---Get how far a realistic aircraft's wings are folded, 0 spread, 1 fully folded. Until it is back to 0 the guns do not fire. HasEquipment(vehicle, FlightEquipment.FoldingWings) tells whether they fold; SetWingsFolded folds and spreads them.
+---@static
+---@function [FlightAPI.GetWingFoldPosition]
+---@return System.Single 折起的程度；街机飞机和远程副本为 0 Fold position; 0 for arcade aircraft and remote copies
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetWingFoldPosition(vehicle) end
 ---获取机轮刹车的输入，0 到 1。单个机轮上的刹车见 GetWheelBrake。
 ---Get the wheel brake asked for, 0 to 1. GetWheelBrake has the brake on one wheel.
 ---@static

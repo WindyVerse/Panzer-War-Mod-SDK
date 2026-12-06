@@ -1,0 +1,4044 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 644529148, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: Sample-Bf109F2_FlightModel
+  m_EditorClassIdentifier: 
+  airframe:
+    polar:
+      clean:
+        liftAtZeroAoa: 0.14
+        criticalAoaHighDeg: 21
+        criticalAoaLowDeg: -16
+        criticalLiftHigh: 1.452
+        criticalLiftLow: -0.75
+        minDragCoefficient: 0.0251
+        dragParabolaCoefficient: 0.00054
+      flaps:
+        liftAtZeroAoa: 0.5115012
+        criticalAoaHighDeg: 17
+        criticalAoaLowDeg: -19
+        criticalLiftHigh: 1.73
+        criticalLiftLow: -0.7
+        minDragCoefficient: 0.11
+        dragParabolaCoefficient: 0.00082
+      liftSlope: 0.096
+      minDragAoaShiftDeg: 0.6
+      liftFalloff: 0.006
+      falloffAngleDeg: 35
+      falloffCurveAngleDeg: 5
+      machZeroOffset:
+      - 0.241
+      - 0.286
+      - 0.202
+      - 0.108
+      - 0.061
+      - 0.072
+      - 0.092
+      - 0.159
+      machLimit:
+      - 0.621
+      - 0.709
+      - 0.752
+      - 0.754
+      - 0.73
+      - 0.711
+      - 0.676
+      - 0.603
+      machCubicTerm:
+      - -15.484
+      - -5.4215
+      - -14.124
+      - -36.716
+      - 20.943
+      - -35.766
+      - 14.986
+      - -14.349
+      machQuarticTerm:
+      - 38.145
+      - 14.707
+      - 50.771
+      - 282.28
+      - 212.08
+      - 256.62
+      - -67.576
+      - 81.767
+    mass:
+      modelKg: 2758
+      emptyKg: 2458
+      inertiaKgM2:
+      - 4450.817951440811
+      - 6425.95060300827
+      - 9914.152431488037
+      maxFuelKg: 300
+      maxBoostFluidKg: 0
+      cgForwardM: 0.05
+      cgHeightM: 0
+      cgShiftWithFlapsM: 0.2
+      cgShiftWithAoaM: 0.45
+    geometry:
+      wingSpanM: 9.924
+      lengthM: 8.94
+      wingTipArmM: 4.1
+      midWingArmM: 2.5
+      dihedralArmM: 1.5
+      stabilizerArmM: 5.15
+      finArmM: 5.18
+      rudderArmM: 5.45
+    surfaces:
+      wingAreaM2: 16.16
+      aileronAreaM2: 1.02
+      flapAreaM2: 2
+      elevatorAreaM2: 1.2
+      rudderAreaM2: 1.1
+      leftInnerWingAreaM2: 3
+      leftMidWingAreaM2: 2.5
+      leftOuterWingAreaM2: 2.605
+      rightInnerWingAreaM2: 3
+      rightMidWingAreaM2: 2.5
+      rightOuterWingAreaM2: 2.605
+      stabilizerAreaM2: 1.9
+      finAreaM2: 0.7
+    drag:
+      landingGearDrag: 0.035
+      radiatorDrag: 0.003
+      airbrakeDrag: 0
+      parasiteDrag: 0
+      spinDragLoss: 0.06
+      spinLiftLoss: 0.03
+    controlResponse:
+      rollSensitivity: 0.32
+      pitchSensitivity: 0.68
+      yawSensitivity: 0.47
+      stickSensitivity: 1
+      aileronFadeSpeedMps: 100.00080108642578
+      elevatorFadeSpeedMps: 112.00090026855469
+      rudderFadeSpeedMps: 100.00080108642578
+      aileronTrim: 0.011
+      elevatorTrim: 0
+      rudderTrim: 0.055
+      aileronTravelDeg:
+      - 14
+      - 14
+      elevatorTravelDeg:
+      - 28
+      - 20
+      rudderTravelDeg:
+      - 28
+      - 28
+      elevatorInverted: 0
+    performance:
+      minSpeedMps: 44.4448
+      maxSpeedMps: 142.2222336
+      maxLevelSpeedMps: 174.4444584
+      maxAllowedSpeedMps: 222.22224000000003
+      flightMinSpeedFlapsMps: 32.62500045
+      stallSpeedCleanMps: 44.444448
+      maxSpeedWithFlapsMps: 68.05556100000001
+      landingSpeedMps: 37.5003
+      turnSpeedMps: 94.44520000000001
+      turnTimeSec: 19
+      structuralLimitLoadKgf: 22064
+    capabilities:
+      hasAilerons: 1
+      hasElevator: 1
+      hasRudder: 1
+      hasFlaps: 1
+      hasAirbrake: 0
+      hasCanopy: 0
+      hasWheelBrakes: 1
+      hasDifferentialBrakes: 1
+      hasFixedGear: 0
+      hasArrestorHook: 0
+      isSeaplane: 0
+      isAmphibian: 0
+      isGlider: 0
+      gearCycleSec: 0
+      canopyCycleSec: 0
+      hasWingFold: 0
+      wingFoldCycleSec: 10
+      canBeChocked: 1
+      autoPitchWithComplexManagement: 0
+    reference:
+      gravityMps2: 9.8
+      standingHeightM: 0
+      standingPitchDeg: 0
+    damage:
+      meshChunks:
+      - name: _ROOT_
+        parent: 
+        visibleInitially: 1
+        originXM: 0
+        originYM: 0
+        originZM: 0
+        kind: 0
+        crew: -1
+      - name: CF_D0
+        parent: _ROOT_
+        visibleInitially: 1
+        originXM: 0
+        originYM: 0
+        originZM: 0
+        kind: 0
+        crew: -1
+      - name: CF_D1
+        parent: CF_D0
+        visibleInitially: 0
+        originXM: 0
+        originYM: 0
+        originZM: 0
+        kind: 0
+        crew: -1
+      - name: CF_D2
+        parent: CF_D0
+        visibleInitially: 0
+        originXM: 0
+        originYM: 0
+        originZM: 0
+        kind: 0
+        crew: -1
+      - name: CF_D3
+        parent: CF_D0
+        visibleInitially: 0
+        originXM: 0
+        originYM: 0
+        originZM: 0
+        kind: 0
+        crew: -1
+      - name: Cockpit_D0
+        parent: CF_D0
+        visibleInitially: 1
+        originXM: 0
+        originYM: 0
+        originZM: 0
+        kind: 0
+        crew: -1
+      - name: Engine1_D0
+        parent: CF_D0
+        visibleInitially: 1
+        originXM: 0.95778
+        originYM: 0
+        originZM: 0.05465
+        kind: 0
+        crew: -1
+      - name: Engine1_D1
+        parent: Engine1_D0
+        visibleInitially: 0
+        originXM: 0.95778
+        originYM: 0
+        originZM: 0.05465
+        kind: 0
+        crew: -1
+      - name: Engine1_D2
+        parent: Engine1_D0
+        visibleInitially: 0
+        originXM: 0.95778
+        originYM: 0
+        originZM: 0.05465
+        kind: 0
+        crew: -1
+      - name: Engine2_D0
+        parent: CF_D0
+        visibleInitially: 1
+        originXM: 0
+        originYM: 0
+        originZM: 0
+        kind: 0
+        crew: -1
+      - name: Oil_D0
+        parent: CF_D0
+        visibleInitially: 1
+        originXM: 0
+        originYM: 0
+        originZM: 0
+        kind: 0
+        crew: -1
+      - name: Prop1_D0
+        parent: Engine1_D0
+        visibleInitially: 1
+        originXM: 2.36837
+        originYM: 0
+        originZM: 0.005419999999999994
+        kind: 0
+        crew: -1
+      - name: Prop1_D1
+        parent: Prop1_D0
+        visibleInitially: 0
+        originXM: 2.36837
+        originYM: 0
+        originZM: 0.005419999999999994
+        kind: 0
+        crew: -1
+      - name: PropRot1_D0
+        parent: Prop1_D0
+        visibleInitially: 0
+        originXM: 2.36837
+        originYM: 0
+        originZM: 0.005419999999999994
+        kind: 0
+        crew: -1
+      - name: Blister1_D0
+        parent: CF_D0
+        visibleInitially: 1
+        originXM: -1.00337
+        originYM: -0.32577
+        originZM: 0.40836
+        kind: 0
+        crew: -1
+      - name: Pilot1_D0
+        parent: CF_D0
+        visibleInitially: 1
+        originXM: -0.83142
+        originYM: 0.00105
+        originZM: -0.09469
+        kind: 9
+        crew: 0
+      - name: Head1_D0
+        parent: Pilot1_D0
+        visibleInitially: 1
+        originXM: -1.0491202706728
+        originYM: 0.00105
+        originZM: 0.591280408951
+        kind: 10
+        crew: 0
+      - name: HMask1_D0
+        parent: Head1_D0
+        visibleInitially: 1
+        originXM: -1.0491202706728
+        originYM: 0.00105
+        originZM: 0.591280408951
+        kind: 0
+        crew: -1
+      - name: Pilot1_D1
+        parent: CF_D0
+        visibleInitially: 0
+        originXM: -0.83142
+        originYM: 0.00105
+        originZM: -0.09469
+        kind: 9
+        crew: 0
+      - name: Gore1_D0
+        parent: Blister1_D0
+        visibleInitially: 0
+        originXM: -1.00337
+        originYM: -0.32577
+        originZM: 0.40836
+        kind: 0
+        crew: -1
+      - name: Gore2_D0
+        parent: CF_D0
+        visibleInitially: 0
+        originXM: -1.16009
+        originYM: 0
+        originZM: 0.09673
+        kind: 0
+        crew: -1
+      - name: Tail1_D0
+        parent: CF_D0
+        visibleInitially: 1
+        originXM: -3.431
+        originYM: 0
+        originZM: 0.16428
+        kind: 8
+        crew: -1
+      - name: Tail1_D1
+        parent: Tail1_D0
+        visibleInitially: 0
+        originXM: -3.431
+        originYM: 0
+        originZM: 0.16428
+        kind: 8
+        crew: -1
+      - name: Tail1_D2
+        parent: Tail1_D0
+        visibleInitially: 0
+        originXM: -3.431
+        originYM: 0
+        originZM: 0.16428
+        kind: 8
+        crew: -1
+      - name: Tail1_D3
+        parent: Tail1_D0
+        visibleInitially: 0
+        originXM: -3.431
+        originYM: 0
+        originZM: 0.16428
+        kind: 8
+        crew: -1
+      - name: Tail1_CAP
+        parent: CF_D0
+        visibleInitially: 0
+        originXM: -1.97731
+        originYM: 0
+        originZM: 0.16428
+        kind: 8
+        crew: -1
+      - name: Keel1_D0
+        parent: Tail1_D0
+        visibleInitially: 1
+        originXM: -5.11801
+        originYM: 0
+        originZM: 0.9676400000000001
+        kind: 3
+        crew: -1
+      - name: Keel1_D1
+        parent: Keel1_D0
+        visibleInitially: 0
+        originXM: -5.11801
+        originYM: 0
+        originZM: 0.9676400000000001
+        kind: 3
+        crew: -1
+      - name: Keel1_D2
+        parent: Keel1_D0
+        visibleInitially: 0
+        originXM: -5.11801
+        originYM: 0
+        originZM: 0.93265
+        kind: 3
+        crew: -1
+      - name: Keel1_CAP
+        parent: Tail1_D0
+        visibleInitially: 0
+        originXM: -5.11801
+        originYM: 0
+        originZM: 0.70235
+        kind: 3
+        crew: -1
+      - name: Rudder1_D0
+        parent: Keel1_D0
+        visibleInitially: 1
+        originXM: -5.575
+        originYM: 0
+        originZM: 0.7999999999999999
+        kind: 4
+        crew: -1
+      - name: Rudder1_D1
+        parent: Rudder1_D0
+        visibleInitially: 0
+        originXM: -5.575
+        originYM: 0
+        originZM: 0.7999999999999999
+        kind: 4
+        crew: -1
+      - name: StabL_D0
+        parent: Tail1_D0
+        visibleInitially: 1
+        originXM: -5.1746300000000005
+        originYM: 0.74051
+        originZM: 0.74771
+        kind: 5
+        crew: -1
+      - name: StabL_D1
+        parent: StabL_D0
+        visibleInitially: 0
+        originXM: -5.1746300000000005
+        originYM: 0.74051
+        originZM: 0.74771
+        kind: 5
+        crew: -1
+      - name: StabL_D2
+        parent: StabL_D0
+        visibleInitially: 0
+        originXM: -5.1746300000000005
+        originYM: 0.74051
+        originZM: 0.74771
+        kind: 5
+        crew: -1
+      - name: StabL_CAP
+        parent: Tail1_D0
+        visibleInitially: 0
+        originXM: 0
+        originYM: 0
+        originZM: 0
+        kind: 5
+        crew: -1
+      - name: StabR_D0
+        parent: Tail1_D0
+        visibleInitially: 1
+        originXM: -5.1746300000000005
+        originYM: -0.74051
+        originZM: 0.74771
+        kind: 5
+        crew: -1
+      - name: StabR_D1
+        parent: StabR_D0
+        visibleInitially: 0
+        originXM: -5.1746300000000005
+        originYM: -0.74051
+        originZM: 0.74771
+        kind: 5
+        crew: -1
+      - name: StabR_D2
+        parent: StabR_D0
+        visibleInitially: 0
+        originXM: -5.1746300000000005
+        originYM: -0.74051
+        originZM: 0.74771
+        kind: 5
+        crew: -1
+      - name: StabR_CAP
+        parent: Tail1_D0
+        visibleInitially: 0
+        originXM: 0
+        originYM: 0
+        originZM: 0
+        kind: 5
+        crew: -1
+      - name: VatorL_D0
+        parent: StabL_D0
+        visibleInitially: 1
+        originXM: -5.500000000000001
+        originYM: 0.75000001
+        originZM: 0.74771
+        kind: 6
+        crew: -1
+      - name: VatorL_D1
+        parent: VatorL_D0
+        visibleInitially: 0
+        originXM: -5.500000000000001
+        originYM: 0.75000001
+        originZM: 0.74771
+        kind: 6
+        crew: -1
+      - name: VatorR_D0
+        parent: StabR_D0
+        visibleInitially: 1
+        originXM: -5.500000000000001
+        originYM: -0.75000001
+        originZM: 0.74771
+        kind: 6
+        crew: -1
+      - name: VatorR_D1
+        parent: VatorR_D0
+        visibleInitially: 0
+        originXM: -5.500000000000001
+        originYM: -0.75000001
+        originZM: 0.74771
+        kind: 6
+        crew: -1
+      - name: GearC3_D0
+        parent: Tail1_D0
+        visibleInitially: 0
+        originXM: -4.95502
+        originYM: 0
+        originZM: 0.05365
+        kind: 0
+        crew: -1
+      - name: GearC2_D0
+        parent: GearC3_D0
+        visibleInitially: 1
+        originXM: -4.983010153530494
+        originYM: 0
+        originZM: 0.13055980892939462
+        kind: 0
+        crew: -1
+      - name: GearC1_D0
+        parent: GearC2_D0
+        visibleInitially: 1
+        originXM: -5.2651803690989585
+        originYM: 0
+        originZM: 0.20202978269389926
+        kind: 0
+        crew: -1
+      - name: WingLIn_D0
+        parent: CF_D0
+        visibleInitially: 1
+        originXM: -0.44963
+        originYM: 1.90012
+        originZM: -0.31218
+        kind: 1
+        crew: -1
+      - name: WingLIn_D1
+        parent: WingLIn_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: 1.90012
+        originZM: -0.31218
+        kind: 1
+        crew: -1
+      - name: WingLIn_D2
+        parent: WingLIn_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: 1.90012
+        originZM: -0.31218
+        kind: 1
+        crew: -1
+      - name: WingLIn_D3
+        parent: WingLIn_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: 1.90012
+        originZM: -0.31218
+        kind: 1
+        crew: -1
+      - name: WingLIn_CAP
+        parent: CF_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: 0.48316
+        originZM: -0.40553
+        kind: 1
+        crew: -1
+      - name: WingRIn_D0
+        parent: CF_D0
+        visibleInitially: 1
+        originXM: -0.44963
+        originYM: -1.90012
+        originZM: -0.31218
+        kind: 1
+        crew: -1
+      - name: WingRIn_D1
+        parent: WingRIn_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: -1.90012
+        originZM: -0.31218
+        kind: 1
+        crew: -1
+      - name: WingRIn_D2
+        parent: WingRIn_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: -1.90012
+        originZM: -0.31218
+        kind: 1
+        crew: -1
+      - name: WingRIn_D3
+        parent: WingRIn_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: -1.90012
+        originZM: -0.31218
+        kind: 1
+        crew: -1
+      - name: WingRIn_CAP
+        parent: CF_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: -0.48316
+        originZM: -0.40553
+        kind: 1
+        crew: -1
+      - name: WingLMid_D0
+        parent: WingLIn_D0
+        visibleInitially: 1
+        originXM: -0.44963
+        originYM: 2.37929
+        originZM: -0.26604
+        kind: 1
+        crew: -1
+      - name: WingLMid_D1
+        parent: WingLMid_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: 2.37929
+        originZM: -0.26604
+        kind: 1
+        crew: -1
+      - name: WingLMid_D2
+        parent: WingLMid_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: 2.37929
+        originZM: -0.26604
+        kind: 1
+        crew: -1
+      - name: WingLMid_D3
+        parent: WingLMid_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: 2.37929
+        originZM: -0.26604
+        kind: 1
+        crew: -1
+      - name: WingLMid_CAP
+        parent: WingLIn_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: 2.37929
+        originZM: -0.26604
+        kind: 1
+        crew: -1
+      - name: WingRMid_D0
+        parent: WingRIn_D0
+        visibleInitially: 1
+        originXM: -0.44963
+        originYM: -2.37929
+        originZM: -0.26604
+        kind: 1
+        crew: -1
+      - name: WingRMid_D1
+        parent: WingRMid_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: -2.37929
+        originZM: -0.26604
+        kind: 1
+        crew: -1
+      - name: WingRMid_D2
+        parent: WingRMid_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: -2.37929
+        originZM: -0.26604
+        kind: 1
+        crew: -1
+      - name: WingRMid_D3
+        parent: WingRMid_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: -2.37929
+        originZM: -0.26604
+        kind: 1
+        crew: -1
+      - name: WingRMid_CAP
+        parent: WingRIn_D0
+        visibleInitially: 0
+        originXM: -0.44963
+        originYM: -2.37929
+        originZM: -0.26604
+        kind: 1
+        crew: -1
+      - name: WingLOut_D0
+        parent: WingLMid_D0
+        visibleInitially: 1
+        originXM: -0.17969999999999997
+        originYM: 3.48166
+        originZM: -0.11997
+        kind: 1
+        crew: -1
+      - name: WingLOut_D1
+        parent: WingLOut_D0
+        visibleInitially: 0
+        originXM: -0.17969999999999997
+        originYM: 3.48166
+        originZM: -0.11997
+        kind: 1
+        crew: -1
+      - name: WingLOut_D2
+        parent: WingLOut_D0
+        visibleInitially: 0
+        originXM: -0.17969999999999997
+        originYM: 3.48166
+        originZM: -0.11997
+        kind: 1
+        crew: -1
+      - name: WingLOut_D3
+        parent: WingLOut_D0
+        visibleInitially: 0
+        originXM: -0.17969999999999997
+        originYM: 3.48166
+        originZM: -0.11997
+        kind: 1
+        crew: -1
+      - name: WingLOut_CAP
+        parent: WingLMid_D0
+        visibleInitially: 0
+        originXM: -0.17969999999999997
+        originYM: 3.48166
+        originZM: -0.11997
+        kind: 1
+        crew: -1
+      - name: WingROut_D0
+        parent: WingRMid_D0
+        visibleInitially: 1
+        originXM: -0.17969999999999997
+        originYM: -3.48166
+        originZM: -0.11997
+        kind: 1
+        crew: -1
+      - name: WingROut_D1
+        parent: WingROut_D0
+        visibleInitially: 0
+        originXM: -0.17969999999999997
+        originYM: -3.48166
+        originZM: -0.11997
+        kind: 1
+        crew: -1
+      - name: WingROut_D2
+        parent: WingROut_D0
+        visibleInitially: 0
+        originXM: -0.17969999999999997
+        originYM: -3.48166
+        originZM: -0.11997
+        kind: 1
+        crew: -1
+      - name: WingROut_D3
+        parent: WingROut_D0
+        visibleInitially: 0
+        originXM: -0.17969999999999997
+        originYM: -3.48166
+        originZM: -0.11997
+        kind: 1
+        crew: -1
+      - name: WingROut_CAP
+        parent: WingRMid_D0
+        visibleInitially: 0
+        originXM: -0.17969999999999997
+        originYM: -3.48166
+        originZM: -0.11997
+        kind: 1
+        crew: -1
+      - name: AroneL_D0
+        parent: WingLOut_D0
+        visibleInitially: 1
+        originXM: -0.6872199999999999
+        originYM: 3.6276900000000003
+        originZM: -0.13723
+        kind: 2
+        crew: -1
+      - name: AroneL_D1
+        parent: AroneL_D0
+        visibleInitially: 0
+        originXM: -0.6872200444264163
+        originYM: 3.6276898727065494
+        originZM: -0.1372300302053797
+        kind: 2
+        crew: -1
+      - name: AroneR_D0
+        parent: WingROut_D0
+        visibleInitially: 1
+        originXM: -0.6871999999999999
+        originYM: -3.6277000000000004
+        originZM: -0.13724999999999998
+        kind: 2
+        crew: -1
+      - name: AroneR_D1
+        parent: AroneR_D0
+        visibleInitially: 0
+        originXM: -0.6872000341915316
+        originYM: -3.627699931282929
+        originZM: -0.13725003827739923
+        kind: 2
+        crew: -1
+      - name: Flap01_D0
+        parent: WingLMid_D0
+        visibleInitially: 1
+        originXM: -0.85036
+        originYM: 2.14598
+        originZM: -0.29359
+        kind: 0
+        crew: -1
+      - name: Flap01U_D0
+        parent: Flap01_D0
+        visibleInitially: 1
+        originXM: -0.9061000268138
+        originYM: 1.4219501890713202
+        originZM: -0.3029999700438
+        kind: 0
+        crew: -1
+      - name: Flap01L_D0
+        parent: Flap01_D0
+        visibleInitially: 1
+        originXM: -0.906100172231
+        originYM: 1.4333498287906004
+        originZM: -0.5137505599056
+        kind: 0
+        crew: -1
+      - name: Flap02_D0
+        parent: WingRMid_D0
+        visibleInitially: 1
+        originXM: -0.8503499999999999
+        originYM: -2.146
+        originZM: -0.29359999999999997
+        kind: 0
+        crew: -1
+      - name: Flap02U_D0
+        parent: Flap02_D0
+        visibleInitially: 1
+        originXM: -0.9061000426382
+        originYM: -1.42195032209715
+        originZM: -0.3029999881501
+        kind: 0
+        crew: -1
+      - name: Flap02L_D0
+        parent: Flap02_D0
+        visibleInitially: 1
+        originXM: -0.9061000888235
+        originYM: -1.4333499229593998
+        originZM: -0.5137502802816
+        kind: 0
+        crew: -1
+      - name: GearL3_D0
+        parent: WingLIn_D0
+        visibleInitially: 0
+        originXM: 0.40082000000000007
+        originYM: 0.58047
+        originZM: -0.47536
+        kind: 0
+        crew: -1
+      - name: GearL2_D0
+        parent: GearL3_D0
+        visibleInitially: 1
+        originXM: 0.40082000000000007
+        originYM: 0.58047
+        originZM: -0.47536
+        kind: 0
+        crew: -1
+      - name: GearL99_D0
+        parent: GearL2_D0
+        visibleInitially: 1
+        originXM: 0.16465000000000007
+        originYM: 1.45938
+        originZM: -0.41254
+        kind: 0
+        crew: -1
+      - name: GearL1_D0
+        parent: GearL99_D0
+        visibleInitially: 1
+        originXM: 0.10028009510840008
+        originYM: 1.6148793924884999
+        originZM: -0.29638964144900004
+        kind: 0
+        crew: -1
+      - name: GearR3_D0
+        parent: WingRIn_D0
+        visibleInitially: 0
+        originXM: 0.40082000000000007
+        originYM: -0.58047
+        originZM: -0.47536
+        kind: 0
+        crew: -1
+      - name: GearR2_D0
+        parent: GearR3_D0
+        visibleInitially: 1
+        originXM: 0.40082000000000007
+        originYM: -0.58047
+        originZM: -0.47536
+        kind: 0
+        crew: -1
+      - name: GearR99_D0
+        parent: GearR2_D0
+        visibleInitially: 1
+        originXM: 0.16468000000000008
+        originYM: -1.45925
+        originZM: -0.41255
+        kind: 0
+        crew: -1
+      - name: GearR1_D0
+        parent: GearR99_D0
+        visibleInitially: 1
+        originXM: 0.10027987071500008
+        originYM: -1.6116904221916
+        originZM: -0.296390349931
+        kind: 0
+        crew: -1
+      - name: SlatL_D0
+        parent: WingLOut_D0
+        visibleInitially: 1
+        originXM: 0.29047
+        originYM: 0
+        originZM: 3.48335
+        kind: 0
+        crew: -1
+      - name: SlatR_D0
+        parent: WingROut_D0
+        visibleInitially: 1
+        originXM: 0.29047
+        originYM: 0
+        originZM: 3.48335
+        kind: 0
+        crew: -1
+      - name: Filter_d0
+        parent: Engine1_D0
+        visibleInitially: 0
+        originXM: 0.97109
+        originYM: 0.577101
+        originZM: 0.135479
+        kind: 0
+        crew: -1
+      - name: FilterFlap1_D0
+        parent: Filter_d0
+        visibleInitially: 0
+        originXM: 1.391252
+        originYM: 0.576786
+        originZM: 0.13494899999999999
+        kind: 0
+        crew: -1
+      - name: FilterFlap2_D0
+        parent: Filter_d0
+        visibleInitially: 0
+        originXM: 1.391184
+        originYM: 0.576786
+        originZM: 0.128099
+        kind: 0
+        crew: -1
+      tanks:
+      - chunk: WingLIn_D0
+        fireReachesCockpit: 0
+        hasLeakPoint: 1
+        leakPoint:
+          x: -0.33219
+          y: 1.35983
+          z: -0.47557
+      - chunk: WingRIn_D0
+        fireReachesCockpit: 0
+        hasLeakPoint: 1
+        leakPoint:
+          x: -0.3707
+          y: -1.52568
+          z: -0.45333
+      - chunk: CF_D0
+        fireReachesCockpit: 1
+        hasLeakPoint: 1
+        leakPoint:
+          x: -1.14784
+          y: 0.10027
+          z: -0.53259
+      - chunk: 
+        fireReachesCockpit: 0
+        hasLeakPoint: 0
+        leakPoint:
+          x: 0
+          y: 0
+          z: 0
+      engines:
+      - smokeChunk: Engine1_D0
+        oilChunk: Engine1_D0
+        fireReachesCockpit: 1
+        propellerChunk: Prop1_D0
+        spinningPropellerChunk: PropRot1_D0
+        brokenPropellerChunk: Prop1_D1
+      traits:
+        engineLossIsFatal: 1
+        fullTankFireIsFatal: 1
+        engineFireIsFatal: 1
+        tankExplosionBreaksCentre: 1
+        engineExplosionBreaksCentre: 1
+        finsWorkIndependently: 0
+        hasEjectionSeat: 0
+        otherBlistersStayOnBailOut: 0
+        pilotBlisterStaysOnGround: 0
+      crew:
+      - role: 1
+        blisterChunk: Blister1_D0
+        hasBailOutPoint: 1
+      partCuts:
+      - part: AroneL
+        steps:
+        - action: 0
+          chunk: AroneL
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: AroneR
+        steps:
+        - action: 0
+          chunk: AroneR
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: CF
+        steps:
+        - action: 56
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+      - part: Engine1
+        steps:
+        - action: 12
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+      - part: Engine2
+        steps:
+        - action: 0
+          chunk: Engine2
+          bailClass: 12
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Engine3
+        steps:
+        - action: 0
+          chunk: Engine3
+          bailClass: 12
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Engine4
+        steps:
+        - action: 0
+          chunk: Engine4
+          bailClass: 12
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: GearC2
+        steps:
+        - action: 0
+          chunk: GearC2
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: FlapR
+        steps:
+        - action: 0
+          chunk: FlapR
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: GearL2
+        steps:
+        - action: 0
+          chunk: GearL2
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: GearR2
+        steps:
+        - action: 0
+          chunk: GearR2
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Keel1
+        steps:
+        - action: 0
+          chunk: Keel1
+          bailClass: 10
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Keel2
+        steps:
+        - action: 0
+          chunk: Keel2
+          bailClass: 10
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Nose
+        steps:
+        - action: 0
+          chunk: Nose
+          bailClass: 1
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Oil
+        steps:
+        - action: 0
+          chunk: Oil
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Rudder1
+        steps:
+        - action: 0
+          chunk: Rudder1
+          bailClass: 11
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Rudder2
+        steps:
+        - action: 0
+          chunk: Rudder2
+          bailClass: 11
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: StabL
+        steps:
+        - action: 0
+          chunk: StabL
+          bailClass: 4
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: StabR
+        steps:
+        - action: 0
+          chunk: StabR
+          bailClass: 5
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Tail1
+        steps:
+        - action: 15
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 2
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 100
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 0
+          chunk: Tail1
+          bailClass: 3
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Tail2
+        steps:
+        - action: 0
+          chunk: Tail2
+          bailClass: 3
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Tank1
+        steps:
+        - action: 0
+          chunk: Tank1
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Tank2
+        steps:
+        - action: 0
+          chunk: Tank2
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Tank3
+        steps:
+        - action: 0
+          chunk: Tank3
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Tank4
+        steps:
+        - action: 0
+          chunk: Tank4
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Turret1B
+        steps:
+        - action: 0
+          chunk: Turret1B
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Turret2B
+        steps:
+        - action: 0
+          chunk: Turret2B
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Turret3B
+        steps:
+        - action: 0
+          chunk: Turret3B
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Turret4B
+        steps:
+        - action: 0
+          chunk: Turret4B
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Turret5B
+        steps:
+        - action: 0
+          chunk: Turret5B
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Turret6B
+        steps:
+        - action: 0
+          chunk: Turret6B
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: VatorL
+        steps:
+        - action: 0
+          chunk: VatorL
+          bailClass: 7
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: VatorR
+        steps:
+        - action: 0
+          chunk: VatorR
+          bailClass: 8
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: WingLIn
+        steps:
+        - action: 0
+          chunk: WingLIn
+          bailClass: 2
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: WingLMid
+        steps:
+        - action: 0
+          chunk: WingLMid
+          bailClass: 2
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: WingLOut
+        steps:
+        - action: 0
+          chunk: WingLOut
+          bailClass: 2
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: WingRIn
+        steps:
+        - action: 0
+          chunk: WingRIn
+          bailClass: 2
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: WingRMid
+        steps:
+        - action: 0
+          chunk: WingRMid
+          bailClass: 2
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: WingROut
+        steps:
+        - action: 0
+          chunk: WingROut
+          bailClass: 2
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Flap01
+        steps:
+        - action: 0
+          chunk: Flap01
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Flap02
+        steps:
+        - action: 0
+          chunk: Flap02
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Flap03
+        steps:
+        - action: 0
+          chunk: Flap03
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      - part: Flap04
+        steps:
+        - action: 0
+          chunk: Flap04
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 0
+        - action: 1
+          chunk: 
+          bailClass: 0
+          part: 
+          engine: 0
+          tank: 0
+          crewMember: 0
+          turret: 0
+          weaponTrigger: 0
+          weapon: 0
+          drone: 0
+          side: 0
+          section: 0
+          levels: 0
+          levelSource: 0
+          levelsMin: 0
+          levelsMax: 0
+          cause: 0
+          scale: 0
+          positionM: 0
+          visible: 0
+          draw: 0
+          drawMin: 0
+          drawMax: 0
+          threshold: 0
+          passWhen: 0
+          stepsOnPass: 0
+          stepsOnFail: 0
+          outcome: 2
+      moduleLinks:
+      - moduleName: CF
+        part: CF
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: Cockpit
+        part: 
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: Engine1
+        part: Engine1
+        engineIndex: 0
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: Engine2
+        part: Engine2
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: Oil
+        part: Oil
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: 0
+        governorEngineIndex: -1
+      - moduleName: Pilot1
+        part: 
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: Tail1
+        part: Tail1
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: Keel1
+        part: Keel1
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: Rudder1
+        part: Rudder1
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: StabL
+        part: StabL
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: StabR
+        part: StabR
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: VatorL
+        part: VatorL
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: VatorR
+        part: VatorR
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: WingLIn
+        part: WingLIn
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: WingLMid
+        part: WingLMid
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: WingLOut
+        part: WingLOut
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: AroneL
+        part: AroneL
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: GearL2
+        part: GearL2
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: WingRIn
+        part: WingRIn
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: WingRMid
+        part: WingRMid
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: WingROut
+        part: WingROut
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: AroneR
+        part: AroneR
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: GearR2
+        part: GearR2
+        engineIndex: -1
+        tankIndex: -1
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+      - moduleName: Tank1
+        part: 
+        engineIndex: -1
+        tankIndex: 2
+        oilEngineIndex: -1
+        governorEngineIndex: -1
+  landingGear:
+    mainStiffness: 1
+    centreStiffness: 0.6
+    cgShiftWithGearM: -0.45
+    leftLeg:
+      wheelContactPath:
+      - x: -0.01839
+        y: 1.885
+        z: -0.28948
+      - x: -0.0069448845
+        y: 1.8921212
+        z: -0.3160304
+      - x: 0.026882473
+        y: 1.909318
+        z: -0.39523163
+      - x: 0.08151055
+        y: 1.9249792
+        z: -0.5245866
+      - x: 0.15415898
+        y: 1.9229225
+        z: -0.6968698
+      - x: 0.24077153
+        y: 1.8873446
+        z: -0.8979118
+      - x: 0.3361164
+        y: 1.808794
+        z: -1.1071198
+      - x: 0.4341294
+        y: 1.688711
+        z: -1.3016645
+      - x: 0.52846473
+        y: 1.5400316
+        z: -1.4627988
+      - x: 0.6131207
+        y: 1.3833283
+        z: -1.5809975
+      - x: 0.68297315
+        y: 1.2406387
+        z: -1.6571611
+      - x: 0.7340965
+        y: 1.130208
+        z: -1.6996156
+      - x: 0.76384896
+        y: 1.0641186
+        z: -1.7188957
+      - x: 0.76384896
+        y: 1.0641186
+        z: -1.7188957
+      - x: 0.76384896
+        y: 1.0641186
+        z: -1.7188957
+      - x: 0.76384896
+        y: 1.0641186
+        z: -1.7188957
+      - x: 0.7712651
+        y: 1.0474725
+        z: -1.7230644
+    rightLeg:
+      wheelContactPath:
+      - x: -0.01839
+        y: -1.885
+        z: -0.28948
+      - x: -0.01839
+        y: -1.885
+        z: -0.28948
+      - x: -0.01839
+        y: -1.885
+        z: -0.28948
+      - x: -0.01839
+        y: -1.885
+        z: -0.28948
+      - x: -0.011055514
+        y: -1.8896393
+        z: -0.30647817
+      - x: 0.018385855
+        y: -1.9055394
+        z: -0.3752499
+      - x: 0.06903603
+        y: -1.9227152
+        z: -0.49495873
+      - x: 0.13836405
+        y: -1.9255637
+        z: -0.65955204
+      - x: 0.22256804
+        y: -1.8977326
+        z: -0.85632217
+      - x: 0.31663185
+        y: -1.828049
+        z: -1.065738
+      - x: 0.4146189
+        y: -1.7155751
+        z: -1.2649378
+      - x: 0.51018965
+        y: -1.5711294
+        z: -1.4338583
+      - x: 0.59722567
+        y: -1.4142245
+        z: -1.5608853
+      - x: 0.6703939
+        y: -1.2670966
+        z: -1.6449585
+      - x: 0.7255152
+        y: -1.1490412
+        z: -1.6933037
+      - x: 0.75969326
+        y: -1.0734181
+        z: -1.7164478
+      - x: 0.7712651
+        y: -1.0474725
+        z: -1.7230644
+    centreLeg:
+      wheelContactPath:
+      - x: -5.4138002
+        y: 0
+        z: 0.1496795
+      - x: -5.419789
+        y: 0
+        z: 0.114402086
+      - x: -5.423069
+        y: 0
+        z: 0.07877064
+      - x: -5.4236217
+        y: 0
+        z: 0.042992786
+      - x: -5.421443
+        y: 0
+        z: 0.0072770477
+      - x: -5.4165463
+        y: 0
+        z: -0.028168453
+      - x: -5.4089603
+        y: 0
+        z: -0.06313712
+      - x: -5.3987284
+        y: 0
+        z: -0.0974252
+      - x: -5.385911
+        y: 0
+        z: -0.13083285
+      - x: -5.3705826
+        y: 0
+        z: -0.16316536
+      - x: -5.352832
+        y: 0
+        z: -0.19423436
+      - x: -5.332763
+        y: 0
+        z: -0.22385873
+      - x: -5.310493
+        y: 0
+        z: -0.25186586
+      - x: -5.2861514
+        y: 0
+        z: -0.27809253
+      - x: -5.2598796
+        y: 0
+        z: -0.3023859
+      - x: -5.2318316
+        y: 0
+        z: -0.32460436
+      - x: -5.2021704
+        y: 0
+        z: -0.3446185
+    airframe:
+      points:
+      - x: 2.8918
+        y: 0
+        z: 1.733005e-10
+      - x: 2.27122
+        y: 0.03727
+        z: -1.4675
+      - x: 2.27122
+        y: 1.25661
+        z: 0.77124006
+      - x: 2.27122
+        y: -1.2988
+        z: 0.70052004
+      - x: 0.0000000020742417
+        y: 4.95055
+        z: 0.0000000012803077
+      - x: 0.0000000020742417
+        y: -4.95055
+        z: 0.0000000012803077
+      - x: 0.43308
+        y: 3.42029
+        z: -0.18951
+      - x: 0.43308
+        y: -3.45697
+        z: -0.18951
+      - x: 0.47263
+        y: 1.99322
+        z: -0.28422
+      - x: 0.47263
+        y: -1.9932
+        z: -0.28422
+      - x: 0.59891
+        y: 0
+        z: -0.60436
+      - x: -1.79927
+        y: 0
+        z: -0.55123
+      - x: -2.67786
+        y: 0
+        z: 0.83021
+      - x: -5.50116
+        y: 0
+        z: 0.12557
+      - x: -5.50116
+        y: 0
+        z: 1.47735
+      - x: -5.40383
+        y: 1.49649
+        z: 0.74768
+      - x: -5.40383
+        y: -1.4965
+        z: 0.74768
+      - x: 2.0556998
+        y: 0
+        z: -0.49765998
+      - x: -0.61582
+        y: 0
+        z: 0.89066
+      - x: 1.99688
+        y: 0
+        z: 0.5596
+    water:
+      canFloat: 0
+      supportFactor: 800
+      floatingPoints: 
+    arrestorHookPoint:
+      x: 0
+      y: 0
+      z: 0
+  powerplant:
+    fuelLoadKg: 300
+    boostFluidLoadKg: 0
+    engines:
+    - mount:
+        rotation: 1
+        enginePosition:
+          x: 1.35614
+          y: 0
+          z: -0.18181999
+        propellerPosition:
+          x: 2.426365
+          y: 0
+          z: 0.0010650237
+        thrustAxis:
+          x: 1
+          y: 0
+          z: 0
+        sootEffectIndices: 0100000002000000030000000400000005000000060000000700000008000000090000000a0000000b0000000c000000
+      engine: {fileID: 11400000, guid: 18b36024ba0055a68f464ec8bff0dab6, type: 2}
+      propeller: {fileID: 11400000, guid: db8e5ed397b350ada1fd9556d99db49b, type: 2}
+  cockpit:
+    hasAileronTrim: 0
+    hasElevatorTrim: 1
+    hasRudderTrim: 0
+    flapPositions: 3
+    hasDifferentialBrakes: 1
+    canLockTailwheel: 1
+    hasWheelBrakes: 1
+    hasRetractableGear: 1
+    hasStabilizerTrim: 0

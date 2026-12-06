@@ -1,0 +1,10 @@
+{
+ "source": "Panzer-War-Client/Tools",
+ "commit": "fb6e9cdcd56fe541351792fe0adc5f326dc96143",
+ "files": {
+  "mcp-unity-debug/index.js": "fe0d3a3352c43ae4ed0f5c76875ffb44912360169b8d31553c6931596bf6c3c6",
+  "mcp-unity-debug/package-lock.json": "c051cc53a823712428a1de3d98e932cd37a1873ae889f69888bfe6c49bbc7e4a",
+  "mcp-unity-debug/package.json": "25c42603fc2b41f596fb4724f403fe82b135c483e5a75c3df309534006ad7b14",
+  "unity_focus.py": "f46ddf6f629b1ce6f5e8d9028930aad2dffa628581f0db18689c5a86c7f6e13c"
+ }
+}

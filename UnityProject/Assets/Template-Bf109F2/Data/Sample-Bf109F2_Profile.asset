@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 2045232635, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: Sample-Bf109F2_Profile
+  m_EditorClassIdentifier: 
+  schemaVersion: 12
+  source:
+    kind: il2-1946
+    aircraftType: BF-109F-2
+    inputHashes:
+      parameters: ade0b3e58a58a80019b10679246b2cd21b5d375c7ac6b5acb4b17952ee706533
+      powertrain: cc2502fb7bf4db79e8de6f63f234f675b23484cbac16622bd7e3c4b4bdeeacad
+      landingGear: a7807ec60f62437a87725539a42157e0c0622f5db11e50d6db0901dc7241f3be
+      contactTable: 293bf82692bed8cc2665334d4cf245efd723d1e20815a975197937b446287a8e
+      flightModel: 8508ebe176b37ee6fd8a84f57f7706e4cffa16b91d40b1f2259556674d36ae73
+    importer: il2_profile.py import
+  flightModel: {fileID: 11400000, guid: aa0eda151da655838027848bb66bb1a8, type: 2}
+  contacts: {fileID: 11400000, guid: 5b651739ef635ebcb49a13d42c98468c, type: 2}

@@ -10,6 +10,13 @@
 - `sdk-source.json` 固定官方 SDK 的源提交与 Unity 版本，用于追溯发行内容。模板与用户指南在本仓库维护。
 - 修改前检查 `git status`，保留其他任务的未提交改动。不要将 Unity 缓存、个人配置、账号、密钥或本地游戏路径提交到仓库。
 
+## 飞机导入工具与 MCP
+
+- `Packages/Tools/com.windyverse.aircraftimport` 与其他共享工具包一样从官方模组仓库同步，源头在客户端仓库（`Tools/sdk_packages.py`）。它以编译后的形式发布：两个编辑器 DLL 不混淆，附 `.pdb`；`Tools~` 里是 Python 生成器，`Shared/` 里是生成的资产要引用的物理材质。不要在本仓库修改这个包。
+- `Packages/Sdk/com.shanghaiwindy.middlelayer/Tools~/mcp-unity-debug` 是编辑器调试服务器的 MCP 桥，`Tools~/unity_focus.py` 是它的切焦点脚本，同样随 SDK 同步。根目录 `.mcp.json` 用 `UNITY_DEBUG_PROJECT=UnityProject` 登记它；首次使用在该文件夹运行 `npm ci`，`node_modules` 不入库。
+- 用 MCP 驱动编辑器时，先打开 `UnityProject` 等编译完成。写入资产的 `editor_run` 动作不要在 Play 中执行；改完 `.cs` 或导入资源后调用 `unity_focus compile=true` 让 Unity 刷新。
+- `Template-Bf109F2` 是完整的飞机配置示例（伤害盒与内部模块、武器、拟真飞行数据、`VehicleCockpit` 座舱材质），发行流程会构建它的模组包。
+
 ## Git LFS 与发行内容
 
 - 所有 DLL、原生插件和大型二进制资源遵循 `.gitattributes`，使用 Git LFS。不要把 LFS 指针当作可用 DLL，也不要绕过 LFS 提交二进制文件。

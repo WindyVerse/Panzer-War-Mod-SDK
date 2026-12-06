@@ -1,0 +1,35 @@
+{
+  "format": "aircraft-templates/2",
+  "kits": {
+    "Pilots": "Pilots",
+    "Markings": "Share/Markings"
+  },
+  "sets": [
+    {
+      "provider": "com.shanghaiwindy.coreresources",
+      "project": "client",
+      "sharedLibrary": "Packages/com.shanghaiwindy.coreresources/BuiltInVehicles/_Shared",
+      "material": "Packages/com.shanghaiwindy.coreresources/Shader/Vehicle/VehicleFullPBR.mat",
+      "transparentMaterial": "Packages/com.shanghaiwindy.coreresources/Shader/Vehicle/VehicleTransparentPBR.mat",
+      "cockpitMaterial": "Packages/com.shanghaiwindy.coreresources/Shader/Vehicle/Cockpit{surface}.mat",
+      "moduleBox": "Packages/com.shanghaiwindy.coreresources/BuiltInVehicles/_Shared/InternalArmor/InternalArmor.005.fbx",
+      "shellMaterial": "Packages/com.shanghaiwindy.urpresources/Main/InternalDamage/Module/Material/URP-ExternalArmor.mat",
+      "airframeMaterial": "Packages/com.shanghaiwindy.coreresources/BuiltInVehicles/_Shared/AeroAirframe.physicMaterial",
+      "bulletTemplate": "Packages/com.shanghaiwindy.coreresources/Editor/DocumentationSamples/vehicle-basics/Tutorial-76mm-AP.asset",
+      "registerGroup": "Packages/com.shanghaiwindy.coreresources/SharedNestBuild.asset"
+    },
+    {
+      "provider": "com.shanghaiwindy.middlelayer",
+      "project": "mod SDK",
+      "sharedLibrary": "Packages/com.windyverse.vehicles.aircraft/_Shared",
+      "material": "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleFullPBR.mat",
+      "transparentMaterial": "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleTransparentPBR.mat",
+      "cockpitMaterial": "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/Cockpit{surface}.mat",
+      "moduleBox": "Packages/com.shanghaiwindy.middlesharedresources/SharedInternalDamage/Preset/InternalArmor/InternalArmor.005.fbx",
+      "shellMaterial": "Packages/com.shanghaiwindy.middlelayer/Shader/CommonHitBox.mat",
+      "airframeMaterial": "Packages/com.windyverse.aircraftimport/Shared/AeroAirframe.physicMaterial",
+      "bulletTemplate": "Packages/com.shanghaiwindy.middlesharedresources/SharedData/Aircraft/Aircraft-Bullet-Template.asset",
+      "registerGroup": null
+    }
+  ]
+}

@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: ZBulletHoles
-  m_Shader: {fileID: 4800000, guid: 1686c62c3304594c8af90053d447c8d4, type: 3}
+  m_Shader: {fileID: 4800000, guid: d56d17d2752d493580fd0826e06a5226, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []

@@ -8,7 +8,7 @@
     "promptSha256": "c2ac80aa090ba9fd7ecc63686bec5e2ba968ef06972c67d8308b5324024266b6",
     "use": "Upper-left paint and lower-right cockpit finish supply subtle luminance variation on the downsampled Airframe and Structure base colors."
   },
-  "textureProcessing": "Original UV0 and paint layout. Base colors, instrument artwork, glass opacity and night emission use the corresponding source atlases, reduced with Lanczos. Airframe and Structure use five-unit channel steps plus the ImageGen finish. Bump and packed mask maps are omitted.",
+  "textureProcessing": "Original UV0 and paint layout. Base colors, instrument artwork, glass opacity and night emission use the corresponding source atlases, reduced with Lanczos. Airframe and Structure use five-unit channel steps plus the ImageGen finish. Mask and normal pages come from the same source snapshot, reduced with Lanczos per channel to the size of their base page; normals are renormalized after the reduction.",
   "textures": [
     {
       "file": "Art/Cockpit/Textures/Damage.png",
@@ -25,6 +25,22 @@
         128
       ],
       "sha256": "98aff24bb8670aafd3fd1264ca17e3573b1bcd53dd281abfebefe6ff79cde199"
+    },
+    {
+      "file": "Art/Cockpit/Textures/Damage_Mask.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "sha256": "e39f60f58a9845b09661e7df87ece400fdac82c633de14f596f64b13077b02b5"
+    },
+    {
+      "file": "Art/Cockpit/Textures/Damage_Normal.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "sha256": "0f1167f3f6461903a1a89c764bc4e20388ceaf5e3e2c8d873a65650c50a2385e"
     },
     {
       "file": "Art/Cockpit/Textures/Glass.png",
@@ -51,6 +67,22 @@
       "sha256": "368b5347991e818166d5304d1648c78e2c5fdab5a11e3216c5c80ef0a6b5fed6"
     },
     {
+      "file": "Art/Cockpit/Textures/Instruments_Mask.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "sha256": "f277dda2285bd00542d565a4101a4de6e931e172434a9a68e719356cb7b02bba"
+    },
+    {
+      "file": "Art/Cockpit/Textures/Instruments_Normal.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "sha256": "53f9db1b0b7a2e08c4e1bcc82f8813e6fb8bb5768c7ad96c53fdcfe0f274c71e"
+    },
+    {
       "file": "Art/Cockpit/Textures/Structure.png",
       "dimensions": [
         256,
@@ -59,12 +91,44 @@
       "sha256": "983581c7a745a1132f2b45c41431c73a20ee738aacfa7fc9eeb79e6e0947bd9a"
     },
     {
+      "file": "Art/Cockpit/Textures/Structure_Mask.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "sha256": "3848a2d9583e1158045473a7b66d9f063c7a08ddb053c6264bc3bdfef28461a6"
+    },
+    {
+      "file": "Art/Cockpit/Textures/Structure_Normal.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "sha256": "226a4dbcaf9ab2347bd4b350f87cc4f443e1a3be81e9cc824ce6a436eb41137e"
+    },
+    {
       "file": "Art/Textures/Airframe.png",
       "dimensions": [
         256,
         256
       ],
       "sha256": "f711118d13e34ad67ef930f9ef3eb786e32e3c4a65c50d7c4005a099b1329b29"
+    },
+    {
+      "file": "Art/Textures/Airframe_Mask.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "sha256": "c1933996abb087d4ec06964b58264f4b7bc8b9b0189e529a7fa3511e4921f683"
+    },
+    {
+      "file": "Art/Textures/Airframe_Normal.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "sha256": "a4aaa260587c30a94e39f09a22dc1513d2d46fb3cb6ce3909d021d88dc6a0d4b"
     },
     {
       "file": "Art/Textures/bf-109f-2_damage1o.png",
@@ -99,12 +163,36 @@
       "sha256": "417fe18fb3eb36657e83417839e2926c941c08fdbc959303c3737e58c2ed369b"
     },
     {
+      "file": "Art/Textures/PilotDE_Mask.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "sha256": "a0228047a5ca07862a5ec51186d5d45f7388f7d3515544b021558776da310499"
+    },
+    {
+      "file": "Art/Textures/PilotDE_Normal.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "sha256": "c32a48a74d08515b0b826c23c3c213299e77331bd2a6a12b2db78274aa715f84"
+    },
+    {
       "file": "Art/Textures/Transparency.png",
       "dimensions": [
         256,
         256
       ],
       "sha256": "82b50837e0e64e8f56867a0b3b314d66fc2f95b2db9427ff2ed15ad505ffaeb2"
+    },
+    {
+      "file": "Art/Textures/Transparency_Mask.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "sha256": "a5bdf54e423195d51e4cac634fd857db17e96e5f620a4a7d157bdeb1a1e9c447"
     }
   ],
   "fbx": {
@@ -135,6 +223,11 @@
         8572
       ],
       "largestBoundChangeMetres": 0.004127681255340576
+    },
+    "XRayModules": {
+      "sourceSha256": "94036f95af9f57fa80f73c0843dcf75bc88f4e2bb5e8496a8fa98085ad331513",
+      "outputSha256": "94036f95af9f57fa80f73c0843dcf75bc88f4e2bb5e8496a8fa98085ad331513",
+      "note": "Internal-module displays, copied unchanged; Pack binds them by name."
     }
   }
 }

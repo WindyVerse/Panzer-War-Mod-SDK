@@ -51,7 +51,7 @@ Use the [modding documentation](https://doc.game.windyverse.net/) for the full c
 | Content | Example assets |
 | --- | --- |
 | Vehicles | `Assets/Template-Vehicle` |
-| Aircraft exterior, landing gear and cockpit | [Bf 109 F-2 configuration sample](UnityProject/Assets/Template-Bf109F2/README.md) |
+| Aircraft exterior, cockpit, damage, weapons and realistic flight | [Bf 109 F-2 configuration sample](UnityProject/Assets/Template-Bf109F2/README.md) |
 | Maps | `Assets/Template-Scene` |
 | Sights | `Assets/Template-UserSight` |
 | Camouflage | `Assets/Template-Camo` |
@@ -63,6 +63,18 @@ Keep your own content in a separate folder under `Assets`. Create your own mod p
 Set personal game paths and optional output-copy destinations in the editor's configuration tools. Personal settings are saved in `UnityProject/Assets/EditorStorage.json`; they do not need to be shared with other creators.
 
 The bundled `Tutorials` folder contains older reference material. Some screenshots, download links and Unity versions there are outdated; use this README for installing this project and the documentation website for current guides.
+
+## 5. Aircraft import tools and AI agents (MCP)
+
+The **aircraft import tools** are in `Packages/Tools/com.windyverse.aircraftimport`: the editor actions are two editor DLLs that are not obfuscated (with `.pdb` files for debugging), and the generator `aircraft.py`, the damage recipe `damage.py` and the other scripts are in the package's `Tools~` folder, which Unity does not import. The scripts need Python 3; `damage.py` also needs Blender. The full workflow from model and spec file to validation, packing and test flight is in [Importing an aircraft from scratch](https://doc.game.windyverse.net/manual/en/mod/aircraft-import.html); the [Bf 109 F-2 sample](UnityProject/Assets/Template-Bf109F2/README.md) is a complete configuration of the kind it produces.
+
+The editor starts its debug server when the project opens (**# MCP Agent Debug Server** in the GM window, port 19840 by default, or the next free one). `Packages/Sdk/com.shanghaiwindy.middlelayer/Tools~/mcp-unity-debug` is the MCP server that connects to it: the import tools' `editor_run`, inspecting and changing objects by path, screenshots, the console, test drives and flight debugging all go through it.
+
+1. Install Node.js 18 or later and run `npm ci` in `Packages/Sdk/com.shanghaiwindy.middlelayer/Tools~/mcp-unity-debug`.
+2. The `.mcp.json` file in the project root registers the server, with `UNITY_DEBUG_PROJECT` pointing at `UnityProject`. Clients that read `.mcp.json`, such as Claude Code, pick it up when started in the project root; configure other clients with the same command and environment variable.
+3. Open `UnityProject` in Unity and wait for compilation before starting the client. The tool list is read from the running editor; `unity_reload_tools` reads it again.
+
+Unity imports changes and compiles only when its window has focus. The `unity_focus` tool uses `Tools~/unity_focus.py` to bring Unity to the front and wait for the compile result; it supports Windows only.
 
 ## Get the project with Git instead
 

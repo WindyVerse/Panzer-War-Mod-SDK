@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 522437, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: bomb
+  m_EditorClassIdentifier: 
+  comment: 
+  shotDuration: 0.8
+  playFromStart: 0
+  exteriorFireEvent:
+    Guid:
+      Data1: -578571993
+      Data2: 1335826371
+      Data3: -312943971
+      Data4: 525489100
+    Path: event:/aircraft/weapon/bomb/bomb_drop
+  aiFireEvent:
+    Guid:
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
+  interiorFireEvent:
+    Guid:
+      Data1: -578571993
+      Data2: 1335826371
+      Data3: -312943971
+      Data4: 525489100
+    Path: event:/aircraft/weapon/bomb/bomb_drop

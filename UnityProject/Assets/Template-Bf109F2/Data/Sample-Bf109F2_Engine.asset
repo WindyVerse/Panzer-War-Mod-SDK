@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1450502540, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: Sample-Bf109F2_Engine
+  m_EditorClassIdentifier: 
+  data:
+    type: 0
+    cylinders: 12
+    carburetor: 2
+    mixtureControl: 0
+    supercharger: 2
+    manualSuperchargerGears: 0
+    afterburnerType: 0
+    wepBelowTopGearOnly: 0
+    hasThrottle: 1
+    hasPropellerControl: 1
+    hasAfterburner: 0
+    spitfire5bFuelSystem: 0
+    reductionRatio: 0.74
+    inertia: 1
+    acceleration: 4
+    powerHp: 1100
+    staticThrustKg: 0
+    boost: 1.1
+    wepBoost: 1
+    rocketFuelFlow: 2.5777
+    rpm:
+      idle: 400
+      nominal: 2600
+      max: 2600
+      wep: 2600
+      limit: 2900
+    intake:
+      maxManifoldAta: 1.42
+      pressureShareAtZeroRpm: 0.3
+      ramRecovery: 0.55
+      maxPressureAta: 1.42
+      mixtureAltitudeM: 13000
+    superchargerGears:
+    - altitudeM: 4400
+      gain: 1.01
+      gainBase: 0.8
+      pressureEnabled: 1
+    powerCurve:
+    - rpm: 400
+      manifoldAta: 0.6
+    - rpm: 1200
+      manifoldAta: 0.75
+    - rpm: 1400
+      manifoldAta: 0.8
+    - rpm: 1600
+      manifoldAta: 0.86
+    - rpm: 1800
+      manifoldAta: 0.92
+    - rpm: 2000
+      manifoldAta: 1
+    - rpm: 2400
+      manifoldAta: 1.3
+    - rpm: 2600
+      manifoldAta: 1.42
+    fuelConsumption:
+    - 0.4
+    - 0.24
+    - 0.28
+    - 0.3
+    cooling:
+      radiatorControl: 0
+      ratedAirSpeedKmh: 628
+      heatRate: 0.01
+      oilMaxC: 92
+      oilInMaxC: 70
+      waterMaxC: 98
+      oilMinC: 40
+      waterMinC: 60
+      oilLimitC: 105
+      waterLimitC: 110
+      overheatSec: 280
+    starter:
+      selfStarting: 1
+      hasMagnetos: 1
+      startEffectCount: 12
+    roughness:
+      smoothRpm: 2400
+      smoothPercent: 0
+      roughRpm: 0
+      roughPercent: 80

@@ -50,3 +50,4 @@ MonoBehaviour:
   isPriorityAdvanceLOD: 0
   lodExtraItemPaths: []
   IsConvexCollider: 0
+  airframeMaterial: {fileID: 13400000, guid: d5db58dc5cdd4fd887fc47926ac17cf6, type: 2}

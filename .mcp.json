@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "unity-debug": {
+      "command": "node",
+      "args": ["Packages/Sdk/com.shanghaiwindy.middlelayer/Tools~/mcp-unity-debug/index.js"],
+      "env": { "UNITY_DEBUG_PROJECT": "UnityProject" }
+    }
+  }
+}

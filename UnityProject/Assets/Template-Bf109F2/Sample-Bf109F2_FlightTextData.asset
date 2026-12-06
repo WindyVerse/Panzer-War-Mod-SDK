@@ -41,7 +41,7 @@ MonoBehaviour:
       pitchDamping: 1
       yawDamping: 1
       rollDamping: 0.4
-  profile: {fileID: 0}
+  profile: {fileID: 11400000, guid: 57a81d527f3b5d99bd29b0e86782c76e, type: 2}
   mass: 2758
   drag: 0.0125
   angularDrag: 0.15
@@ -50,7 +50,44 @@ MonoBehaviour:
   landingFlap: 1
   takeOffFlap: 0.4
   flapMoveSpeed: 0.5
-  flightFireDatas: []
+  flightFireDatas:
+  - weaponName: MG 17 7.92 mm x2
+    isFireTurns: 0
+    firePoints:
+    - MG17-L
+    - MG17-R
+    keyType: 0
+    bulletAssemble: {fileID: 11400000, guid: a17f2f8ffa605a2799ad5c97f879c02b, type: 2}
+    capacity: 1000
+    fireRate: 0.05
+    fireEndureTime: 10
+    dispersion: 0.2
+    fmodBulletSound: {fileID: 11400000, guid: ce22633caea6c7246a1ebe2ae3dd78fc, type: 2}
+    enableConvergence: 1
+    hasFireCircle: 1
+    isInRangeFire: 0
+    inRangeFireDegree: 5
+    noReload: 0
+    ordnancePaths: []
+    vehicleLuaBehaviors: []
+  - weaponName: MG 151/15 15 mm
+    isFireTurns: 0
+    firePoints:
+    - MG151
+    keyType: 1
+    bulletAssemble: {fileID: 11400000, guid: ec7829894caa5956a9bd8a9ae35cf11d, type: 2}
+    capacity: 200
+    fireRate: 0.085
+    fireEndureTime: 8
+    dispersion: 0.1
+    fmodBulletSound: {fileID: 11400000, guid: cd7e8a4e8906b0749ba2420b1ae8799a, type: 2}
+    enableConvergence: 1
+    hasFireCircle: 1
+    isInRangeFire: 0
+    inRangeFireDegree: 5
+    noReload: 0
+    ordnancePaths: []
+    vehicleLuaBehaviors: []
   stores: {fileID: 0}
   flightTurretDatas: []
   weaponCrossingDistance: 400
@@ -71,7 +108,10 @@ MonoBehaviour:
     color: {r: 0.8, g: 0.8, b: 0.8, a: 1}
     noiseIntensity: 1
   flightModuleGuid:
-    gunGuids: []
+    gunGuids:
+    - guid: 09204375-a140-42f3-954b-622accc6a12c
+    - guid: d4506b60-bf09-425d-b31c-1cb683a5aa55
+    - guid: 19252159-ab44-4ed9-8faa-7cce93b0cf19
     turretGuids: []
   vehicleLuaBehaviors: []
   radarData:

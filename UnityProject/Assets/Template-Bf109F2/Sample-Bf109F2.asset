@@ -38,12 +38,12 @@ MonoBehaviour:
   vehicleName: Sample-Bf109F2
   type: 1
   assetGuid: 2259ce5b-77df-5e32-aaa1-da043deec958
-  internalIdentifier: b2fc4b97-3f99-44dd-8e8d-89e310ad4244
+  internalIdentifier: 0e3815c6-4c4b-44ee-b0ac-78d70d56afc1
   vehicleInfoVersion: 1
   lodType: 0
   modelStats:
     isCollected: 1
-    triangleCount: 21916
+    triangleCount: 53665
     meshSizeKB: 0
     textureSizeKB: 0
   cookedDirectory: Assets/Template-Bf109F2

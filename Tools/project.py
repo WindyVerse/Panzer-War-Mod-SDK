@@ -17,7 +17,7 @@ POINTER = b'version https://git-lfs.github.com/spec/v1\n'
 TAG = re.compile(r'sdk-[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[0-9]+\Z')
 MIRRORS = ['Packages/Sdk'] + [f'Packages/Tools/{name}' for name in (
     'com.shanghaiwindy.publicresources', 'com.shanghaiwindy.renderpipline.publicshared',
-    'com.shanghaiwindy.sge', 'com.windyverse.modbuild')]
+    'com.shanghaiwindy.sge', 'com.windyverse.aircraftimport', 'com.windyverse.modbuild')]
 FORBIDDEN_PARTS = {'Library', 'Temp', 'Logs', 'UserSettings', '.git', '.idea', 'mod.io', 'saves'}
 
 
@@ -187,8 +187,10 @@ def package(tag, output):
 
 def verify_modpacks(folder):
     packs = sorted(Path(folder).glob('*.modpack'))
-    if len(packs) != 2:
-        raise ValueError(f'Expected vehicle and map smoke builds, found {len(packs)}')
+    # The vehicle and map templates and the Bf 109 F-2 aircraft sample.
+    if len(packs) != 3 or not all(any(name in path.name for path in packs)
+                                  for name in ('Template-Blank-Scene', 'Template-Bf109F2')):
+        raise ValueError(f'Expected the vehicle, map and Bf 109 F-2 builds, found {[path.name for path in packs]}')
     for path in packs:
         with zipfile.ZipFile(path) as archive:
             bad = archive.testzip()

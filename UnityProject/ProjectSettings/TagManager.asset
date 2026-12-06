@@ -22,7 +22,7 @@ TagManager:
   - UI
   - 
   - 
-  - FP
+  - 
   - 
   - Terrian
   - 
@@ -33,12 +33,12 @@ TagManager:
   - Building
   - XRay
   - ViewObstacle
-  - Hot
+  - FirstPerson
   - HitBoxAABB
   - Gizmo
   - Preview
-  - RagDoll
-  - DropShell
+  - Ragdoll
+  - 
   - VehicleRig
   - MapBoundary
   - ArmyRig
