@@ -7,6 +7,7 @@ import json
 import os
 
 from . import il2_instruments
+from .cockpit_description import WORLD_NEAR
 from .spec import SpecError
 from .stage import gltf_nodes
 
@@ -23,10 +24,10 @@ def _load(path):
 
 def _surface(row, reticle):
     """(surface, alpha clip, writes depth) from the source material state."""
-    # IL-2's sight: the mask marks the glass, the reticle shows inside it.
+    # IL-2's sight: the mask is a depth-only plate with an aperture at the sight glass; the reticle shows through it.
     if row["name"] == "Mask":
-        # Its colour is fully transparent: nothing may be clipped.
-        return "Mask", 0.0, False
+        # Its colour is fully transparent: nothing may be clipped. Its depth is the aperture.
+        return "Mask", 0.0, not (row.get("il2") or {}).get("tfNoWriteZ")
     if not row.get("texture"):
         return "Hidden", 0.0, False
     if row["name"] == reticle:
@@ -55,6 +56,20 @@ def _material(row, reticle, night):
     return entry
 
 
+def _eye(hooks, rows):
+    """The head at IL-2's normal view depth (CAMERA), moved onto the sight axis (CAMERAAIM's side and height).
+    Our cockpit view is also the aiming view, and the sight mask's aperture only frames the reticle from that axis:
+    off it, part of the reticle is cut away (the Bf 109's CAMERA sits 19 mm left of its Revi). A cockpit without a
+    sight mask keeps CAMERA: the He 111's pilot has no sight, yet its CAMERAAIM sits 57 mm aside."""
+    camera = (hooks.get("CAMERA") or {}).get("unity")
+    if not camera:
+        raise SpecError("the cockpit sidecar has no hooks.camera.CAMERA")
+    aim = (hooks.get("CAMERAAIM") or {}).get("unity")
+    if not aim or not any(row["name"] == "Mask" for row in rows):
+        return camera
+    return [aim[0], aim[1], camera[2]]
+
+
 def convert(directory):
     """(description as plain data, node names of the model)."""
     names = [n for n in os.listdir(directory) if n.endswith(".cockpit.json")]
@@ -65,9 +80,7 @@ def convert(directory):
     rows = _load(os.path.join(directory, "materials.json"))
     nodes = gltf_nodes(os.path.join(directory, kind + ".glb"))
 
-    camera = ((sidecar.get("hooks") or {}).get("camera") or {}).get("CAMERA") or {}
-    if not camera.get("unity"):
-        raise SpecError("the cockpit sidecar has no hooks.camera.CAMERA")
+    eye = _eye((sidecar.get("hooks") or {}).get("camera") or {}, rows)
     source = sidecar.get("class") or {}
     limits = source.get("lookLimits") or {}
     missing = [key for key in LOOK_LIMITS if key not in limits]
@@ -75,7 +88,7 @@ def convert(directory):
         raise SpecError(f"the cockpit sidecar's class.lookLimits lacks {', '.join(missing)}; re-export the cockpit")
     night = (sidecar.get("materials") or {}).get("night") or []
     description = {
-        "model": f"{kind}.fbx", "textures": "Textures", "eye": camera["unity"],
+        "model": f"{kind}.fbx", "textures": "Textures", "eye": eye, "worldNear": WORLD_NEAR,
         "look": {"azimuth": limits["minMaxAzimut"], "up": limits["maxTangage"], "down": -limits["minTangage"]},
         "hiddenNodes": [n["name"] for n in nodes if n["hidden"]],
         "materials": [_material(row, source.get("reticleMaterial"), night) for row in rows],

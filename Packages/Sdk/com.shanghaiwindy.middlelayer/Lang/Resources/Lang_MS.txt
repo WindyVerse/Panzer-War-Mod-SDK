@@ -4332,3 +4332,6 @@ GravityControl=Condong
 JettisonAllHold=Tahan: lepas semua
 ArmyGyroAim=Bidikan Giroskop
 ArmyGyroSensitivity=Sensitiviti Giroskop
+StorePlaceBay=Ruang Bom
+FlightGunnerMode=Mod penembak
+HudRadialRelease=Lepas untuk pilih

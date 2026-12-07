@@ -4332,3 +4332,6 @@ GravityControl=Eğim
 JettisonAllHold=Basılı tut: hepsi
 ArmyGyroAim=Jiroskopla Nişan
 ArmyGyroSensitivity=Jiroskop Hassasiyeti
+StorePlaceBay=Bomba Bölmesi
+FlightGunnerMode=Nişancı modu
+HudRadialRelease=Seçmek için bırak

@@ -4332,3 +4332,6 @@ GravityControl=Inclinação
 JettisonAllHold=Segurar: soltar tudo
 ArmyGyroAim=Mira por Giroscópio
 ArmyGyroSensitivity=Sensibilidade da Mira por Giroscópio
+StorePlaceBay=Compartimento de bombas
+FlightGunnerMode=Modo artilheiro
+HudRadialRelease=Solte para executar

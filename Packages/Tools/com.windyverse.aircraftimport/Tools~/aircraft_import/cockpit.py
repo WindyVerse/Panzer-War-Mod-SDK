@@ -1,9 +1,10 @@
 """The optional first-person cockpit: its model and materials under Art/Cockpit and the CockpitData asset that
 describes it. Pack bakes that asset into the cooked cockpit prefab.
 
-The spec's "cockpit": {"kind": "il2" (default) | "generic", "export": <folder>, "hide": [airframe node],
-"needles": [..], "switches": [..], "night": {"dawn", "dusk"}}. A generic export holds cockpit.json (our description,
-cockpit_description.py) beside its model and textures; an IL-2 export is converted to the same description."""
+The spec's "cockpit": {"kind": "il2" (default) | "generic", "export": <folder>, "eye": [x, y, z], "worldNear": m,
+"hide": [airframe node], "needles": [..], "switches": [..], "night": {"dawn", "dusk"}}. A generic export holds
+cockpit.json (our description, cockpit_description.py) beside its model and textures; an IL-2 export is converted to
+the same description, with the eye on the sight axis (il2_cockpit_description._eye); "eye" replaces it."""
 import json
 import os
 
@@ -151,7 +152,7 @@ def build_ops(spec, project, report):
     fields = flatten({
         "model": {"$asset": f"{base}/{stem(spec)}.fbx"},
         "hiddenNodes": Array(info["hiddenNodes"]), "hideAirframeNodes": Array(info["hideAirframe"]),
-        "eyePosition": info["eye"], "lookAzimuth": info["look"]["azimuth"], "lookUp": info["look"]["up"],
+        "eyePosition": info["eye"], "worldNearClip": info["worldNear"], "lookAzimuth": info["look"]["azimuth"], "lookUp": info["look"]["up"],
         "lookDown": info["look"]["down"], "dawnHour": info["night"]["dawn"], "duskHour": info["night"]["dusk"],
         "materials": Array({"material": reference, **runtime} for reference, runtime in table.bindings),
         "needles": Array({"node": n["node"], "turns": Array(_turn(t) for t in n["turns"])} for n in info["needles"]),

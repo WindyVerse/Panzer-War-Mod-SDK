@@ -4332,3 +4332,6 @@ GravityControl=Nghiêng
 JettisonAllHold=Giữ: thả hết
 ArmyGyroAim=Ngắm bằng con quay
 ArmyGyroSensitivity=Độ nhạy con quay
+StorePlaceBay=Khoang bom
+FlightGunnerMode=Chế độ xạ thủ
+HudRadialRelease=Thả để chọn

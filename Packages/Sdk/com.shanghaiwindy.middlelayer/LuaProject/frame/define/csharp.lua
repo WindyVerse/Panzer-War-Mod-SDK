@@ -2008,8 +2008,8 @@ function FlightAPI.GetPartDamage(vehicle, part) end
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 ---@param part ShanghaiWindy.Core.API.FlightAirframePart
 function FlightAPI.IsPartLost(vehicle, part) end
----订阅拟真飞机机体部件的损伤，回调参数为部件和新的损伤等级（1 到 3）。
----Subscribe to the airframe parts of a realistic aircraft being damaged; the callback gets the part and its new level, 1 to 3.
+---订阅拟真飞机机体部件的损伤，回调参数为部件和新的损伤等级（1 到 3；整机修复后为 0）。
+---Subscribe to the airframe parts of a realistic aircraft being damaged; the callback gets the part and its new level, 1 to 3, or 0 when a repair restores it.
 ---@static
 ---@function [FlightAPI.OnPartDamaged]
 ---@return ShanghaiWindy.Core.API.LuaSubscription 订阅；街机飞机和失败时为 nil The subscription; nil for arcade aircraft and on failure
@@ -4410,11 +4410,14 @@ function WeaponAPI.GetMuzzle(weapon) end
 ---@return System.Single 初速（米/秒） Muzzle velocity in m/s
 ---@param weapon ShanghaiWindy.Core.IBaseFireSystem
 function WeaponAPI.GetShellSpeed(weapon) end
----计算提前量瞄准点：现在开火、炮弹与运动中的目标相遇的位置（含下坠）。与游戏自己的提前量标记同一套算法，
----使用射手的主武器（坦克为当前主炮的当前弹种，飞机为第一组武器）。联机时，本队看不到的敌方目标返回 false。
----Compute the lead point: where a shell fired now meets the moving target, drop included. The same computation as the
----game's own lead marker, with the shooter's main weapon (a tank's main gun and its selected shell, an aircraft's
----first weapon). Online, an enemy target the local team cannot see returns false.
+---计算提前量瞄准点：现在开火、炮弹与运动中的目标相遇的位置（含阻力与下坠）。与游戏自己的提前量标记同一套算法，
+---使用射手的主武器（坦克为当前主炮的当前弹种；飞机为提前量武器：机炮有弹时用机炮，否则用机枪，操纵炮塔时用该炮塔的枪）。
+---没有这类武器的飞机沿用以前的做法，用它的第一件武器。联机时，本队看不到的敌方目标返回 false。
+---Compute the lead point: where a shell fired now meets the moving target, drag and drop included. The same
+---computation as the game's own lead marker, with the shooter's main weapon (a tank's main gun and its selected
+---shell; an aircraft's lead weapon: its cannons while they have rounds, else its machine guns, or the guns of the
+---turret the player mans). An aircraft without such guns uses its first weapon, as before. Online, an enemy target
+---the local team cannot see returns false.
 ---@static
 ---@function [WeaponAPI.PredictLead]
 ---@return System.Boolean 是否算出 Whether a point was computed

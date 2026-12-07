@@ -4332,3 +4332,6 @@ GravityControl=Neigung
 JettisonAllHold=Halten: alles ab
 ArmyGyroAim=Gyro-Zielen
 ArmyGyroSensitivity=Gyro-Ziel-Empfindlichkeit
+StorePlaceBay=Bombenschacht
+FlightGunnerMode=Schützenmodus
+HudRadialRelease=Loslassen zum Ausführen

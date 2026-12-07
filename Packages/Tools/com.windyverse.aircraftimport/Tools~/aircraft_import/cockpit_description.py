@@ -3,6 +3,7 @@ author writes it, the spec lays its own entries on top, and it becomes the Cockp
 
 {"model": "X.fbx", "textures": "Textures",
  "eye": [x, y, z], "look": {"azimuth": 135, "up": 85, "down": 60}, "night": {"dawn": 6, "dusk": 18.5},
+ "worldNear": 1.2,
  "hideAirframe": [airframe node], "hiddenNodes": [cockpit node off at start],
  "materials": [{"name", "texture", "normal", "mask", "color", "wrap", "surface", "cutoff", "depthWrite", "night",
                 "glow"}],
@@ -12,6 +13,8 @@ author writes it, the spec lays its own entries on top, and it becomes the Cockp
 INPUT = {"channel", "index", "curve": [[value, degrees], ..], "extrapolate", "repeat", "smoothTime", "isAngle"}
 
 look (degrees left / right, up, down) is required; the other blocks may be left out.
+worldNear: the world camera's near plane behind the cockpit, metres (the cockpit itself draws on its own overlay); no
+airframe part outside the cockpit model may come closer to the eye.
 Channel names are those of CockpitChannels (CockpitData's validation in the editor knows them)."""
 from .spec import SpecError
 
@@ -20,8 +23,12 @@ SURFACES = ("Opaque", "Cutout", "Blend", "Additive", "Hidden", "Mask", "Reticle"
 LOOK = ("azimuth", "up", "down")
 # A switch bound that is never reached.
 EVER = 1e9
+# CameraNearClip.CockpitWorld: IL-2's world near plane (Main3D ZNEAR), for a cockpit that names none;
+# CockpitData.MinWorldNearClip.
+WORLD_NEAR = 1.2
+MIN_WORLD_NEAR = 0.05
 
-TOP = "model textures eye look night hideAirframe hiddenNodes materials needles switches skipped"
+TOP = "model textures eye look night worldNear hideAirframe hiddenNodes materials needles switches skipped"
 MATERIAL = "name texture normal mask color wrap surface cutoff depthWrite night glow"
 INPUT = "channel index curve extrapolate repeat smoothTime isAngle"
 TURN = "axis offset inputs"
@@ -152,6 +159,7 @@ def parse(data, where):
             "eye": _vector(data.get("eye"), f"{where}.eye"),
             "look": {key: _number(look[key], f"{where}.look.{key}") for key in LOOK},
             "night": {"dawn": night.get("dawn", 6.0), "dusk": night.get("dusk", 18.5)},
+            "worldNear": _number(data.get("worldNear", WORLD_NEAR), f"{where}.worldNear", MIN_WORLD_NEAR),
             "hideAirframe": list(data.get("hideAirframe") or []), "hiddenNodes": list(data.get("hiddenNodes") or []),
             "materials": materials,
             "needles": [needle(n, f"{where}.needles[{i}]") for i, n in enumerate(data.get("needles") or [])],
@@ -189,6 +197,10 @@ def override(description, spec_cockpit, nodes=None):
             for name in list(description["skipped"]):
                 if name.lower() in replaced:
                     del description["skipped"][name]
+    if "eye" in spec_cockpit:
+        description["eye"] = _vector(spec_cockpit["eye"], "cockpit.eye")
+    if "worldNear" in spec_cockpit:
+        description["worldNear"] = _number(spec_cockpit["worldNear"], "cockpit.worldNear", MIN_WORLD_NEAR)
     if "hide" in spec_cockpit:
         description["hideAirframe"] = list(spec_cockpit["hide"])
     if "night" in spec_cockpit:

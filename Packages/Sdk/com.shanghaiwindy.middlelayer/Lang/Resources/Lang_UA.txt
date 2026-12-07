@@ -4332,3 +4332,6 @@ GravityControl=Нахил
 JettisonAllHold=Утрим.: скинути все
 ArmyGyroAim=Прицілювання гіроскопом
 ArmyGyroSensitivity=Чутливість гіроскопа
+StorePlaceBay=Бомбовий відсік
+FlightGunnerMode=Режим стрільця
+HudRadialRelease=Відпустіть для вибору

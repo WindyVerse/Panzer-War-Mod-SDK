@@ -4332,3 +4332,6 @@ GravityControl=Przechył
 JettisonAllHold=Przytrzymaj: wszystko
 ArmyGyroAim=Celowanie żyroskopem
 ArmyGyroSensitivity=Czułość żyroskopu
+StorePlaceBay=Komora bombowa
+FlightGunnerMode=Tryb strzelca
+HudRadialRelease=Puść, aby wybrać

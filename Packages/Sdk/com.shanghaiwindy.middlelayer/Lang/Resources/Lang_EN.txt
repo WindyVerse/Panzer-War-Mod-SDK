@@ -4332,3 +4332,6 @@ GravityControl=Tilt
 JettisonAllHold=Hold: Drop All
 ArmyGyroAim=Gyro Aim
 ArmyGyroSensitivity=Gyro Aim Sensitivity
+StorePlaceBay=Bomb Bay
+FlightGunnerMode=Gunner Mode
+HudRadialRelease=Release to pick

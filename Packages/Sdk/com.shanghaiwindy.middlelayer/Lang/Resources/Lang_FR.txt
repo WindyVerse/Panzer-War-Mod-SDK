@@ -4332,3 +4332,6 @@ GravityControl=Inclinaison
 JettisonAllHold=Maintenir : tout larguer
 ArmyGyroAim=Visée gyroscopique
 ArmyGyroSensitivity=Sensibilité de la visée gyroscopique
+StorePlaceBay=Soute à bombes
+FlightGunnerMode=Mode mitrailleur
+HudRadialRelease=Relâcher pour valider

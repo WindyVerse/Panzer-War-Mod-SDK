@@ -4332,3 +4332,6 @@ GravityControl=傾き操縦
 JettisonAllHold=長押し：全投棄
 ArmyGyroAim=ジャイロ照準
 ArmyGyroSensitivity=ジャイロ照準感度
+StorePlaceBay=爆弾倉
+FlightGunnerMode=銃手モード
+HudRadialRelease=離して実行

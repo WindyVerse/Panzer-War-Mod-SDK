@@ -4332,3 +4332,6 @@ GravityControl=重力操控
 JettisonAllHold=长按全部抛弃
 ArmyGyroAim=重力辅助瞄准
 ArmyGyroSensitivity=重力辅助瞄准灵敏度
+StorePlaceBay=弹舱
+FlightGunnerMode=炮手模式
+HudRadialRelease=松开执行

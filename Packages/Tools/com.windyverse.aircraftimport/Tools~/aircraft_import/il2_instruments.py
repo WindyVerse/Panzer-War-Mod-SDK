@@ -80,8 +80,10 @@ class Sum:
 
 
 class Parser:
-    def __init__(self, tables, ticks):
-        self.tables, self.ticks = tables, ticks
+    def __init__(self, tables, ticks, constants):
+        self.tables, self.ticks, self.constants = tables, ticks, constants
+        # Set when an expression read a class constant: its part then holds a fixed pose.
+        self.read_constant = False
 
     def input(self, name, points, extrapolate=False, repeat=0.0):
         channel, index, _, _, ticks = VARIABLES[name]
@@ -103,6 +105,9 @@ class Parser:
         if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
             return float(node.value)
         if isinstance(node, ast.Name):
+            if node.id not in VARIABLES and node.id in self.constants:
+                self.read_constant = True
+                return self.constants[node.id]
             if node.id not in VARIABLES:
                 raise Unsupported(node.id)
             _, _, a, b, _ = VARIABLES[node.id]
@@ -164,6 +169,8 @@ class Parser:
         def clamp(v):
             return out_low + (out_high - out_low) * (min(max(v, low), high) - low) / (high - low)
 
+        if isinstance(value, float):
+            return clamp(value)
         if isinstance(value, Step):
             source = value.source
             at = (value.threshold - source.b) / source.a
@@ -203,9 +210,23 @@ def _smoothing(sidecar):
     return {f["field"]: f["smoothing"]["oldWeight"] for f in fields if f.get("smoothing")}
 
 
+def _constants(sidecar):
+    """Class fields set only to a literal, by their value: states the pilot toggles in IL-2 (the sight's sun filter,
+    dimPosition), which our game keeps at the class's initial value."""
+    fields = (sidecar.get("class") or {}).get("fields") or []
+    constants = {}
+    for field in fields:
+        if field.get("channels") or field.get("smoothing"):
+            continue
+        match = re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)[fd]?\s*", field.get("raw") or "")
+        if match:
+            constants[field["field"]] = float(match.group(1))
+    return constants
+
+
 def bindings(sidecar):
     """(bindings by node name, skipped {node: reason})."""
-    parser = Parser((sidecar.get("class") or {}).get("tables") or {}, _smoothing(sidecar))
+    parser = Parser((sidecar.get("class") or {}).get("tables") or {}, _smoothing(sidecar), _constants(sidecar))
     variants = {}
     for entry in sidecar.get("instruments") or []:
         if entry.get("call") == "chunkSetAngles":
@@ -213,8 +234,10 @@ def bindings(sidecar):
     bound, skipped = {}, {}
     for node, entries in variants.items():
         # A class may set a part in two branches (e.g. with and without radio navigation): the last one we can
-        # express wins.
+        # express with an input wins. A pose from class constants only is the fallback.
+        fixed = None
         for entry in reversed(entries):
+            parser.read_constant = False
             try:
                 turns = []
                 for op in sorted(entry["ops"], key=lambda o: SLOTS.index(o["slot"])):
@@ -223,12 +246,17 @@ def bindings(sidecar):
                         turns.append({"axis": AXES[op["slot"]], "offset": round(value.constant, 6),
                                       "inputs": value.inputs})
                 if not any(t["inputs"] for t in turns):
+                    if turns and parser.read_constant and fixed is None:
+                        fixed = turns
                     raise Unsupported("no input")
                 bound[node] = turns
                 skipped.pop(node, None)
                 break
             except Unsupported as e:
                 skipped[node] = str(e)
+        if node not in bound and fixed is not None:
+            bound[node] = fixed
+            skipped.pop(node, None)
     return bound, skipped
 
 
