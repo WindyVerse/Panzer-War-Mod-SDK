@@ -97,15 +97,16 @@ def convert(directory):
     # The class code and the model disagree on case here and there (IL-2 chunk names ignore it), and the code names
     # parts a variant's model may not have.
     known = {n["name"].lower(): n for n in nodes}
-    turns, skipped = il2_instruments.bindings(sidecar)
+    moving, skipped = il2_instruments.bindings(sidecar)
     switched, unswitched = il2_instruments.switches(sidecar)
     skipped.update(unswitched)
     description["needles"], description["switches"] = [], []
-    for name, value in turns.items():
+    for name, value in moving.items():
         if name.lower() in known:
-            description["needles"].append({"node": known[name.lower()]["name"], "turns": value})
+            description["needles"].append(dict(value, node=known[name.lower()]["name"]))
         else:
             skipped[name] = "not in the model"
+    description["pressureModels"] = il2_instruments.pressure_models(description["needles"])
     for name, value in switched.items():
         node = known.get(name.lower())
         if node is None or not node["mesh"]:

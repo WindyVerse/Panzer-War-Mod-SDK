@@ -2,9 +2,10 @@
 describes it. Pack bakes that asset into the cooked cockpit prefab.
 
 The spec's "cockpit": {"kind": "il2" (default) | "generic", "export": <folder>, "eye": [x, y, z], "worldNear": m,
-"hide": [airframe node], "needles": [..], "switches": [..], "night": {"dawn", "dusk"}}. A generic export holds
-cockpit.json (our description, cockpit_description.py) beside its model and textures; an IL-2 export is converted to
-the same description, with the eye on the sight axis (il2_cockpit_description._eye); "eye" replaces it."""
+"hide": [airframe node], "needles": [..], "switches": [..], "controls": [..], "night": {"dawn", "dusk"}}. A generic
+export holds cockpit.json (our description, cockpit_description.py) beside its model and textures; an IL-2 export is
+converted to the same description, with the eye on the sight axis (il2_cockpit_description._eye); "eye" replaces it.
+A control names the part whose tag the cockpit control mode shows (control, node, labelOffset, optional node-local point)."""
 import json
 import os
 
@@ -139,9 +140,18 @@ def import_ops(spec, project):
     return ops, [f"cockpit materials: {len(rows)} slots, {len(table.writes)} assets"]
 
 
-def _turn(turn):
+def _input(source, models):
+    """An input as CockpitInput: a pressure model's name becomes its index in the cockpit's list."""
+    fields = {k: v for k, v in source.items() if k != "model"}
+    if "model" in source:
+        fields["index"] = models.index(source["model"])
+    fields["curve"] = Array(source["curve"])
+    return fields
+
+
+def _turn(turn, models):
     return {"axis": turn["axis"], "offset": turn["offset"],
-            "inputs": Array(dict(i, curve=Array(i["curve"])) for i in turn["inputs"])}
+            "inputs": Array(_input(i, models) for i in turn["inputs"])}
 
 
 def build_ops(spec, project, report):
@@ -149,17 +159,26 @@ def build_ops(spec, project, report):
     info = load_info(spec, project)
     base = "Art/Cockpit"
     table = material_table(info["materials"])
+    models = [m["name"] for m in info["pressureModels"]]
     fields = flatten({
         "model": {"$asset": f"{base}/{stem(spec)}.fbx"},
         "hiddenNodes": Array(info["hiddenNodes"]), "hideAirframeNodes": Array(info["hideAirframe"]),
         "eyePosition": info["eye"], "worldNearClip": info["worldNear"], "lookAzimuth": info["look"]["azimuth"], "lookUp": info["look"]["up"],
         "lookDown": info["look"]["down"], "dawnHour": info["night"]["dawn"], "duskHour": info["night"]["dusk"],
         "materials": Array({"material": reference, **runtime} for reference, runtime in table.bindings),
-        "needles": Array({"node": n["node"], "turns": Array(_turn(t) for t in n["turns"])} for n in info["needles"]),
+        "needles": Array({"node": n["node"], "turns": Array(_turn(t, models) for t in n["turns"]),
+                          "slides": Array(_turn(t, models) for t in n.get("slides", []))} for n in info["needles"]),
         "switches": Array(info["switches"]),
+        "controls": Array({"control": c["control"], "engine": c.get("engine", 0), "node": c["node"],
+                           "labelOffset": c["labelOffset"],
+                           "hasPoint": "point" in c, "point": c.get("point", [0.0, 0.0, 0.0])}
+                          for c in info["controls"]),
+        "pressureModels": Array(dict(m, temperatureCurve=Array(m["temperatureCurve"]), rpmCurve=Array(m["rpmCurve"]))
+                                for m in info["pressureModels"]),
     })
     skipped = info["skipped"]
     report.append(f"cockpit: {len(table.writes)} materials, eye {info['eye']}, "
-                  f"{len(info['needles'])} moving part(s), {len(info['switches'])} switched"
+                  f"{len(info['needles'])} moving part(s), {len(info['switches'])} switched, "
+                  f"{len(info['controls'])} control tag(s)"
                   + (f", not driven: {', '.join(sorted(skipped))}" if skipped else ""))
     return [{"op": "asset.write", "path": asset_path(spec), "type": ASSET, "fields": fields}]

@@ -41,7 +41,7 @@ SPEC = _keys(
     cacheData=_keys("MainCameraFollowTarget BotPoint FFRefer"),
     bullets=(_keys("name assemble comment template fields"),),
     weapons=(_keys("weaponName assemble sound firePoints fields"),),
-    cockpit=_keys("kind export eye hide needles switches night"),
+    cockpit=_keys("kind export eye hide needles switches night pressureModels controls"),
 )
 
 

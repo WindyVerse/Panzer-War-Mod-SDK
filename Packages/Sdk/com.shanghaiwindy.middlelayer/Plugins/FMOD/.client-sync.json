@@ -1,6 +1,6 @@
 {
  "source": "Panzer-War-Client/Packages/com.windyverse.client.shared/Plugins/FMOD",
- "commit": "1fa68dc6447924451f58475f687363af426b217d",
+ "commit": "c594f8f867a1a92f166b018f57eb08ad15fdae5b",
  "files": {
   "FMODUnity.asmdef": "bced38c63279e3f05177fb81551956d0c888522c32877e03571d421b5981eb2c",
   "FMODUnity.asmdef.meta": "facf442268aab0168edacd792ae45c3c7f0daf7d308a3a351055e256ca62d313",

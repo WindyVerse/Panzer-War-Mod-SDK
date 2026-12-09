@@ -1,6 +1,6 @@
 {
  "source": "Panzer-War-Client/Tools",
- "commit": "1fa68dc6447924451f58475f687363af426b217d",
+ "commit": "c594f8f867a1a92f166b018f57eb08ad15fdae5b",
  "files": {
   "mcp-unity-debug/index.js": "fe0d3a3352c43ae4ed0f5c76875ffb44912360169b8d31553c6931596bf6c3c6",
   "mcp-unity-debug/package-lock.json": "c051cc53a823712428a1de3d98e932cd37a1873ae889f69888bfe6c49bbc7e4a",
