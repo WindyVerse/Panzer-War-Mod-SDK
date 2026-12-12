@@ -1,0 +1,28 @@
+{
+ "source": "Panzer-War-Client/Packages/com.shanghaiwindy.gameframework/Core/Main/ModePack/Lua/Resources",
+ "commit": "b63d708d45e3fab76cf7fde4cb8037907897b637",
+ "files": {
+  "ModePackHost.meta": "4c783f79715b1d682dc27d3d4442defee856223f17fb552e69e350b277a41b8f",
+  "ModePackHost/HostTable.lua": "a9126dcdbe3f99e6c6a63a99a16623dd84e7a2389b514cf57f1c06a5ca2a1d40",
+  "ModePackHost/HostTable.lua.meta": "b4e68ab3784be55f487944027fb31d7b9f18c4b0c3884a99d994a5dfe7232dfe",
+  "ModePackPrelude.meta": "36632f3583c9cf7fa070954755d552ba27b935c1bcd14f0fe02ce7ba4ee2427d",
+  "ModePackPrelude/pw.d.lua": "550d9a4874517693918cad44205a1f3b340c3c7c2475e33f02197e52a10468a9",
+  "ModePackPrelude/pw.d.lua.meta": "ff4f6ca0f3097026c02a0e4c22c6385301b022558ce48a8d027008c103214556",
+  "ModePackPrelude/pw.meta": "76785ec0882800d733a251021d66cb4010add0fd1d9716dc04815e2f3edc0d02",
+  "ModePackPrelude/pw.ui.d.lua": "40596eee0ba5f72f224a28ec89a893c32a61ee07fedc280387000031a59c3fe6",
+  "ModePackPrelude/pw.ui.d.lua.meta": "aac76c757ffc339acc73fc3ddbbb5ed4fc9e9f6a3b431310c3edf98836687e7f",
+  "ModePackPrelude/pw/Mode.lua": "cc7d5fb9d3c210185127d73f92b95431270d0e3d7554fe905641fafd9e384af3",
+  "ModePackPrelude/pw/Mode.lua.meta": "d6508e56892368fe6ef40e2efbccba25c4753ef850bf0dc8ed9fb8ca9ffb7e04",
+  "ModePackPrelude/pw/class.lua": "214b1378c73937e785b21bc73f7f4f208d4eb8bd010c39173fb94004cbdd5084",
+  "ModePackPrelude/pw/class.lua.meta": "d23a98e543f0aa6c481310f85445f2697d5443d6c590864afefc54b981d1eb09",
+  "ModePackPrelude/pw/init.lua": "7a73486377d1f54226fcc874b265010e459ad894303b300a8ab44d5a524e8b2a",
+  "ModePackPrelude/pw/init.lua.meta": "29b4ab4e54b7a6be223857a1e687bde8a9ddfbd2153d1540560be1d0c7d33c7c",
+  "ModePackPrelude/pw/internal.meta": "65d8bb0d21638869714ae1e7e8d7787098d8038f3a0bba7e196485c629c73a97",
+  "ModePackPrelude/pw/internal/Api.lua": "27505c540cb98497eff1e35c9e2948fc831885c78f8619103e3fc0b1c7dee7ca",
+  "ModePackPrelude/pw/internal/Api.lua.meta": "a2cb09d5c0363175dad1eb8e937a14e3150e2015a5e35fc9d76e14663a25ac52",
+  "ModePackPrelude/pw/internal/Panel.lua": "0e34f5de375d6380182235eda502932b89b17fee3a4d1dc12d36ae9a3501bf4e",
+  "ModePackPrelude/pw/internal/Panel.lua.meta": "08f47325bc3273556d9f8698eb8eb44479ae35d64ad07c0455032eb9173f8538",
+  "ModePackPrelude/pw/ui.lua": "233826e9cdb6dd5209b426ec3272c7a4f5cc4d01103baf8813618b2db6564b73",
+  "ModePackPrelude/pw/ui.lua.meta": "22f0703fd453f791bb4ef162b036b10f552559e50ebac722e477632ef0718c7c"
+ }
+}

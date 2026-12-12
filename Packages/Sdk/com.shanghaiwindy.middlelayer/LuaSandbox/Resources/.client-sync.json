@@ -1,0 +1,9 @@
+{
+ "source": "Panzer-War-Client/Packages/com.shanghaiwindy.gameframework/Core/Main/LuaSandbox/Resources",
+ "commit": "b63d708d45e3fab76cf7fde4cb8037907897b637",
+ "files": {
+  "LuaSandbox.meta": "bb53f8f3ed834522076033389b8201602e5084a8084ca8617eb83a1c819c394c",
+  "LuaSandbox/Bootstrap.lua": "79a1c3a8a80b7ffae72d312a462597f31e6bbcb312dcf4ea60d284fed141a454",
+  "LuaSandbox/Bootstrap.lua.meta": "90c4549dc7f582f69a86432e1d2497eb7677b7aa785dbcfa303b22a6ee9e31d8"
+ }
+}

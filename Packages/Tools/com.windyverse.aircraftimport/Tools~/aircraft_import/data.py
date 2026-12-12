@@ -42,11 +42,13 @@ def _assemble(name, assembles):
     return f"Bullets/{name}.asset"
 
 
-def _weapons(spec, assembles):
+def _weapons(spec, assembles, mounts):
     weapons = spec.data.get("weapons") or []
     fields = {"flightFireDatas": {"$new": len(weapons)}}
     for i, w in enumerate(weapons):
-        entry = {"weaponName": w["weaponName"], "firePoints": Array(w.get("firePoints") or []),
+        points = w.get("firePoints") or []
+        entry = {"weaponName": w["weaponName"], "firePoints": Array(points),
+                 "mountModules": Array(mounts.get(p, "") for p in points),
                  "bulletAssemble": {"$asset": _assemble(w["assemble"], assembles)},
                  "fmodBulletSound": {"$asset": w["sound"]},
                  "enableConvergence": True, "hasFireCircle": True, "ordnancePaths": Array()}
@@ -60,7 +62,7 @@ def _previous(previous, file):
     return next((o for k, o in objects.items() if k.startswith("MonoBehaviour/") or "@type" in o), {})
 
 
-def plan(spec, project, previous, assembles, report):
+def plan(spec, project, previous, assembles, mounts, report):
     data, name = spec.data, spec.name
     art = {"$asset": f"Art/{spec.model_stem}.prefab"}
     text_path, dynamics_path = f"{name}_FlightTextData.asset", f"{name}_DynamicsData.asset"
@@ -68,7 +70,7 @@ def plan(spec, project, previous, assembles, report):
 
     text = {"assetName": name}
     text.update(data["arcade"])
-    text.update(_weapons(spec, assembles))
+    text.update(_weapons(spec, assembles, mounts))
     # The realistic profile is the Profile action's: it writes the profile assets and links them here.
     ops = [_write(text_path, "FlightTextData", text)]
 
@@ -88,6 +90,15 @@ def plan(spec, project, previous, assembles, report):
     for key in ("MainCameraFollowTarget", "BotPoint", "FFRefer"):
         flight[f"cacheData.{key}.localPosition"] = cache.get(key) or [0, 0, 0]
     flight["cockpitData"] = {"$asset": cockpit.asset_path(spec)} if cockpit.declared(spec) else None
+    # Written only when declared: an SDK from before the field would refuse the key.
+    if cockpit.declared(spec, cockpit.BOMB_AIMER):
+        flight[cockpit.BOMB_AIMER.field] = {"$asset": cockpit.asset_path(spec, cockpit.BOMB_AIMER)}
+    gunners = [p for p in cockpit.gunners(spec) if cockpit.declared(spec, p)]
+    if gunners:
+        flight["gunnerCockpits"] = {"$new": len(gunners)}
+        for i, position in enumerate(gunners):
+            flight[f"gunnerCockpits.Array.data[{i}].turretIndex"] = position.settings(spec)["turret"]
+            flight[f"gunnerCockpits.Array.data[{i}].cockpitData"] = {"$asset": cockpit.asset_path(spec, position)}
     flight.update(data.get("flightData") or {})
     ops.append(_write(flight_path, "FlightData", flight))
 

@@ -1602,6 +1602,14 @@ function FlightAPI.SetTailwheelLocked(vehicle, isLocked) end
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 ---@param isFolded System.Boolean
 function FlightAPI.SetWingsFolded(vehicle, isFolded) end
+---打开或关上拟真飞机的座舱盖，与玩家的座舱盖键相同：座舱盖停在全开或全关的位置时才动，开合的过程见 GetCanopyPosition。开合会同步给其他玩家并录进回放。
+---Open or close a realistic aircraft's canopy, like the player's canopy key: it moves only while it rests fully open or fully closed; GetCanopyPosition follows it as it moves. Other players and replays see it.
+---@static
+---@function [FlightAPI.SetCanopyOpen]
+---@return System.Boolean 座舱盖现在是否按要求打开或关上；还在移动、控制被打坏、街机飞机和没有座舱盖时为 false Whether the canopy is now set to open or close as asked; false while it is still moving, with its control shot away, for arcade aircraft and where there is no canopy
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param isOpen System.Boolean
+function FlightAPI.SetCanopyOpen(vehicle, isOpen) end
 ---按住操纵：返回一个句柄，用它按住杆舵轴、刹车或瞄准方向，就像玩家一直按着一样，直到松开。行为销毁、玩家离开飞机或飞机被移除时自动松开。没有按住的轴仍归玩家和鼠标飞控。
 ---Hold controls: returns a handle that holds stick axes, the wheel brake or the aim direction as though the player kept holding them, until let go. It lets go by itself when the behaviour is destroyed, the player leaves the aircraft or the aircraft is removed. Axes it does not hold stay the player's and the mouse aim's.
 ---@static
@@ -1707,6 +1715,13 @@ function FlightAPI.GetGearPosition(vehicle) end
 ---@return System.Single 折起的程度；街机飞机和远程副本为 0 Fold position; 0 for arcade aircraft and remote copies
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 function FlightAPI.GetWingFoldPosition(vehicle) end
+---获取拟真飞机座舱盖打开的程度，0 关上，1 全开；其他玩家的飞机按同步来的开合显示。有没有座舱盖见 HasEquipment(vehicle, FlightEquipment.Canopy)，开合用 SetCanopyOpen。
+---Get how far a realistic aircraft's canopy is open, 0 closed, 1 fully open; another player's aircraft shows the opening it hears. HasEquipment(vehicle, FlightEquipment.Canopy) tells whether it has one; SetCanopyOpen opens and closes it.
+---@static
+---@function [FlightAPI.GetCanopyPosition]
+---@return System.Single 打开的程度；街机飞机和没有座舱盖时为 0 Opening; 0 for arcade aircraft and where there is no canopy
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetCanopyPosition(vehicle) end
 ---获取机轮刹车的输入，0 到 1。单个机轮上的刹车见 GetWheelBrake。
 ---Get the wheel brake asked for, 0 to 1. GetWheelBrake has the brake on one wheel.
 ---@static
@@ -2054,21 +2069,39 @@ function FlightAPI.GetWeaponGroup(vehicle, group) end
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 ---@param group System.Int32
 function FlightAPI.SelectWeaponGroup(vehicle, group) end
----获取投放方式：单发、成对或齐射。只影响挂载物。
----Get the release mode: single, pair or salvo. It only concerns stores.
+---获取投放方式：单发、成对、齐射或连投。只影响挂载物。
+---Get the release mode: single, pair, salvo or train. It only concerns stores.
 ---@static
 ---@function [FlightAPI.GetReleaseMode]
 ---@return ShanghaiWindy.Core.API.FlightReleaseMode 投放方式 Release mode
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 function FlightAPI.GetReleaseMode(vehicle) end
----设置投放方式，玩家之后照常能改。
----Set the release mode; the player can change it afterwards as usual.
+---设置投放方式，玩家之后照常能改。连投只有带投弹瞄准具的轰炸机才有。
+---Set the release mode; the player can change it afterwards as usual. Only bombers with a bombsight have the train.
 ---@static
 ---@function [FlightAPI.SetReleaseMode]
 ---@return System.Boolean 是否执行 Whether it was done
 ---@param vehicle ShanghaiWindy.Core.BaseInitSystem
 ---@param mode ShanghaiWindy.Core.API.FlightReleaseMode
 function FlightAPI.SetReleaseMode(vehicle, mode) end
+---读取连投设定：一次投几枚、每枚间隔多少毫秒。
+---Read the train setting: how many stores one press lets go and the interval between them.
+---@static
+---@function [FlightAPI.GetReleaseTrain]
+---@return System.Boolean 是否有连投；没有投弹瞄准具的飞机为 false Whether the aircraft has the train; false without a bombsight
+---@return System.Int32 amount 一次投放的数量，0 为这一组全部 Stores per press, 0 for the whole group
+---@return System.Int32 intervalMs 间隔（毫秒）Interval in milliseconds
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+function FlightAPI.GetReleaseTrain(vehicle) end
+---设置连投：一次投几枚、间隔多少毫秒（取 50、100、200 … 1000 中最接近的一档）。不改投放方式。
+---Set the train: how many stores one press lets go and the interval (the nearest of 50, 100, 200 ... 1000 ms). The release mode stays.
+---@static
+---@function [FlightAPI.SetReleaseTrain]
+---@return System.Boolean 是否执行；没有投弹瞄准具的飞机为 false Whether it was done; false without a bombsight
+---@param vehicle ShanghaiWindy.Core.BaseInitSystem
+---@param amount System.Int32
+---@param intervalMs System.Int32
+function FlightAPI.SetReleaseTrain(vehicle, amount, intervalMs) end
 ---按一下炸弹、火箭或副油箱扳机，与玩家按键相同：放选中的那组，打空了自动换到还有的；挂载物按投放方式，飞机自带的炸弹和火箭每件打一发。装填、受损和负过载时与玩家一样放不出来。
 ---Press the bomb, rocket or tank trigger once, like the player's key: the chosen group goes, an empty one gives way to one with rounds; stores go by the release mode, the aircraft's own bombs and rockets fire one round each. Reloading, damage and negative load hold them as they do the player's.
 ---@static
@@ -2661,6 +2694,13 @@ function GameAPI.UnRegisterVehicleGameObjectDestroyedEvent(gameVehicleGameObject
 ---@function [GameAPI.GetApiVersion]
 ---@return System.Int32 API 版本 API version
 function GameAPI.GetApiVersion() end
+---当前客户端是否提供某项能力（API 5 起），例如 "timer"、"log"、"flight"。比较版本号之外的另一种判断方式。
+---Whether this client offers a capability (API 5 on), such as "timer", "log" or "flight"; an alternative to comparing versions.
+---@static
+---@function [GameAPI.Has]
+---@return System.Boolean 是否提供 Whether it is offered
+---@param capability System.String
+function GameAPI.Has(capability) end
 return GameAPI
 
 ---游戏对象 API
@@ -2941,6 +2981,31 @@ function InternalModuleAPI.OnDamaged(owner, module, callback) end
 ---@param callback ShanghaiWindy.Core.Delegate.OnLuaEventDelegate
 function InternalModuleAPI.OnRepaired(owner, module, callback) end
 return InternalModuleAPI
+
+---日志 API，与小游戏和模式包的 log.info / warn / error 同名。日志带上当前脚本名。
+---Log API with the names of the sandboxes' log.info / warn / error. Lines carry the running script's name.
+---@class ShanghaiWindy.Core.API.LogAPI
+local LogAPI = {}
+
+---输出信息日志。
+---Logs an information line.
+---@static
+---@function [LogAPI.Info]
+---@param text System.String
+function LogAPI.Info(text) end
+---输出警告日志。
+---Logs a warning.
+---@static
+---@function [LogAPI.Warn]
+---@param text System.String
+function LogAPI.Warn(text) end
+---输出错误日志。
+---Logs an error.
+---@static
+---@function [LogAPI.Error]
+---@param text System.String
+function LogAPI.Error(text) end
+return LogAPI
 
 ---载具实例所处的场合。
 ---Where a vehicle instance lives.
@@ -3858,6 +3923,25 @@ function TimeAPI.RegisterFixedFrameTick(callback) end
 ---@function [TimeAPI.UnRegisterFixedFrameTick]
 ---@param callback ShanghaiWindy.Core.Delegate.OnTickDelegate
 function TimeAPI.UnRegisterFixedFrameTick(callback) end
+---在 seconds 秒（游戏时间，暂停时停止）后调用一次 callback。传 owner（self.script）时行为销毁即取消；对返回的订阅调用 Dispose 也可取消。
+---Calls callback once after seconds of game time (stops while paused). With an owner (self.script) it is cancelled when the
+---behaviour is destroyed; Dispose on the returned subscription cancels it too.
+---@static
+---@function [TimeAPI.After]
+---@return ShanghaiWindy.Core.API.LuaSubscription 订阅，失败时为 nil The subscription, nil on failure
+---@param owner ShanghaiWindy.Core.Lua.LuaBehaviorProxy
+---@param seconds System.Single
+---@param callback ShanghaiWindy.Core.Delegate.OnLuaEventDelegate
+function TimeAPI.After(owner, seconds, callback) end
+---每 seconds 秒（游戏时间）调用一次 callback，直到取消。
+---Calls callback every seconds of game time until cancelled.
+---@static
+---@function [TimeAPI.Every]
+---@return ShanghaiWindy.Core.API.LuaSubscription 订阅，失败时为 nil The subscription, nil on failure
+---@param owner ShanghaiWindy.Core.Lua.LuaBehaviorProxy
+---@param seconds System.Single
+---@param callback ShanghaiWindy.Core.Delegate.OnLuaEventDelegate
+function TimeAPI.Every(owner, seconds, callback) end
 ---获取上一帧的时间增量。
 ---Get the time elapsed since the last frame.
 ---@static

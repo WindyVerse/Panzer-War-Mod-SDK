@@ -2,8 +2,10 @@
 
     offset + temperature curve x rpm curve x readiness ^ power
 
-The numbers stay in the units the class draws its dial with. A reading with neither readiness nor a pump needs no
-model (it is linear in one input); a reading that does not fit the form is left to the parser, which skips it.
+The rpm curve is always over a pump pressure field (rpmGeneratedPressure), so it reads the pump's built-up pressure
+(rpmThroughPump, channel PumpRpm), not the present engine speed. The numbers stay in the units the class draws its dial
+with. A reading with neither readiness nor a pump needs no model (it is linear in one input); a reading that does not
+fit the form is left to the parser, which skips it.
 """
 import ast
 import re
@@ -12,7 +14,7 @@ ENGINE = r"fm\.EI\.engines\[(\d+)\]\."
 TEMPERATURE = re.compile(ENGINE + r"tOil(In|Out)\b")
 READINESS = re.compile(ENGINE + r"getReadyness\(\)")
 SIDES = {"In": "Inlet", "Out": "Outlet"}
-PUMP_SOURCE = re.compile(r"rpmGeneratedPressure\d*\Z")
+PUMP_SOURCE = re.compile(r"rpmGeneratedPressure\d*(?:\[(\d+)\])?\Z")
 NUMBER = r"-?\d+(?:\.\d+)?"
 # Points a linear temperature term is written with; the curve continues past them.
 LINEAR_SPAN = 100.0
@@ -109,10 +111,16 @@ def piecewise(text, name):
 
 def pump_curve(raw):
     """The rpm curve of a class's pump pressure field: a branch of cvt calls over its engine-speed field."""
-    source = re.search(r"cvt\(\s*(\w+)", raw)
+    source = re.search(r"cvt\(\s*(\w+(?:\[\d+\])?)", raw)
     if source is None or PUMP_SOURCE.match(source.group(1)) is None:
         raise Mismatch("not an engine speed")
     return piecewise(raw, source.group(1))
+
+
+def _pump_engine(raw):
+    """The engine index of a per-engine pump field (`rpmGeneratedPressure[n]`), else None."""
+    match = PUMP_SOURCE.match(re.search(r"cvt\(\s*(\w+(?:\[\d+\])?)", raw).group(1))
+    return int(match.group(1)) if match and match.group(1) is not None else None
 
 
 def _linear_points(slope, constant):
@@ -193,7 +201,7 @@ def _product(node, curves):
 
 def model(expression, pumps):
     """The pressure model of an expression (casts and number suffixes already removed), or None."""
-    engines, sides, curves = set(), set(), {}
+    engines, sides, curves, pump_engines = set(), set(), {}, set()
 
     def temperature(match):
         engines.add(int(match.group(1)))
@@ -207,10 +215,13 @@ def model(expression, pumps):
     text = READINESS.sub(readiness, TEMPERATURE.sub(temperature, expression))
     try:
         for name, raw in (pumps or {}).items():
-            if re.search(rf"\b{name}\b", text):
+            # The whole name: `oilPressure` is not the start of a per-engine `oilPressure[0]`.
+            spelled = rf"(?<!\w){re.escape(name)}(?![\w\[])"
+            if re.search(spelled, text):
                 key = f"P{len(curves)}"
                 curves[key] = "rpm", pump_curve(raw)
-                text = re.sub(rf"\b{name}\b", key, text)
+                pump_engines.add(_pump_engine(raw))
+                text = re.sub(spelled, key, text)
         if not re.search(r"\bR\b", text) and not curves:
             return None
         # A branch of cvt calls over the oil temperature is one temperature curve.
@@ -241,6 +252,9 @@ def model(expression, pumps):
         return None
     if len(engines) != 1 or len(sides) > 1 or power > 2:
         return None
+    # A pump array read for another engine than the gauge's own.
+    if pump_engines - {None, *engines}:
+        return None
     # The scale goes into whichever curve there is.
     if heat is not None:
         heat = [(x, y * scale) for x, y in heat[0]], heat[1]
@@ -254,4 +268,4 @@ def model(expression, pumps):
 
     return {"engine": engines.pop(), "offset": round(offset, 6), "oilTemperature": sides.pop() if sides else "Inlet",
             "temperatureCurve": rounded(heat[0]) if heat else [], "extrapolateTemperature": bool(heat and heat[1]),
-            "rpmCurve": rounded(rpm) if rpm else [], "readinessPower": power}
+            "rpmCurve": rounded(rpm) if rpm else [], "rpmThroughPump": bool(rpm), "readinessPower": power}

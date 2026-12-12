@@ -34,10 +34,13 @@ def register_group(spec, project):
 
 def expect(spec, project, info):
     """What the editor-side steps (Profile, Validate, Pack, Thumbnail, Register) read from the manifest."""
+    # The editor validates visible state owners against modules, not the internal-only extras.
+    fitted = spec.damage_links()
     return {
         "vehicleName": spec.name, "modelFile": spec.model_file, "group": register_group(spec, project),
-        "modules": [name for name, _ in damage_visual.modules(spec)],
-        "extraModules": [m["name"] for m in (spec.data.get("extraModules") or []) + spec.damage_links()],
+        "modules": [name for name, _ in damage_visual.part_chunks(spec)],
+        "extraModules": [m["name"] for m in (spec.data.get("extraModules") or []) + fitted
+                         if not m.get("visualChunk")],
         "weapons": len(spec.data.get("weapons") or []),
         "materials": [op["path"] for op in airframe_materials(info["materials"]).writes],
     }
@@ -53,11 +56,15 @@ def plan(spec, project, info, inspect):
     _require(check.parked(spec))
     _require(check.nodes(spec, art_tree(spec.model_stem, inspect)))
     points = spec.data.get("points") or []
-    model_hooks = {}
-    if any("hook" in p for p in points):
+    model_hooks, wheel_hooks = {}, {}
+    if any("hook" in p for p in points) or (spec.is_il2 and spec.data.get("gear")):
         table = project.file(f"{spec.folder}/IL2/{spec.model_stem}-contacts.json")
         with open(table, encoding="utf-8-sig") as source:
-            model_hooks = json.load(source).get("modelHooks", {})
+            contacts = json.load(source)
+        model_hooks = contacts.get("modelHooks", {})
+        if spec.is_il2:
+            wheel_hooks = {h["wheelChunk"]: h["chunk"] for h in contacts.get("wheelHooks") or []
+                           if h.get("wheelChunk") and h.get("chunk")}
         for point in points:
             if "hook" not in point:
                 continue
@@ -68,12 +75,15 @@ def plan(spec, project, info, inspect):
             if (not isinstance(position, list) or len(position) != 3
                     or any(type(v) not in (int, float) or not math.isfinite(v) for v in position)):
                 raise SpecError(f"{table}: model hook {name} needs three finite coordinates")
-    ops, report, posed = art.plan(spec, info, inspect, model_hooks)
+    ops, report, posed = art.plan(spec, info, inspect, model_hooks, wheel_hooks)
     previous = inspect.get("previous", {})
     guids = dynamics.engine_guids(spec, previous)
     bullet_ops, assembles = data.bullets(spec, report)
     hitbox_ops = hitbox.plan(spec, posed, inspect, guids, report)
     dynamics_ops = dynamics.plan(spec, posed, guids, report)
-    cockpit_ops = cockpit.build_ops(spec, project, report) if cockpit.declared(spec) else []
-    data_ops = data.plan(spec, project, previous, assembles, report)
+    cockpit_ops = [op for position in cockpit.positions(spec)
+                   for op in cockpit.build_ops(spec, project, report, position)]
+    positions = {p["name"]: model_hooks[p["hook"]] if "hook" in p else spec.body(p["at"]) for p in points}
+    mounts = damage_visual.mounts(spec, posed, positions, inspect, report)
+    data_ops = data.plan(spec, project, previous, assembles, mounts, report)
     return bullet_ops + ops + hitbox_ops + dynamics_ops + cockpit_ops + data_ops, report

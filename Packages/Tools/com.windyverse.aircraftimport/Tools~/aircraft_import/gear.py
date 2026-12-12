@@ -16,7 +16,7 @@ FIT_TOLERANCE = 0.01
 LEGS = {"L": "Left", "R": "Right", "C": "Centre"}
 EASES = {"linear": "Linear", "cosine": "Cosine"}
 SECONDS = 5.0
-# A wheel turns about its node's origin: further off its tyre's centre it wobbles (m).
+# Distance from the tyre's centre to the rotation axis before visible wobble (m).
 PIVOT_TOLERANCE = 0.005
 # A tyre may stand this far above the rest ground (m); it is drawn touching, the strut never longer than the model's.
 FLOAT_TOLERANCE = 0.005
@@ -74,13 +74,13 @@ def _search(leg, chunks, wheel, hook_local, target):
     return best, best_axes, bases
 
 
-def _joints(spec, leg, chunks, first_wheel, rest_up, report):
+def _joints(spec, leg, chunks, carrier, rest_up, report):
     """Turns the leg's chunks down and returns their joints."""
     rest_hook = spec.body(leg["retracted" if rest_up else "deployed"])
-    hook_local = mathx.from_root(first_wheel, rest_hook)
+    hook_local = mathx.from_root(carrier, rest_hook)
     target = spec.body(leg["deployed" if rest_up else "retracted"])
-    error, axes, bases = _search(leg, chunks, first_wheel, hook_local, target)
-    rest_error = mathx.distance(mathx.to_root(first_wheel, hook_local), rest_hook)
+    error, axes, bases = _search(leg, chunks, carrier, hook_local, target)
+    rest_error = mathx.distance(mathx.to_root(carrier, hook_local), rest_hook)
     names = " ".join(AXIS_NAMES[AXES.index(a)] for a in axes)
     moved_name, rest_name = ("deployed", "retracted") if rest_up else ("retracted", "deployed")
     report.append(f"gear {leg['leg']}: {moved_name} hook error {error:.3f} m, axes {names}, "
@@ -133,9 +133,12 @@ def _wheel(label, node, report):
         offset = mathx.sub(p, centre)
         along = mathx.dot(offset, axle)
         radius = max(radius, math.sqrt(max(0.0, mathx.dot(offset, offset) - along * along)))
-    off = mathx.distance(centre, mathx.to_root(node, [0, 0, 0]))
+    # The pivot can sit at either end of the axle. Only a radial offset moves the tyre as it rolls.
+    offset = mathx.sub(centre, mathx.to_root(node, [0, 0, 0]))
+    radial = mathx.cross(offset, axle)
+    off = math.sqrt(mathx.dot(radial, radial))
     if off > PIVOT_TOLERANCE:
-        report.append(f"WARN {label}: {node.name} turns about a point {off:.3f} m off its tyre's centre")
+        report.append(f"WARN {label}: {node.name} turns about an axis {off:.3f} m off its tyre's centre")
     return {"node": node, "rest": node.rotation, "axle": local, "radius": radius}, centre
 
 
@@ -157,7 +160,7 @@ def _strut(label, spec_strut, art, joints, first_wheel, normal, sink):
     return {"node": node, "extended": node.position, "slidePerMetre": slide, "restSink": sink}
 
 
-def build(spec, art, report):
+def build(spec, art, report, wheel_hooks=None):
     """The legs, their nodes as tree nodes; the tree ends with the gear down."""
     gear = spec.data.get("gear") or {}
     rest_up = not gear or gear.get("rest", "up") != "down"
@@ -168,7 +171,11 @@ def build(spec, art, report):
                 raise SpecError(f"gear {leg['leg']}: axis {chunk['axis']} is not one of {AXIS_NAMES}")
         wheels = [find(art, name) for name in leg["wheels"]]
         chunks = [find(art, c["chunk"]) for c in leg["chunks"]]
-        posed.append((leg, wheels, _joints(spec, leg, chunks, wheels[0], rest_up, report)))
+        # A folding fork can turn the tyre relative to the chunk carrying the ground contact.
+        # Older contact tables and generic models bind the contact directly to the first wheel.
+        owner = (wheel_hooks or {}).get(wheels[0].name)
+        carrier = find(art, owner) if owner else wheels[0]
+        posed.append((leg, wheels, _joints(spec, leg, chunks, carrier, rest_up, report)))
 
     legs = []
     for leg, wheel_nodes, joints in posed:

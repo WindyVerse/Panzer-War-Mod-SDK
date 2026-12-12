@@ -74,6 +74,12 @@ python compare.py base.json applied.json --ignore-guid --ignore "*_pre.prefab"
 
 The standard-library Python generator handles decisions about naming, defaults and grouping outside the Unity editor. Supply the aircraft, art sources, cockpit and node mappings in the spec. The same importer builds F4U-1A, YAK-3 and BF-109F-2.
 
+Each crew position accepts `initialVisibility`, a map of cockpit node names to booleans. A true entry shows a
+node at assembly. A false entry hides it. Unlisted nodes keep their exported visibility. This setting leaves
+runtime switches and the airframe `hide` list alone. IL-2 exports supply the node names for validation.
+After editing visibility, stage the source, regenerate the manifests, apply the cockpit data and cook it.
+Check the renderer and its material on the cooked prefab.
+
 ```powershell
 python aircraft.py check <spec>
 python aircraft.py stage <spec> --dry-run

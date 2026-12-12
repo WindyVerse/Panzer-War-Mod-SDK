@@ -66,13 +66,13 @@ def _visibility(spec, art, hidden, report):
                   f"{deactivated} inactive")
 
 
-def plan(spec, info, inspect, model_hooks):
+def plan(spec, info, inspect, model_hooks, wheel_hooks=None):
     """(ops, report, the posed model for the later steps)."""
     report = []
     art = art_tree(spec.model_stem, inspect)
     before = {node: (list(node.rotation), node.active, node.renderer and node.renderer["enabled"])
               for node in art.walk()}
-    posed = Posed(art, gear.build(spec, art, report))
+    posed = Posed(art, gear.build(spec, art, report, wheel_hooks))
     removed, stripped = _strip_collisions(art)
     _visibility(spec, art, set(info["hidden"]), report)
     damage = damage_visual.build(spec, art, inspect, report)

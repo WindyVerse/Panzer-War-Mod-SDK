@@ -12,6 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: -132604985, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
   m_Name: ArmyMovementConfig
   m_EditorClassIdentifier: 
+  holdMotion:
+    referenceArmLength: 0.459
+    rollResponseSeconds: 0.045
+    maxRollDegrees: 18
+    tiltStart: 0.15
+    tiltEnd: 0.6
+    arcShare: 0.5
+    anchorSlack: 0.006
   gravity: 22
   airControl: 0.25
   groundMask:

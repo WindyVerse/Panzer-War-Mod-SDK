@@ -17,6 +17,8 @@ Shader "WindyVerse/Vehicle/Cockpit"
         [Enum(UnityEngine.Rendering.CompareFunction)] _StencilComp ("Sight Stencil Test", Float) = 8
         [Enum(UnityEngine.Rendering.StencilOp)] _StencilPass ("Sight Stencil Write", Float) = 0
         _ColorMask ("Color Mask", Float) = 15
+        // Moves the maps along U and V: a counter drum's digits (FlightCockpitInstrumentComponent).
+        [HideInInspector] _UVOffset ("UV Offset", Vector) = (0, 0, 0, 0)
     }
     HLSLINCLUDE
 #line 4 "Packages/com.shanghaiwindy.middlelayer/Shader/Common/WindyCommon.windyshaderinc"
@@ -87,20 +89,39 @@ Shader "WindyVerse/Vehicle/Cockpit"
             real4 sh[7] = { unity_SHAr, unity_SHAg, unity_SHAb, unity_SHBr, unity_SHBg, unity_SHBb, unity_SHC };
             return half3(max(real3(0.0, 0.0, 0.0), SampleSH9(sh, real3(normalWS))));
         }
-#line 29 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleCockpit.windyshader"
-        // A pilot's surroundings stay readable with the sun behind: wrapped sun over a floored sky probe.
-        // mask: R metallic, G occlusion, A smoothness.
-        half3 CockpitShade(half3 albedo, half3 normalWS, float3 positionWS, half4 mask)
+#line 34 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleCockpit.windyshader"
+        void CockpitSun(out half3 color, out half3 direction)
         {
             Light sun = GetMainLight();
-            half wrapped = saturate(dot(normalWS, sun.direction) * half(0.5) + half(0.5));
-            half3 ambient = max(WindyAmbientSH(normalWS), half3(0.18, 0.18, 0.18));
-            half3 light = ambient + sun.color * wrapped * half(0.55);
-            float3 viewWS = normalize(_WorldSpaceCameraPos.xyz - positionWS);
-            half facing = saturate(dot(normalWS, half3(SafeNormalize(viewWS + float3(sun.direction)))));
-            half specular = pow(facing, half(6.0) + half(76.0) * mask.a) * mask.a
-                * (half(0.025) + half(0.15) * mask.r);
-            return albedo * light * (half(0.78) + half(0.22) * mask.g) + sun.color * specular;
+            color = sun.color;
+            direction = sun.direction;
+        }
+
+        half3 CockpitAmbient(half3 normalWS)
+        {
+            return WindyAmbientSH(normalWS);
+        }
+
+        // The probes are the aircraft's (renderer.probeAnchor), not the stage's at the origin.
+        half3 CockpitEnvironment(half3 reflectWS, half perceptualRoughness, half occlusion, half shading)
+        {
+            half3 environment;
+            UNITY_BRANCH
+            if (shading > half(1.5))
+            {
+                environment = GlossyEnvironmentReflection(reflectWS, perceptualRoughness, occlusion);
+            }
+            else
+            {
+                environment = WindyAmbientSH(reflectWS) * occlusion;
+            }
+
+            return environment;
+        }
+
+        half3 CockpitOutput(half3 color)
+        {
+            return color;
         }
 #line 67 "Packages/com.shanghaiwindy.middlelayer/Shader/Common/WindyCommon.windyshaderinc"
         // Shadergraph Simple Noise: 3-octave value noise, kept bit-identical so
@@ -129,7 +150,53 @@ Shader "WindyVerse/Vehicle/Cockpit"
             t += WindyNoiseValue(uv * (scale * 0.25)) * 0.5;
             return t;
         }
-#line 58 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleCockpit.windyshader"
+#line 6 "Packages/com.shanghaiwindy.middlelayer/Shader/Common/WindyBRDF.windyshaderinc"
+        // Same value as URP's kDielectricSpec, restated so the shared shading path
+        // does not depend on a URP-only symbol.
+        static const half4 WINDY_DIELECTRIC_SPEC = half4(0.04, 0.04, 0.04, 1.0 - 0.04);
+
+        // Lazarov's analytic DFG fit (Siggraph 2013 "Getting More Physical in Call of
+        // Duty: Black Ops II") in Karis' two-constant form, standing in for a BRDF LUT.
+        half2 EnvBRDFApprox(half perceptualRoughness, half NoV)
+        {
+            const half4 c0 = half4(-1.0, -0.0275, -0.572, 0.022);
+            const half4 c1 = half4(1.0, 0.0425, 1.04, -0.04);
+            half4 r = perceptualRoughness * c0 + c1;
+            half a004 = min(r.x * r.x, exp2(half(-9.28) * NoV)) * r.x + r.y;
+            return half2(-1.04, 1.04) * a004 + r.zw;
+        }
+
+        // Transcribed from URP's DirectBRDFSpecular, including the parts that look
+        // like noise but are not. The half-vector dot and the squared denominator
+        // stay in float: at maximum smoothness roughness^2 bottoms out at HALF_MIN
+        // and d collapses to it, so d*d lands near 1e-9 and flushes to zero in fp16,
+        // making the reciprocal INF and every downstream sum NaN. The 1.00001
+        // epsilon and the REAL_IS_HALF clamp guard the same failure from the other
+        // end (overflow). Do not "simplify" this back into a single half rcp.
+        half WindyDirectSpecularTerm(half roughness, half roughness2, half3 normalWS,
+            half3 lightDirWS, half3 viewDirWS)
+        {
+            float3 lightDirFloat = float3(lightDirWS);
+            float3 halfDir = SafeNormalize(lightDirFloat + float3(viewDirWS));
+
+            float NoH = saturate(dot(float3(normalWS), halfDir));
+            half LoH = half(saturate(dot(lightDirFloat, halfDir)));
+
+            half roughness2MinusOne = roughness2 - half(1.0);
+            half normalizationTerm = roughness * half(4.0) + half(2.0);
+
+            float d = NoH * NoH * roughness2MinusOne + 1.00001f;
+            half LoH2 = LoH * LoH;
+            half specularTerm = half(roughness2 / ((d * d) * max(half(0.1), LoH2) * normalizationTerm));
+
+            #if REAL_IS_HALF
+                specularTerm = specularTerm - HALF_MIN;
+                specularTerm = clamp(specularTerm, 0.0, 1000.0);
+            #endif
+
+            return specularTerm;
+        }
+#line 95 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleCockpit.windyshader"
         TEXTURE2D(_BaseMap);    SAMPLER(sampler_BaseMap);
         TEXTURE2D(_BumpMap);    SAMPLER(sampler_BumpMap);
         TEXTURE2D(_MaskMap);    SAMPLER(sampler_MaskMap);
@@ -139,7 +206,66 @@ Shader "WindyVerse/Vehicle/Cockpit"
             half _Cutoff;
             half _HasMaps;
             half _Glow;
+            float4 _UVOffset;
         CBUFFER_END
+
+        // Global, set by FlightCockpitComponent. Outside the material buffer so the SRP Batcher layout stays the
+        // cockpit's own. Unset reads 0: the flat look.
+        half _WindyCockpitShading;
+
+        // The ambient never drops below this: a pilot's surroundings stay readable with the sun behind.
+        static const half COCKPIT_AMBIENT_FLOOR = half(0.18);
+        // Sunlight inside the fuselage, which casts no shadow here: the canopy frame and the walls block much of it.
+        static const half COCKPIT_SUN = half(0.55);
+
+        // mask: R metallic, G occlusion, A smoothness.
+        half3 CockpitShade(half3 albedo, half3 normalWS, float3 positionWS, half4 mask)
+        {
+            half3 sunColor;
+            half3 sunDir;
+            CockpitSun(sunColor, sunDir);
+            half3 ambient = max(CockpitAmbient(normalWS), half3(COCKPIT_AMBIENT_FLOOR, COCKPIT_AMBIENT_FLOOR,
+                COCKPIT_AMBIENT_FLOOR));
+            half3 viewWS = half3(SafeNormalize(WINDY_ViewVector(positionWS)));
+            half metallic = mask.r;
+            half occlusion = mask.g;
+            half smoothness = mask.a;
+
+            if (_WindyCockpitShading < half(0.5))
+            {
+                // Wrapped sun and a soft highlight, no reflection: the cheapest look.
+                half wrapped = saturate(dot(normalWS, sunDir) * half(0.5) + half(0.5));
+                half facing = saturate(dot(normalWS, half3(SafeNormalize(float3(viewWS + sunDir)))));
+                half highlight = pow(facing, half(6.0) + half(76.0) * smoothness) * smoothness
+                    * (half(0.025) + half(0.15) * metallic);
+                half3 flat = albedo * (ambient + sunColor * (wrapped * COCKPIT_SUN))
+                    * (half(0.78) + half(0.22) * occlusion) + sunColor * highlight;
+                return CockpitOutput(flat);
+            }
+
+            half perceptualRoughness = half(1.0) - smoothness;
+            half roughness = max(perceptualRoughness * perceptualRoughness, HALF_MIN_SQRT);
+            half roughness2 = max(roughness * roughness, HALF_MIN);
+            half3 diffuseColor = albedo * (WINDY_DIELECTRIC_SPEC.a - metallic * WINDY_DIELECTRIC_SPEC.a);
+            half3 specularColor = lerp(WINDY_DIELECTRIC_SPEC.rgb, albedo, metallic);
+
+            // The diffuse sun stays wrapped so a shaded wall is not black; the highlight takes the real angle.
+            half wrappedSun = saturate(dot(normalWS, sunDir) * half(0.5) + half(0.5));
+            half NoL = saturate(dot(normalWS, sunDir));
+            half specularTerm = WindyDirectSpecularTerm(roughness, roughness2, normalWS, sunDir, viewWS);
+            sunColor *= COCKPIT_SUN;
+            half3 direct = diffuseColor * sunColor * wrappedSun + specularColor * sunColor * (specularTerm * NoL);
+
+            half NoV = saturate(dot(normalWS, viewWS));
+            half2 envBRDF = EnvBRDFApprox(perceptualRoughness, NoV);
+            half3 environment = CockpitEnvironment(reflect(-viewWS, normalWS), perceptualRoughness, occlusion,
+                _WindyCockpitShading);
+            half3 indirect = diffuseColor * ambient * occlusion
+                + environment * (specularColor * envBRDF.x + envBRDF.y);
+
+            half3 lit = direct + indirect;
+            return CockpitOutput(min(lit, half3(HALF_MAX, HALF_MAX, HALF_MAX)));
+        }
 
         struct Attributes
         {
@@ -163,7 +289,7 @@ Shader "WindyVerse/Vehicle/Cockpit"
         {
             Varyings output;
             output.positionCS = WINDY_ObjectToHClip(input.positionOS);
-            output.uv = input.uv;
+            output.uv = input.uv + _UVOffset.xy;
             output.normalWS = WINDY_ObjectToWorldNormal(input.normalOS);
             output.tangentWS = float4(TransformObjectToWorldDir(input.tangentOS.xyz),
                 input.tangentOS.w * GetOddNegativeScale());

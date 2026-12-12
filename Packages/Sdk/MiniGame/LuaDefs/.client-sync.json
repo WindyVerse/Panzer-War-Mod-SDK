@@ -1,0 +1,8 @@
+{
+ "source": "Panzer-War-Client/MiniGame prelude",
+ "commit": "b63d708d45e3fab76cf7fde4cb8037907897b637",
+ "files": {
+  "windy.d.lua": "6e4c3973937dd16f50cd8340d8731d780263b52eec34c0949c34b953d59dfe58",
+  "windy.since.json": "5d8a111f6ef9c4cddff726c64ecd9d4c79c9ae106483a1341dc53fea18a8ce1e"
+ }
+}

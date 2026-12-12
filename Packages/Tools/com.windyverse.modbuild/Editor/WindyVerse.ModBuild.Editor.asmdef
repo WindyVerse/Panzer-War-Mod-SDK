@@ -1,7 +1,7 @@
 {
     "name": "WindyVerse.ModBuild.Editor",
     "rootNamespace": "WindyVerse.ModBuild",
-    "references": ["Unity.ScriptableBuildPipeline.Editor"],
+    "references": ["Unity.ScriptableBuildPipeline.Editor", "Unity.2D.Sprite.Editor"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -1,5 +1,7 @@
 """VehicleDamageVisualMono from the chunk names every source follows: <slot>_D0 intact, <slot>_D1.._D9 damaged,
 <slot>_CAP the cut face on the parent. The part slot of each chunk comes from the flight model's damage parts."""
+import re
+
 from . import mathx
 from .fields import Array, unflatten
 from .tree import COLLISION_TAG
@@ -17,6 +19,10 @@ NO_TRIGGER, CUT_SIGNAL = 0, 2
 SUBTREE_CONVEX = 1
 # The first hits already show the D1 bullet holes, before the part's flight damage starts.
 STEPS = [(SLIGHT, 1), (MIDDLE, 1), (CRITICAL, 2), (SERIOUS, 3), (DESTROYED, 3)]
+# Engine<n> carries Prop<n>_D0 (blades), PropRot<n>_D0 (spinning disc) and Prop<n>_D1 (damaged blades): Aircraft.Props.
+ENGINE_SLOT = re.compile(r"Engine(\d+)")
+# A fire point this far outside a part's collision boxes (m) still sits on that part.
+MOUNT_REACH = 0.3
 
 
 def ref(node):
@@ -59,8 +65,14 @@ def part_chunk(module):
 
 
 def part_chunks(spec):
-    """(module name, part chunk) of the spec's modules."""
-    return [(name, part_chunk(m)) for (name, _), m in zip(modules(spec), spec.data.get("modules") or [])]
+    """Include explicit visual owners from fitted modules without a source collider.
+
+    An 'of' mesh is only a geometry reference. Several modules may borrow it,
+    so it must not implicitly take ownership of the visible damage states.
+    """
+    pairs = [(name, part_chunk(m)) for (name, _), m in zip(modules(spec), spec.data.get("modules") or [])]
+    pairs.extend((m["name"], m["visualChunk"]) for m in spec.damage_links() if m.get("visualChunk"))
+    return pairs
 
 
 def build(spec, art, inspect, report):
@@ -141,11 +153,66 @@ def _entry(module, slot, intact, nodes, inspect, share, summary):
         cut["show"] = Array([_target(cap, OBJECT)] if cap else [])
         cut["debris"] = Array([{"root": ref(intact), "massShare": share(intact), "lifetime": LIFETIME, "spin": SPIN,
                                 "drag": DRAG, "collider": SUBTREE_CONVEX, "vfxSpawnName": ""}])
+    propeller = _propeller(slot, nodes)
     named = " ".join(f"D{n}" for n in sorted(levels)) or "-"
-    summary.append(f"{module} [{named}{' CAP' if cap else ''}{' cut' if cut['trigger'] else ''}]")
-    if not states and cut["trigger"] == NO_TRIGGER:
+    summary.append(f"{module} [{named}{' CAP' if cap else ''}{' cut' if cut['trigger'] else ''}"
+                   f"{' prop' if propeller['show'] else ''}]")
+    if not states and cut["trigger"] == NO_TRIGGER and not propeller["show"]:
         return None
-    return {"moduleName": module, "keepOnRebuild": False, "states": states, "cut": cut}
+    return {"moduleName": module, "keepOnRebuild": False, "states": states, "cut": cut, "propeller": propeller}
+
+
+def _propeller(slot, nodes):
+    """An engine's damaged propeller (Aircraft.hitProp): the blades and the disc stop rendering, the damaged blades
+    show. The blades keep their children, so both hide by renderer."""
+    block = {"hide": Array(), "show": Array()}
+    match = ENGINE_SLOT.fullmatch(slot)
+    damaged = nodes.get(f"Prop{match.group(1)}_D1") if match else None
+    if damaged is None:
+        return block
+    for name in (f"Prop{match.group(1)}_D0", f"PropRot{match.group(1)}_D0"):
+        node = nodes.get(name)
+        if node is not None and node.renderer is not None:
+            block["hide"].append(_target(node, RENDERER))
+    block["show"].append(_target(damaged, OBJECT))
+    return block
+
+
+def mounts(spec, posed, positions, inspect, report):
+    """Per fire point name, the module whose cut section carries it (FlightFireData.mountModules): points[].module
+    when the spec states it, else the separable part whose collision boxes hold the point, the smallest box first
+    and then the nearest within MOUNT_REACH. "" is the fuselage."""
+    separable = {}
+    for module, chunk in part_chunks(spec):
+        slot = chunk[:-len(INTACT)] if chunk and chunk.endswith(INTACT) else None
+        part = inspect["partSlots"].get(slot) if slot else None
+        if part is not None and part != inspect["partCount"] - 1 and part != inspect["slotCF"]:
+            separable[chunk] = module
+    boxes = []
+    for chunk, _, matrix, vertices in posed.collisions:
+        if chunk not in separable:
+            continue
+        points = [mathx.transform_point(matrix, v) for v in vertices]
+        low = [min(p[k] for p in points) for k in range(3)]
+        high = [max(p[k] for p in points) for k in range(3)]
+        size = (high[0] - low[0]) * (high[1] - low[1]) * (high[2] - low[2])
+        boxes.append((separable[chunk], low, high, size))
+    result = {}
+    for point in spec.data.get("points") or []:
+        if "module" in point:
+            result[point["name"]] = point["module"] or ""
+            continue
+        position = positions[point["name"]]
+        best = None
+        for module, low, high, size in boxes:
+            gap = max(max(low[k] - position[k], 0.0, position[k] - high[k]) for k in range(3))
+            if gap <= MOUNT_REACH and (best is None or (gap, size) < best[0]):
+                best = ((gap, size), module)
+        result[point["name"]] = best[1] if best else ""
+    mounted = {k: v for k, v in result.items() if v}
+    if mounted:
+        report.append("gun mounts: " + ", ".join(f"{k} on {v}" for k, v in mounted.items()))
+    return result
 
 
 def _carry(previous, art, value, notes):
@@ -187,7 +254,8 @@ def _switch_on_shown(entries):
     touches Renderer.enabled, so a node it may show keeps its renderer on and stays hidden by inactivity."""
     count = 0
     for entry in entries:
-        targets = [t for s in entry["states"] for t in s["show"]] + list(entry["cut"]["show"])
+        propeller = entry.get("propeller") or {"show": []}
+        targets = [t for s in entry["states"] for t in s["show"]] + list(entry["cut"]["show"]) + list(propeller["show"])
         for t in targets:
             if t["mode"] != OBJECT or t["target"] is None:
                 continue

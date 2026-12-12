@@ -160,7 +160,11 @@ class Spec:
                 config = json.load(f)
             except json.JSONDecodeError as e:
                 raise SpecError(f"{path}: {e}") from None
-        return config.get("modules") or []
+        entries = config.get("modules") or []
+        for entry in entries:
+            if entry.get("visualChunk") and not entry.get("il2Part"):
+                raise SpecError(f"{path}: declare il2Part for visualChunk {entry['visualChunk']}")
+        return entries
 
     def damage_links(self):
         """The damage modules that carry link keys: ones the damage tool adds."""

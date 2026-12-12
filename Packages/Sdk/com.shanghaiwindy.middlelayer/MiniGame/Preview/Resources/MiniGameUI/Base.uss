@@ -1,0 +1,120 @@
+/* Base look of every mini-game screen, added by the host before the screen's own stylesheet (the cm-* classes are
+   part of the pack contract, Docs/dev/MiniGame/README.md). Colours come from the game theme's --g-* variables.
+   One brass accent marks primary and selected; everything else is iron. */
+
+.cm-title {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: var(--g-accent-parchment);
+}
+
+.cm-heading {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--g-text-primary);
+}
+
+.cm-text {
+    font-size: 15px;
+    color: var(--g-text-secondary);
+    white-space: normal;
+}
+
+.cm-card {
+    background-color: var(--g-bg-panel);
+    border-width: 1px;
+    border-color: var(--g-border-subtle);
+    border-radius: 4px;
+    padding: 14px;
+}
+
+/* ---------- Buttons: iron by default, brass for the one primary action ---------- */
+
+.cm-btn {
+    min-height: 44px;
+    min-width: 44px;
+    margin: 0;
+    padding: 6px 16px;
+    font-size: 16px;
+    -unity-font-style: normal;
+    -unity-text-align: middle-center;
+    color: var(--g-text-primary);
+    background-color: var(--g-bg-surface);
+    border-width: 1px;
+    border-color: var(--g-border);
+    border-radius: 3px;
+}
+
+.cm-btn:hover {
+    background-color: var(--g-bg-input);
+    border-color: var(--g-border-strong);
+}
+
+.cm-btn:active {
+    background-color: var(--g-bg-panel);
+}
+
+.cm-btn:disabled {
+    color: var(--g-text-disabled);
+    background-color: var(--g-fill-light);
+    border-color: var(--g-border-subtle);
+}
+
+.cm-btn-primary {
+    color: var(--g-accent-gold);
+    background-color: var(--g-gold-dim);
+    border-color: var(--g-accent-gold);
+    -unity-font-style: bold;
+}
+
+.cm-btn-primary:hover {
+    background-color: var(--g-selection);
+    border-color: var(--g-accent-gold);
+}
+
+.cm-btn-primary:active {
+    background-color: var(--g-gold-faint);
+}
+
+.cm-btn-primary:disabled {
+    color: var(--g-text-disabled);
+    background-color: var(--g-fill-light);
+    border-color: var(--g-border-subtle);
+}
+
+/* Selectable chip (difficulty, privacy). Selected = the brass accent. */
+.cm-chip {
+    flex-grow: 1;
+}
+
+.cm-chip.chip-selected {
+    color: var(--g-accent-gold);
+    background-color: var(--g-gold-dim);
+    border-color: var(--g-accent-gold);
+}
+
+/* ---------- Connection banner ---------- */
+
+.cm-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 4px 12px;
+    background-color: var(--g-bg-surface);
+    border-bottom-width: 1px;
+    border-bottom-color: var(--g-border);
+}
+
+.cm-banner-label {
+    font-size: 14px;
+    color: var(--g-text-primary);
+}
+
+.cm-banner.banner-warning .cm-banner-label {
+    color: var(--g-accent-red);
+}
+
+.cm-banner.banner-good .cm-banner-label {
+    color: var(--g-accent-gold);
+}

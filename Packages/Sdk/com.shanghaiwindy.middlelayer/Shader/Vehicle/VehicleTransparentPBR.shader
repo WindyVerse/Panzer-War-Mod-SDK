@@ -98,7 +98,7 @@ Shader "WindyVerse/Vehicle/TransparentPBR"
             real4 sh[7] = { unity_SHAr, unity_SHAg, unity_SHAb, unity_SHBr, unity_SHBg, unity_SHBb, unity_SHC };
             return half3(max(real3(0.0, 0.0, 0.0), SampleSH9(sh, real3(normalWS))));
         }
-#line 36 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleSurface.windyshaderinc"
+#line 37 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleSurface.windyshaderinc"
         struct WindyLight
         {
             half3 color;
@@ -197,7 +197,53 @@ Shader "WindyVerse/Vehicle/TransparentPBR"
             t += WindyNoiseValue(uv * (scale * 0.25)) * 0.5;
             return t;
         }
-#line 191 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleSurface.windyshaderinc"
+#line 6 "Packages/com.shanghaiwindy.middlelayer/Shader/Common/WindyBRDF.windyshaderinc"
+        // Same value as URP's kDielectricSpec, restated so the shared shading path
+        // does not depend on a URP-only symbol.
+        static const half4 WINDY_DIELECTRIC_SPEC = half4(0.04, 0.04, 0.04, 1.0 - 0.04);
+
+        // Lazarov's analytic DFG fit (Siggraph 2013 "Getting More Physical in Call of
+        // Duty: Black Ops II") in Karis' two-constant form, standing in for a BRDF LUT.
+        half2 EnvBRDFApprox(half perceptualRoughness, half NoV)
+        {
+            const half4 c0 = half4(-1.0, -0.0275, -0.572, 0.022);
+            const half4 c1 = half4(1.0, 0.0425, 1.04, -0.04);
+            half4 r = perceptualRoughness * c0 + c1;
+            half a004 = min(r.x * r.x, exp2(half(-9.28) * NoV)) * r.x + r.y;
+            return half2(-1.04, 1.04) * a004 + r.zw;
+        }
+
+        // Transcribed from URP's DirectBRDFSpecular, including the parts that look
+        // like noise but are not. The half-vector dot and the squared denominator
+        // stay in float: at maximum smoothness roughness^2 bottoms out at HALF_MIN
+        // and d collapses to it, so d*d lands near 1e-9 and flushes to zero in fp16,
+        // making the reciprocal INF and every downstream sum NaN. The 1.00001
+        // epsilon and the REAL_IS_HALF clamp guard the same failure from the other
+        // end (overflow). Do not "simplify" this back into a single half rcp.
+        half WindyDirectSpecularTerm(half roughness, half roughness2, half3 normalWS,
+            half3 lightDirWS, half3 viewDirWS)
+        {
+            float3 lightDirFloat = float3(lightDirWS);
+            float3 halfDir = SafeNormalize(lightDirFloat + float3(viewDirWS));
+
+            float NoH = saturate(dot(float3(normalWS), halfDir));
+            half LoH = half(saturate(dot(lightDirFloat, halfDir)));
+
+            half roughness2MinusOne = roughness2 - half(1.0);
+            half normalizationTerm = roughness * half(4.0) + half(2.0);
+
+            float d = NoH * NoH * roughness2MinusOne + 1.00001f;
+            half LoH2 = LoH * LoH;
+            half specularTerm = half(roughness2 / ((d * d) * max(half(0.1), LoH2) * normalizationTerm));
+
+            #if REAL_IS_HALF
+                specularTerm = specularTerm - HALF_MIN;
+                specularTerm = clamp(specularTerm, 0.0, 1000.0);
+            #endif
+
+            return specularTerm;
+        }
+#line 192 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleSurface.windyshaderinc"
         // Each shell names its tier in its own %%hlsl.<pipeline> block, which the
         // importer emits ahead of this one. UnlitFast names none and takes the
         // defaults, so its variants never compile the PBR entry points.
@@ -246,10 +292,6 @@ Shader "WindyVerse/Vehicle/TransparentPBR"
                 float _EnableBlendModePreserveSpecularLighting;
             #endif
         CBUFFER_END
-
-        // Same value as URP's kDielectricSpec, restated so the shared shading path
-        // does not depend on a URP-only symbol.
-        static const half4 WINDY_DIELECTRIC_SPEC = half4(0.04, 0.04, 0.04, 1.0 - 0.04);
 
         // Dirt tiling is a graph constant, not a property.
         static const float2 VEHICLE_DIRT_TILING = float2(5.0, 5.0);
@@ -521,48 +563,6 @@ Shader "WindyVerse/Vehicle/TransparentPBR"
         }
 
         #if VEHICLE_TIER_SIMPLE_PBR || VEHICLE_TIER_FULL_PBR
-        // Lazarov's analytic DFG fit (Siggraph 2013 "Getting More Physical in Call of
-        // Duty: Black Ops II") in Karis' two-constant form, standing in for a BRDF LUT.
-        half2 EnvBRDFApprox(half perceptualRoughness, half NoV)
-        {
-            const half4 c0 = half4(-1.0, -0.0275, -0.572, 0.022);
-            const half4 c1 = half4(1.0, 0.0425, 1.04, -0.04);
-            half4 r = perceptualRoughness * c0 + c1;
-            half a004 = min(r.x * r.x, exp2(half(-9.28) * NoV)) * r.x + r.y;
-            return half2(-1.04, 1.04) * a004 + r.zw;
-        }
-
-        // Transcribed from URP's DirectBRDFSpecular, including the parts that look
-        // like noise but are not. The half-vector dot and the squared denominator
-        // stay in float: at maximum smoothness roughness^2 bottoms out at HALF_MIN
-        // and d collapses to it, so d*d lands near 1e-9 and flushes to zero in fp16,
-        // making the reciprocal INF and every downstream sum NaN. The 1.00001
-        // epsilon and the REAL_IS_HALF clamp guard the same failure from the other
-        // end (overflow). Do not "simplify" this back into a single half rcp.
-        half WindyDirectSpecularTerm(half roughness, half roughness2, half3 normalWS,
-            half3 lightDirWS, half3 viewDirWS)
-        {
-            float3 lightDirFloat = float3(lightDirWS);
-            float3 halfDir = SafeNormalize(lightDirFloat + float3(viewDirWS));
-
-            float NoH = saturate(dot(float3(normalWS), halfDir));
-            half LoH = half(saturate(dot(lightDirFloat, halfDir)));
-
-            half roughness2MinusOne = roughness2 - half(1.0);
-            half normalizationTerm = roughness * half(4.0) + half(2.0);
-
-            float d = NoH * NoH * roughness2MinusOne + 1.00001f;
-            half LoH2 = LoH * LoH;
-            half specularTerm = half(roughness2 / ((d * d) * max(half(0.1), LoH2) * normalizationTerm));
-
-            #if REAL_IS_HALF
-                specularTerm = specularTerm - HALF_MIN;
-                specularTerm = clamp(specularTerm, 0.0, 1000.0);
-            #endif
-
-            return specularTerm;
-        }
-
         // Mid-tier shading, and the whole PBR path on HDRP where URP's BRDF library
         // does not exist. bakedGI is the indirect diffuse the caller already resolved.
         half3 ShadeSimplePBR(VehicleSurface surface, half3 normalWS, half3 viewDirWS, half3 bakedGI)

@@ -81,8 +81,8 @@ def main():
         out = args.out or project.file(f"{spec.folder}/{spec.short_name}.{kind}.manifest.json")
         if args.command == "plan-import":
             ops, report = import_plan.plan(spec, project)
-            if cockpit.declared(spec):
-                extra, lines = cockpit.import_ops(spec, project)
+            for position in cockpit.positions(spec):
+                extra, lines = cockpit.import_ops(spec, project, position)
                 ops, report = ops + extra, report + lines
         else:
             if not args.inspect:

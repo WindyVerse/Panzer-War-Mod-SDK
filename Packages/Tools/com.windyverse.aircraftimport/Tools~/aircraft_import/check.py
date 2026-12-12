@@ -1,5 +1,6 @@
 """What the spec body and the model have to satisfy before anything is built."""
 import os
+import re
 
 from . import mathx
 from .dynamics import HINGES
@@ -30,6 +31,7 @@ SPEC = _keys(
     gear=_keys("rest", legs=(_keys("leg seconds wheels deployed retracted ease window steer", chunks=(CHUNK,),
                                    strut=_keys("node axis")),)),
     wingFold=(_keys("chunk axis folding spreading"),),
+    canopy=(_keys("chunk slide turn window hitBoxes"),),
     surfaces=(_keys("name chunk group max te"),),
     wings=(_keys("name pos rot scale surface"),),
     fuselage=_keys("center size"),
@@ -41,7 +43,12 @@ SPEC = _keys(
     cacheData=_keys("MainCameraFollowTarget BotPoint FFRefer"),
     bullets=(_keys("name assemble comment template fields"),),
     weapons=(_keys("weaponName assemble sound firePoints fields"),),
-    cockpit=_keys("kind export eye hide needles switches night pressureModels controls"),
+    cockpit=_keys("kind export eye aimEye upEye worldNear aimWorldNear hide initialVisibility needles switches night pressureModels "
+                  "materialOffsets controls guns"),
+    bombAimer=_keys("kind export eye aimEye worldNear aimWorldNear hide initialVisibility needles switches night pressureModels "
+                    "materialOffsets"),
+    gunners=(_keys("name turret kind export eye eyeNode worldNear hide initialVisibility needles switches night pressureModels "
+                   "materialOffsets"),),
 )
 
 
@@ -151,6 +158,24 @@ def _wing_fold(problems, panels):
             problems.append(f"{label}: folding and spreading end at different angles")
 
 
+def _canopy(problems, parts):
+    _unique(problems, "canopy", parts, "chunk")
+    for part in parts:
+        label = f"canopy.{part.get('chunk')}"
+        for key in ("slide", "turn"):
+            if part.get(key) is not None:
+                _vector(problems, f"{label}.{key}", part[key])
+        window = part.get("window")
+        if window is not None and (not isinstance(window, list) or len(window) != 2 or
+                                   not all(isinstance(v, (int, float)) for v in window) or
+                                   not 0 <= window[0] < window[1] <= 1):
+            problems.append(f"{label}: window is [start, end] inside 0 (closed) .. 1 (open)")
+        hit_boxes = part.get("hitBoxes")
+        if hit_boxes is not None and (not isinstance(hit_boxes, list) or
+                                      not all(isinstance(n, str) and n for n in hit_boxes)):
+            problems.append(f"{label}: hitBoxes is a list of hit box / module names")
+
+
 def _engine_link(problems, label, m):
     """Pack's rule for an engine module: one engine link (engine) or controlsUnlinkedEngines (it then controls every
     engine no other module links), not both; the flag only on Engine modules."""
@@ -171,11 +196,15 @@ def _engine_link(problems, label, m):
 
 def _modules(problems, data, linked):
     names, drivers = set(), 0
+    owners = set()
     for m in data.get("modules") or []:
         if not m.get("chunk"):
             problems.append("modules: chunk missing")
             continue
         name = m.get("name") or m["chunk"].replace("_D0", "")
+        owners.add(m["chunk"])
+        if m.get("il2Part") and m["il2Part"] != "none":
+            owners.add(m["il2Part"] + "_D0")
         if name in names:
             problems.append(f"modules: {name} twice")
         names.add(name)
@@ -202,6 +231,14 @@ def _modules(problems, data, linked):
     for m in linked:
         # A damage-tool module with link keys: new there, so its links are not also in the spec.
         name = m.get("name")
+        visual = m.get("visualChunk")
+        if visual:
+            if not isinstance(visual, str) or not visual.endswith("_D0") or visual != m.get("of"):
+                problems.append(f"damage modules.{name}: visualChunk must match the intact 'of' mesh")
+            elif visual in owners:
+                problems.append(f"damage modules.{name}: duplicate visual owner for {visual}")
+            else:
+                owners.add(visual)
         if not name or m.get("chunk"):
             problems.append(f"damage modules: link keys only on named modules the damage tool adds ({name or m.get('chunk')})")
             continue
@@ -242,14 +279,37 @@ def _modules(problems, data, linked):
         problems.append(f"modules: exactly one driver (has {drivers})")
 
 
+def _gunners(problems, gunners):
+    """Each gunner position names itself once, mans one turret no other position mans, and has an export."""
+    names, turrets = set(), set()
+    for i, entry in enumerate(gunners):
+        where = f"gunners[{i}]"
+        name = entry.get("name")
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9]+", name or ""):
+            problems.append(f"{where}.name must be letters and digits (it names Art/Gunners/<name>)")
+        elif name in names:
+            problems.append(f"{where}.name {name} is used twice")
+        names.add(name)
+        turret = entry.get("turret")
+        if not isinstance(turret, int) or isinstance(turret, bool) or turret < 0:
+            problems.append(f"{where}.turret must be an index into flightTurretDatas")
+        elif turret in turrets:
+            problems.append(f"{where}.turret {turret} is manned twice")
+        turrets.add(turret)
+        if not entry.get("export"):
+            problems.append(f"{where}.export must name the gunner export folder")
+
+
 def body(spec):
     """Problems of the spec body; the header is checked when the spec loads."""
     data = spec.data
     problems = [f"unknown key {path}" for path in unknown(data)]
     if data.get("frame") not in (None, "il2", "unity"):
         problems.append("frame must be il2 or unity")
-    if data.get("cockpit") is not None and not data["cockpit"].get("export"):
-        problems.append("cockpit.export must name the cockpit export folder")
+    for key in ("cockpit", "bombAimer"):
+        if data.get(key) is not None and not data[key].get("export"):
+            problems.append(f"{key}.export must name the {key} export folder")
+    _gunners(problems, data.get("gunners") or [])
     points = data.get("points") or []
     _unique(problems, "points", points)
     for p in points:
@@ -261,6 +321,7 @@ def body(spec):
     if data.get("gear") is not None:
         _gear(problems, data["gear"])
     _wing_fold(problems, data.get("wingFold") or [])
+    _canopy(problems, data.get("canopy") or [])
     surfaces = data.get("surfaces") or []
     _unique(problems, "surfaces", surfaces)
     for s in surfaces:
@@ -403,6 +464,9 @@ def nodes(spec, art):
 
     for name in data.get("inactive") or []:
         need("inactive", name)
+    for entry in spec.damage_links():
+        if entry.get("visualChunk"):
+            need("damage visual", entry["visualChunk"])
     for leg in (data.get("gear") or {}).get("legs") or []:
         for name in leg["wheels"]:
             need(f"gear.{leg['leg']}.wheels", name)
@@ -412,6 +476,8 @@ def nodes(spec, art):
             need(f"gear.{leg['leg']}", c["chunk"])
     for panel in data.get("wingFold") or []:
         need("wingFold", panel["chunk"])
+    for part in data.get("canopy") or []:
+        need("canopy", part["chunk"])
     for s in data.get("surfaces") or []:
         need(f"surfaces.{s['name']}", s["chunk"])
     for e in data.get("engines") or []:
@@ -426,7 +492,9 @@ def nodes(spec, art):
         for fire in w["firePoints"]:
             if fire not in points:
                 need(f"weapons.{w['weaponName']}.firePoints", fire)
-    cockpit = data.get("cockpit")
-    if cockpit:
-        problems += [f"cockpit.hide: node {n} is not in the model" for n in cockpit.get("hide") or [] if n not in count]
+    positions = [(key, data.get(key)) for key in ("cockpit", "bombAimer")]
+    positions += [(f"gunners[{i}]", entry) for i, entry in enumerate(data.get("gunners") or [])]
+    for key, position in positions:
+        if position:
+            problems += [f"{key}.hide: node {n} is not in the model" for n in position.get("hide") or [] if n not in count]
     return problems

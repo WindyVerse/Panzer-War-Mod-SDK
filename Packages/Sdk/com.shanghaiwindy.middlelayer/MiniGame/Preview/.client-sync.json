@@ -1,0 +1,18 @@
+{
+ "source": "Panzer-War-Client/Packages/com.shanghaiwindy.gameframework/Core/Main/MiniGame preview",
+ "commit": "b63d708d45e3fab76cf7fde4cb8037907897b637",
+ "files": {
+  "Resources.meta": "d94dd2fe7f65092e8e20e0e8ef5fcef6bc0d392aceec03004f246545153f6fae",
+  "Resources/MiniGameStage.meta": "7a4bc9f1790e633d585686974c722ed02877192572717757571fe8c3cc9003cf",
+  "Resources/MiniGameStage/MiniStageSprite.shader": "424feee220f0d783db7e1d868f6a3bf904e191294a8c3b52e78da07b58ecf109",
+  "Resources/MiniGameStage/MiniStageSprite.shader.meta": "c7b30d187151e85fc82a8dbb62c7aa757f0b68191a056d1271e1508d5a1e2566",
+  "Resources/MiniGameStage3D.meta": "90b2c7da31c0cd18ad232673e6725eed75a45f164055dbc2dd403922c7e4000e",
+  "Resources/MiniGameStage3D/MiniStage3DLit.shader": "fe3b899df2c0584215a59006e3e4bd554e787b5e8bd2425f82457ec5831d16bc",
+  "Resources/MiniGameStage3D/MiniStage3DLit.shader.meta": "54b26c5a6d8f27369d93a3a9f514558b10d66061846f6ae90827757aa8327e8c",
+  "Resources/MiniGameStage3D/MiniStage3DOverlay.shader": "d7a1f0c8131d511f6745dc79a5d500fdc475763c075783945688d97f51c4c7d9",
+  "Resources/MiniGameStage3D/MiniStage3DOverlay.shader.meta": "ccfb2ced28e19e312040c4147639ed12c6c43659e6a5ef4b87b8b23a61e05f2a",
+  "Resources/MiniGameUI.meta": "84516c0dba68d55c150442d6e19411ce9f6de67930eea8475fc4b1f8a9b73a14",
+  "Resources/MiniGameUI/Base.uss": "56d10ed40a50e4be91ccf8ce2073a6d13b25fd88c3eb04f317918b67d17180b2",
+  "Resources/MiniGameUI/Base.uss.meta": "699dea0f58f27fb9380b14ed862cffa43197f5a598c3c7ff645a54584fd3faf6"
+ }
+}

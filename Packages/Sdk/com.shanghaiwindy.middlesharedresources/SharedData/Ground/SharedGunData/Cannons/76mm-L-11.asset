@@ -164,7 +164,7 @@ MonoBehaviour:
   isOverrideLifeTime: 0
   overrideLifetime: 10
   maxCapability: 0
-  penetration: 10
+  penetration: 23
   warHeadMaterial: {fileID: 0}
   warheadSlope: {fileID: 0}
   moduleData:

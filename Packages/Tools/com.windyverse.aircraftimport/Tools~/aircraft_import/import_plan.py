@@ -6,8 +6,6 @@ from . import templates
 from .spec import SpecError
 
 MAT_DATA_TYPE = "ShanghaiWindy.Core.Data.CoreRPMatData"
-# eCoreRPShaderType.Transparency: the vehicle shader tiers have no alpha clip.
-TRANSPARENCY = 1
 TRANSPARENT_PBR = 7
 
 
@@ -85,7 +83,7 @@ def textures(spec, project, rows):
 class MaterialTable:
     """Keep every FBX slot, but write one asset and one runtime binding per distinct surface."""
 
-    def __init__(self, rows, directory, describe):
+    def __init__(self, rows, directory, describe, separate=()):
         self.writes = []
         self.bindings = []
         self.remap = {}
@@ -98,7 +96,8 @@ class MaterialTable:
                 raise SpecError(f"duplicate material slot {name!r} in {directory}")
             properties, runtime = describe(row)
             definition = (properties, runtime)
-            reference = next((ref for surface, ref in groups if definition == surface), None)
+            reference = None if name in separate else next(
+                (ref for surface, ref in groups if definition == surface), None)
             if reference is None:
                 # A kit's material is one shared asset, named after the kit's material, for every slot binding it.
                 if row.get("kit"):
@@ -109,7 +108,8 @@ class MaterialTable:
                 if path.casefold() in asset_paths:
                     raise SpecError(f"distinct materials resolve to the same asset {path!r}")
                 reference = {"$asset": path}
-                groups.append((definition, reference))
+                if name not in separate:
+                    groups.append((definition, reference))
                 asset_paths.add(path.casefold())
                 self.writes.append({"op": "asset.write", "path": path, "type": "UnityEngine.Material",
                                     "reapplyMaterialTemplate": True, **properties})
@@ -122,22 +122,18 @@ def _airframe_surface(row):
         return {"$asset": texture_path(row[key])} if row.get(key) else None
 
     color = row.get("baseColorFactor") or [1, 1, 1, 1]
-    masked_transparency = transparent(row) and bool(row.get("mask"))
+    is_transparent = transparent(row)
     chosen = templates.active()
-    properties = {"template": chosen.transparent_material if masked_transparency else chosen.material,
+    # Every transparent surface (glass, markings, damage overlays) runs the vehicle Transparent PBR shader, so the
+    # airframe has one material system; a missing mask or normal map comes from the template.
+    properties = {"template": chosen.transparent_material if is_transparent else chosen.material,
                   "textures": {"_BaseMap": texture("texture"),
-                               "_BumpMap": texture("normal") or (None if masked_transparency else {"$template": True}),
+                               "_BumpMap": texture("normal") or (None if is_transparent else {"$template": True}),
                                "_MaskMap": texture("mask") or {"$template": True}},
                   "colors": {"_BaseColor": color}}
-    if not transparent(row):
+    if not is_transparent:
         return properties, None
-    if masked_transparency:
-        return properties, {"coreRPShaderType": TRANSPARENT_PBR}
-    smoothness = row.get("smoothness")
-    if smoothness is None:
-        smoothness = 0.8 if row["name"].startswith("Glass") else 0.2
-    return properties, {"coreRPShaderType": TRANSPARENCY, "transparencyMatParam.color": [1, 1, 1, color[3]],
-                        "transparencyMatParam.smoothness": smoothness}
+    return properties, {"coreRPShaderType": TRANSPARENT_PBR}
 
 
 def airframe_materials(rows):

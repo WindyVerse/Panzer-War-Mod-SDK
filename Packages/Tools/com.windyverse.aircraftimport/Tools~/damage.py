@@ -287,6 +287,17 @@ def unity(piece):
 # Shells.
 shell_cfg = config["shell"]
 modules_by_chunk = {m["chunk"]: m for m in spec["modules"]}
+# A fitted module may own a visible surface with no collision fragments.
+# Include that surface in both the generated shells and the reference silhouette.
+for entry in config["modules"]:
+    if not entry.get("visualChunk"):
+        continue
+    chunk = entry["visualChunk"]
+    if not entry.get("name") or entry.get("of") != chunk or not chunk.endswith("_D0"):
+        raise ValueError(f"{chunk}: visualChunk needs a named module fitted to the same intact mesh")
+    if chunk in modules_by_chunk:
+        raise ValueError(f"{chunk}: duplicate shell owner")
+    modules_by_chunk[chunk] = entry
 shells, slices_all, shell_pieces = [], [], []
 for chunk, m in modules_by_chunk.items():
     if not m.get("shell", True) or chunk in shell_cfg.get("keep", []):

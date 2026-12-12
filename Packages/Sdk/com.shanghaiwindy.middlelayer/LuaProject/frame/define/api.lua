@@ -117,6 +117,8 @@ eDefaultButtonInputType = CS.ShanghaiWindy.Core.API.eDefaultButtonInputType
 InputAPI = CS.ShanghaiWindy.Core.API.InputAPI
 --- @class ShanghaiWindy.Core.API.InternalModuleAPI
 InternalModuleAPI = CS.ShanghaiWindy.Core.API.InternalModuleAPI
+--- @class ShanghaiWindy.Core.API.LogAPI
+LogAPI = CS.ShanghaiWindy.Core.API.LogAPI
 VehicleContext = CS.ShanghaiWindy.Core.API.VehicleContext
 VehicleKind = CS.ShanghaiWindy.Core.API.VehicleKind
 VehicleRelation = CS.ShanghaiWindy.Core.API.VehicleRelation
