@@ -3,8 +3,16 @@
 - 下载 `Panzer-War-Mod-SDK-sdk-*.zip`，完整解压后打开其中的 `UnityProject`。
 - ZIP 包含实际 DLL 和全部本地依赖；Git 克隆用户需要安装 Git LFS 并运行 `git lfs pull`。
 - 保留载具、地图、瞄具、涂装、贴花等用户示例，SDK 与官方模组工程同步。
-- 新增飞机离线仿真 `aero_sim`：在编辑器里改飞行数据做 A/B 对比（极速、爬升、盘旋、失速、滚转、加速），不用进 Play，也不改任何资产。通过 MCP 桥调用，或访问 `http://localhost:19840/aero_sim`。重量字段是 `airframe.mass.modelKg`，单改 `emptyKg` 无效。
-- New: `aero_sim`, offline A/B testing of aircraft flight data in the editor (top speed, climb, turn, stall, roll, acceleration) without Play and without writing any asset. Call it through the MCP bridge or at `http://localhost:19840/aero_sim`. The weight field is `airframe.mass.modelKg`; changing `emptyKg` alone has no effect.
+- 飞机导入：新增炮手和投弹手座舱、轰炸瞄准具、可操作座舱盖、座舱 PBR 材质（在游戏里显示需要下一次游戏更新）；发动机细节、挂载阻力和破损外观按 IL-2 数据对齐。挂载和武器方案可以直接用文字标签命名。
+- 飞机拟真数据格式仍是 12，正式版客户端能读。以后只在不兼容改动时才升级，新增字段一律可选。校验工具会拦下比 SDK 更新的格式。
+- 弹药资产的面板会显示当前生效的模块伤害规则；HEAT、HE 和 HESH 默认不再跳弹。新的穿深和碎片规则随下一次游戏更新生效。
+- 街机飞机数据：`wingArea` 是按 8000 kg 归一化的约定值（常用 35），不要填真实翼面积，否则轻型飞机会很迟钝。
+- `aero_sim` 可以在编辑器里离线对比飞行数据（极速、爬升、盘旋、失速、滚转、加速），不用进 Play，也不改资产：`http://localhost:19840/aero_sim` 或 MCP 桥。
+- Aircraft import: gunner and bomb aimer cockpits, bombsights, working canopies and PBR cockpit materials (shown in the game from its next update); engine details, store drag and damage visuals follow the IL-2 data. Stores and loadouts can be named with plain text labels.
+- The realistic flight data format stays at 12, which released clients read. It only changes for incompatible data from now on; new fields are optional. Validation rejects data newer than the SDK.
+- Bullet assets show the module damage rule in effect; HEAT, HE and HESH no longer ricochet by default. The new penetration and fragment rules take effect with the next game update.
+- Arcade aircraft data: `wingArea` is a value against an 8000 kg reference mass (usually 35). Do not enter the real wing area, or light aircraft turn sluggish.
+- `aero_sim` compares flight data offline in the editor (top speed, climb, turn, stall, roll, acceleration) without Play and without writing assets: `http://localhost:19840/aero_sim` or the MCP bridge.
 - Bf 109 F-2 飞机示例是完整配置：座舱、伤害盒与内部模块、破损、武器和拟真飞行数据，发行流程会构建它的模组包。
 - 飞机导入工具（`Packages/Tools/com.windyverse.aircraftimport`，编辑器 DLL 不混淆、附 `.pdb`）和编辑器调试服务器的 MCP 桥（`.mcp.json`，首次在 `Packages/Sdk/com.shanghaiwindy.middlelayer/Tools~/mcp-unity-debug` 运行 `npm ci`）随工程提供，用法见 README 第 5 节。
 - The Bf 109 F-2 sample is a complete aircraft (cockpit, hitboxes and modules, breakup, weapons, realistic flight data). The aircraft import tools (editor DLLs, not obfuscated, with `.pdb`) and the MCP bridge to the editor's debug server now ship with the project; see README section 5.
