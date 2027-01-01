@@ -1,0 +1,65 @@
+#pragma only_renderers d3d11 vulkan metal
+#pragma kernel CullTufts
+
+#include "../Common/AtlasTuftChoice.hlsl"
+
+#define FRUSTUM_PLANES 6
+
+AppendStructuredBuffer<Tuft> _AtlasVisibleTufts;
+
+float4 _AtlasEyeSpacing;     // camera XYZ and base spacing
+float4 _AtlasGrid;           // lower cell XY, integer stride, cells per side
+float4 _AtlasTuftRing;           // inner, outer, fade start, next stride (zero at horizon)
+float4 _AtlasPlanes[FRUSTUM_PLANES];
+int _AtlasSeed;
+
+bool InView(float3 location, float margin)
+{
+    [unroll] for (int i = 0; i < FRUSTUM_PLANES; ++i)
+    {
+        if (dot(_AtlasPlanes[i], float4(location, 1)) < -margin)
+            return false;
+    }
+    return true;
+}
+
+[numthreads(8, 8, 1)]
+void CullTufts(uint3 threadId : SV_DispatchThreadID)
+{
+    if (any(threadId.xy >= uint(_AtlasGrid.w)))
+        return;
+
+    // Integer cells are shared by every ring. Crossing a ring never resamples
+    // a surviving plant or changes its species, rotation or wind phase.
+    int stride = int(_AtlasGrid.z);
+    int2 origin = int2(_AtlasGrid.xy) + int2(threadId.xy) * stride;
+    int2 cell = RepresentativeCell(origin, stride, _AtlasSeed);
+    float2 key = CellKey(cell, _AtlasSeed);
+    float2 jitter = CellJitter(key);
+    float2 xz = CellRoot(cell, jitter, _AtlasEyeSpacing.w);
+    float2 uv = (xz - _AtlasGrassRect.xy) * _AtlasGrassRect.z;
+    if (any(uv <= 0) || any(uv >= 1))
+        return;
+
+    float4 layers = HabitatLayers(uv);
+    if (!Suitable(layers))
+        return;
+    float4 ground = _AtlasHabitat.SampleLevel(sampler_AtlasHabitat, uv, 0);
+    float3 root = float3(xz.x, _AtlasGrassRect.w + ground.x, xz.y);
+    float distanceToEye = distance(root, _AtlasEyeSpacing.xyz);
+    if (distanceToEye < _AtlasTuftRing.x || distanceToEye >= _AtlasTuftRing.y || !InView(root, 1.6))
+        return;
+
+    float scale = TuftScale(key);
+    int nextStride = int(_AtlasTuftRing.w);
+    bool survives = SelectedByParent(origin, stride, nextStride, _AtlasSeed);
+    if (!survives)
+        scale *= 1 - smoothstep(_AtlasTuftRing.z, _AtlasTuftRing.y, distanceToEye);
+    if (scale < 0.05)
+        return;
+
+    int species = SpeciesAt(key, xz, layers, _AtlasSeed);
+    if (species == NoSpecies || !Fits(uv, PlantClearance(_AtlasPlant[species], _AtlasWindReach) * scale))
+        return;
+    _AtlasVisibleTufts.Append(GrowTuft(species, root, scale, key, jitter.y, ground));
+}

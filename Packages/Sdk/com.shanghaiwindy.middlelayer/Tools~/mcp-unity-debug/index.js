@@ -25,6 +25,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGES_DIR = path.resolve(HERE, "..", "..", "Packages");
 const REPO_ROOT = path.resolve(HERE, "..", "..");
 const FOCUS_SCRIPT = path.resolve(HERE, "..", "unity_focus.py");
+const PROBE_SCRIPT = path.resolve(HERE, "..", "unity_probe.py");
+// The halves of a probe load that unity_probe.py drives around its compile; agents use probe_run and probe_mount.
+const INTERNAL_ROUTES = new Set(["probe_env", "probe_load"]);
 const SCHEMA_SNAPSHOT = TARGET_PROJECT
   ? path.join(os.tmpdir(), `unity-debug-schema-${crypto.createHash("sha256").update(TARGET_PROJECT.toLowerCase()).digest("hex").slice(0, 12)}.json`)
   : path.resolve(HERE, "schema.json");
@@ -159,7 +162,7 @@ function zodFor(p) {
 // is renamed to which query key (`key`), which one travels as the POST body (`in: body`),
 // which arrays expand into repeated keys, and which tool returns an image.
 function defineTool(tool) {
-  if (registered.has(tool.name)) return false;
+  if (registered.has(tool.name) || INTERNAL_ROUTES.has(tool.name)) return false;
   const args = {};
   const keys = {};
   let body;
@@ -241,6 +244,16 @@ async function loadTools() {
 
 // ===== tools that exist without Unity =====
 
+function runPython(args, timeoutSeconds, input) {
+  return new Promise((resolve) => {
+    const child = execFile("python", args, { timeout: timeoutSeconds * 1000, windowsHide: true }, (err, stdout, stderr) => {
+      const out = (stdout || "") + (stderr ? "\n" + stderr : "");
+      resolve(err && !stdout ? `ERROR: ${err.message}\n${out}` : out);
+    });
+    if (input !== undefined) child.stdin.end(input);
+  });
+}
+
 server.tool(
   "unity_http",
   "Call any debug-server route directly (GET /<path>?query, or POST body). Use for a route that /help lists but this tool list does not yet have — e.g. one added since the schema snapshot; unity_reload_tools picks it up as a first-class tool.",
@@ -287,13 +300,61 @@ server.tool(
     if (status) args.push("--status");
     if (project) args.push("--project", project);
     else if (unityProject) args.push("--project-path", unityProject);
-    const text = await new Promise((resolve) => {
-      execFile("python", args, { timeout: (timeoutSeconds + 30) * 1000, windowsHide: true }, (err, stdout, stderr) => {
-        const out = (stdout || "") + (stderr ? "\n" + stderr : "");
-        resolve(err && !stdout ? `ERROR: ${err.message}\n${out}` : out);
-      });
-    });
-    return asText(text);
+    return asText(await runPython(args, timeoutSeconds + 30));
+  },
+);
+
+// ===== runtime probes: C# loaded into the running editor, Docs/dev/RuntimeProbes.md =====
+
+const PROBE_COMPILE_SECONDS = 60;
+const probeSession = z.string().describe("Your session's name, the one your editor locks use. Refused while another session holds the lock.");
+const probeChanges = z.boolean().optional().default(false)
+  .describe("Needed for patches and Set() that change the game. Refused while the editor is signed in to production.");
+
+async function probeCommand(command, args, timeoutSeconds, input) {
+  await resolvePort();
+  const all = [PROBE_SCRIPT, "--port", String(unityPort)];
+  if (unityProject) all.push("--project", unityProject);
+  return asText(await runPython([...all, command, ...args], timeoutSeconds, input));
+}
+
+server.tool(
+  "probe_run",
+  "Compile a C# method body and run it once in the running editor, in Play or not: no script compilation, no domain reload, about a second. Private members of game types are directly accessible. `return x;` gives the reply, Log(x) adds lines, await works; leading using lines are allowed. Runs outside the player loop: for per-frame values or patches use probe_mount. For one value or call, inspect / invoke are enough.",
+  {
+    code: z.string().describe("Method body, e.g. var m = GameModeManager.Instance; return m._mode;"),
+    session: probeSession,
+    allowChanges: probeChanges,
+    timeoutSeconds: z.number().int().optional().default(60).describe("Seconds to wait for awaited work"),
+  },
+  async ({ code, session, allowChanges, timeoutSeconds }) => {
+    const args = ["--session", session, "--file", "-", "--timeout", String(timeoutSeconds)];
+    if (allowChanges) args.push("--allow-changes");
+    return probeCommand("run", args, timeoutSeconds + PROBE_COMPILE_SECONDS, code);
+  },
+);
+
+server.tool(
+  "probe_mount",
+  "Compile a probe class (ProbeKit.Probe) and mount it in the running editor: patch methods (prefix, postfix, finalizer, replace), sample at a player-loop phase, write a log or CSV. The same id replaces the mounted one. It is taken out after its lifetime, on 3 faults, when Play starts or ends and on a script reload. Read it with probe_read, drive it with probe_call, see hit counts with probe_list. Guide and examples: Docs/dev/RuntimeProbes.md, Tools/unity-probe/examples/.",
+  {
+    session: probeSession,
+    file: z.string().optional().describe("C# source file, relative to the repository root; or pass source"),
+    source: z.string().optional().describe("C# source text; needs id"),
+    id: z.string().optional().describe("Probe id (default: the file name)"),
+    type: z.string().optional().describe("Probe class, when the source has several"),
+    args: z.record(z.string(), z.string()).optional().describe("Values the probe reads with Arg / ArgInt / ArgFloat"),
+    lifetimeSeconds: z.number().optional().default(600),
+    allowChanges: probeChanges,
+  },
+  async ({ session, file, source, id, type, args: values, lifetimeSeconds, allowChanges }) => {
+    if (!file === !source) return asText("ERROR: pass file or source, one of them");
+    const args = ["--session", session, "--file", source ? "-" : path.resolve(REPO_ROOT, file), "--lifetime", String(lifetimeSeconds)];
+    if (id) args.push("--id", id);
+    if (type) args.push("--type", type);
+    if (allowChanges) args.push("--allow-changes");
+    for (const [name, value] of Object.entries(values ?? {})) args.push(`--arg=${name}=${value}`);
+    return probeCommand("mount", args, PROBE_COMPILE_SECONDS * 2, source);
   },
 );
 

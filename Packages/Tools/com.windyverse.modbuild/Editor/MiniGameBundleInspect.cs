@@ -5,8 +5,8 @@ using UnityEngine;
 
 namespace WindyVerse.ModBuild
 {
-    // Batch-mode check of a built ui.bundle's Scene3D prefabs:
-    //   -executeMethod WindyVerse.ModBuild.MiniGameBundleInspect.Run -miniGameBundle <folder>/<platform>/ui.bundle
+    // Batch-mode check of a built scene3d.bundle's prefabs:
+    //   -executeMethod WindyVerse.ModBuild.MiniGameBundleInspect.Run -miniGameBundle <folder>/<platform>/scene3d.bundle
     // Logs the addresses and, per prefab, its hierarchy, renderers, materials, clips, rest-pose height and the first
     // bone's position after sampling each clip at t = 0.
     public static class MiniGameBundleInspect

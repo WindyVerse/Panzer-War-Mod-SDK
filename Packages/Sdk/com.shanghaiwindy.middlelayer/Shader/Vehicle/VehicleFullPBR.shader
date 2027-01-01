@@ -167,7 +167,7 @@ Shader "WindyVerse/Vehicle/FullPBR"
 
             return positionCS;
         }
-#line 16 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleFullPBR.windyshader"
+#line 15 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleFullPBR.windyshader"
         #define VEHICLE_TIER_FULL_PBR 1
 #line 67 "Packages/com.shanghaiwindy.middlelayer/Shader/Common/WindyCommon.windyshaderinc"
         // Shadergraph Simple Noise: 3-octave value noise, kept bit-identical so
@@ -326,7 +326,31 @@ Shader "WindyVerse/Vehicle/FullPBR"
             #ifdef _ENABLE_NORMAL
                 float4 tangentOS : TANGENT;
             #endif
+            #ifdef VEHICLE_TRACK_LINKS
+                uint instanceID : SV_InstanceID;
+            #endif
         };
+
+        // Track links: one draw per mesh and submesh of the link model, one instance per link. The link's world space
+        // goes back into the object-space inputs, so every pass runs unchanged. Unity gives such a draw an object matrix
+        // that moves by the centre of its bounds, so the way back has to go through that matrix.
+        #ifdef VEHICLE_TRACK_LINKS
+            #include "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/TrackLinks.hlsl"
+
+            void PlaceOnTrackLink(inout Attributes input)
+            {
+                float4 rotation;
+                float3 position = TrackLinkPosition(input.instanceID, input.positionOS, rotation);
+                input.positionOS = TransformWorldToObject(_TrackLinkOrigin.xyz) + TransformWorldToObjectDir(position, false);
+                input.normalOS = RotateByLink(rotation, SafeNormalize(mul((float3x3)_TrackLinkNormal, input.normalOS)));
+                #ifdef _ENABLE_NORMAL
+                    input.tangentOS.xyz = RotateByLink(rotation, SafeNormalize(mul((float3x3)_TrackLinkMesh, input.tangentOS.xyz)));
+                    input.tangentOS.w *= _TrackLinkDraw.z;
+                #endif
+            }
+        #else
+            #define PlaceOnTrackLink(input)
+        #endif
 
         struct Varyings
         {
@@ -350,6 +374,10 @@ Shader "WindyVerse/Vehicle/FullPBR"
             #endif
             #if VEHICLE_TIER_SIMPLE_PBR
                 half3 vertexSH : TEXCOORD4;
+            #endif
+            #ifdef VEHICLE_TRACK_LINKS
+                // Of the link's own mesh: raindrops stay on the link while it runs round the track.
+                float2 planarOS : TEXCOORD5;
             #endif
         };
 
@@ -524,6 +552,10 @@ Shader "WindyVerse/Vehicle/FullPBR"
         PBRVaryings VertPBR(Attributes input)
         {
             PBRVaryings output;
+            #ifdef VEHICLE_TRACK_LINKS
+                output.planarOS = input.positionOS.xz;
+            #endif
+            PlaceOnTrackLink(input);
             float3 positionWS = TransformObjectToWorld(input.positionOS);
             half3 normalWS = half3(TransformObjectToWorldNormal(input.normalOS));
 
@@ -660,10 +692,15 @@ Shader "WindyVerse/Vehicle/FullPBR"
         {
             half3 geometricNormalWS = half3(SafeNormalize(float3(input.normalWSAndFog.xyz)));
             VehicleSurface surface = AssembleVehicleSurface(input.uv, geometricNormalWS);
+            #ifdef VEHICLE_TRACK_LINKS
+                float2 planarOS = input.planarOS;
+            #else
+                float2 planarOS = TransformWorldToObject(input.positionWS).xz;
+            #endif
             // Before the tangent-space normal is resolved: the weather layer flattens it.
             ApplyWindySurfaceWeather(surface.albedo, surface.normalTS, surface.metallic,
                 surface.occlusion, surface.smoothness, input.uv, geometricNormalWS,
-                TransformWorldToObject(input.positionWS).xz,
+                planarOS,
                 half(distance(input.positionWS, _WorldSpaceCameraPos)));
             half3 normalWS = ResolveVehicleNormalWS(input, surface.normalTS, geometricNormalWS);
             half3 viewDirWS = half3(GetWorldSpaceNormalizeViewDir(input.positionWS));
@@ -675,6 +712,7 @@ Shader "WindyVerse/Vehicle/FullPBR"
 
         DepthVaryings VertDepthOnly(Attributes input)
         {
+            PlaceOnTrackLink(input);
             DepthVaryings output;
             output.positionCS = WINDY_ObjectToHClip(input.positionOS);
             return output;
@@ -682,6 +720,7 @@ Shader "WindyVerse/Vehicle/FullPBR"
 
         DepthVaryings VertShadowCaster(Attributes input)
         {
+            PlaceOnTrackLink(input);
             DepthVaryings output;
             output.positionCS = WindyShadowPositionCS(input.positionOS, input.normalOS);
             return output;
@@ -700,6 +739,7 @@ Shader "WindyVerse/Vehicle/FullPBR"
 
         NormalsVaryings VertDepthNormals(Attributes input)
         {
+            PlaceOnTrackLink(input);
             NormalsVaryings output;
             output.positionCS = WINDY_ObjectToHClip(input.positionOS);
             output.normalWS = half3(TransformObjectToWorldNormal(input.normalOS));
@@ -807,5 +847,5 @@ Shader "WindyVerse/Vehicle/FullPBR"
             ENDHLSL
         }
     }
-    Fallback "Universal Render Pipeline/Unlit"
+    Fallback Off
 }

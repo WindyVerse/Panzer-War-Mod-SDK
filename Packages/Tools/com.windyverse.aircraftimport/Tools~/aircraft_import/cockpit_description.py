@@ -3,7 +3,8 @@ author writes it, the spec lays its own entries on top, and it becomes the Cockp
 
 {"model": "X.fbx", "textures": "Textures",
  "eye": [x, y, z], "look": {"azimuth": 135, "up": 85, "down": 60}, "night": {"dawn": 6, "dusk": 18.5},
- "worldNear": 1.2, "aimEye": [x, y, z], "aimWorldNear": 1.2, "gyroSight": false,
+ "worldNear": 1.2, "aimEye": [x, y, z], "aimWorldNear": 1.2, "telescope": {"eye": [x, y, z], "fov": 31},
+ "gyroSight": false,
  "eyeNode": "<node the eye rides>", "eyeForward": [x, y, z], "eyeUp": [x, y, z],
  "hideAirframe": [airframe node], "hiddenNodes": [cockpit node off at start],
  "materials": [{"name", "texture", "normal", "mask", "color", "wrap", "surface", "cutoff", "depthWrite", "night",
@@ -44,7 +45,9 @@ look (degrees left / right, up, down) is required; the other blocks may be left 
 worldNear: the world camera's near plane behind the cockpit, metres (the cockpit itself draws on its own overlay); no
 airframe part outside the cockpit model may come closer to the eye.
 aimEye: the eye leaned onto the gunsight (the gunsight view; none without it), aimWorldNear the world's near plane there
-(worldNear when left out). upEye: the head out of the open canopy (none: the game leans a small fixed way). gyroSight: the cockpit's gunsight is a gyro sight whose parts follow the Sight* channels.
+(worldNear when left out). telescope: a telescope sight with no reticle on a glass (the SBD-3's, the D3A1's): the
+gunsight view leans to its eye and, once there, sets fov (horizontal degrees, IL-2's FOVX; 0 keeps the view's own) and
+turns on the switches on channel GunsightView (its sight box). upEye: the head out of the open canopy (none: the game leans a small fixed way). gyroSight: the cockpit's gunsight is a gyro sight whose parts follow the Sight* channels.
 Channel names are those of CockpitChannels (CockpitData's validation in the editor knows them)."""
 from .spec import SpecError
 
@@ -75,7 +78,8 @@ ENGINE_CONTROLS = ("Throttle", "Engine", "Feather")
 ENGINE_ONLY_CONTROLS = ("Feather",)
 MAX_ENGINE = 4
 
-TOP = ("model textures eye look night worldNear aimEye aimWorldNear upEye gyroSight hideAirframe hiddenNodes materials needles "
+TOP = ("model textures eye look night worldNear aimEye aimWorldNear telescope upEye gyroSight hideAirframe hiddenNodes "
+       "materials needles "
        "switches controls pressureModels pumpInvertedDrainRpmPerFrame materialOffsets skipped eyeNode eyeForward eyeUp")
 PRESSURE = ("name engine offset oilTemperature temperatureCurve extrapolateTemperature rpmCurve rpmThroughPump "
             "readinessPower")
@@ -91,6 +95,9 @@ DIVISOR = "channel index curve extrapolate"
 SECOND = "channel index curves"
 SECOND_CURVE = "at curve"
 MATERIAL_OFFSET = "material axis scale inputs"
+TELESCOPE = "eye fov"
+# A telescope's horizontal field of view stays below this, degrees.
+MAX_FIELD_OF_VIEW = 180
 TEXTURE_AXES = ("U", "V")
 
 
@@ -395,6 +402,7 @@ def parse(data, where):
             "worldNear": world_near,
             "aimEye": _vector(data["aimEye"], f"{where}.aimEye") if data.get("aimEye") is not None else None,
             "aimWorldNear": _number(data.get("aimWorldNear", world_near), f"{where}.aimWorldNear", MIN_WORLD_NEAR),
+            "telescope": _telescope(data.get("telescope"), f"{where}.telescope"),
             "upEye": _vector(data["upEye"], f"{where}.upEye") if data.get("upEye") is not None else None,
             # The eye rides this node (a gunner's on the gun); the view looks along eyeForward with eyeUp up, both
             # in the model root's axes at rest. Empty: a fixed eye.
@@ -415,6 +423,16 @@ def parse(data, where):
             "skipped": dict(data.get("skipped") or {})}
     _check_offsets(description, where)
     return description
+
+
+def _telescope(value, where):
+    if value is None:
+        return None
+    _keys(value, TELESCOPE, where)
+    fov = _number(value.get("fov", 0.0), f"{where}.fov", 0)
+    if fov >= MAX_FIELD_OF_VIEW:
+        raise SpecError(f"{where}.fov: {fov} is not below {MAX_FIELD_OF_VIEW} degrees")
+    return {"eye": _vector(value.get("eye"), f"{where}.eye"), "fov": fov}
 
 
 def _check_offsets(description, where):

@@ -1,0 +1,123 @@
+#pragma only_renderers d3d11 vulkan metal
+#pragma kernel CullModels
+#pragma kernel CullProxies
+#pragma kernel CullModelsOccluded ATLAS_OCCLUSION
+#pragma kernel CullProxiesOccluded ATLAS_OCCLUSION
+
+#include "AtlasGpuProxy.hlsl"
+
+#ifdef ATLAS_OCCLUSION
+#include "AtlasOcclusion.hlsl"
+#define CullModels CullModelsOccluded
+#define CullProxies CullProxiesOccluded
+#endif
+
+#define LANES_PER_PACKET 64
+#define FRUSTUM_PLANES 6
+
+float4 _AtlasCullPlanes[FRUSTUM_PLANES];
+float4 _AtlasReceiverPlanes[FRUSTUM_PLANES];
+float4 _AtlasCasterRange;
+float4 _AtlasCasterSweep;
+float _AtlasMinimumCasterRadiusSquared;
+uint _AtlasCountOffset;
+uint _AtlasCommandStride;
+uint _AtlasRejectedDraw; // The command behind the drawn ones counts the occluded instances
+// Elements in _AtlasVisible and in _AtlasSpheres or _AtlasProxies. Vulkan without robust buffer
+// access and Metal define no result past the end of a buffer.
+uint _AtlasVisibleCapacity;
+uint _AtlasSourceCount;
+RWByteAddressBuffer _AtlasArguments;
+RWStructuredBuffer<uint> _AtlasVisible;
+
+// _AtlasRejectedDraw is also the last command of the bound argument buffer.
+uint Count(uint draw)
+{
+    uint index;
+    _AtlasArguments.InterlockedAdd(min(draw, _AtlasRejectedDraw) * _AtlasCommandStride + _AtlasCountOffset, 1u, index);
+    return index;
+}
+
+uint SourceIndex(uint source)
+{
+    return min(source, max(_AtlasSourceCount, 1u) - 1u);
+}
+
+bool Intersects(float3 centre, float radius)
+{
+    float3 delta = centre - _AtlasCasterRange.xyz;
+    float reach = _AtlasCasterRange.w + radius;
+    float distanceSquared = dot(delta, delta);
+    float along = saturate(dot(delta, _AtlasCasterSweep.xyz) * _AtlasCasterSweep.w);
+    float3 closest = delta - along * _AtlasCasterSweep.xyz;
+    bool caster = _AtlasCasterRange.w > 0 && dot(closest, closest) <= reach * reach &&
+        radius * radius >= _AtlasMinimumCasterRadiusSquared * distanceSquared;
+    [unroll] for (uint plane = 0; plane < FRUSTUM_PLANES; ++plane)
+    {
+        float4 clipPlane = caster ? _AtlasCullPlanes[plane] : _AtlasReceiverPlanes[plane];
+        if (dot(float4(centre, 1), clipPlane) < -radius)
+            return false;
+    }
+#ifdef ATLAS_OCCLUSION
+    // A hidden caster can still shadow a visible receiver.
+    [branch] if (!caster)
+    {
+        if (Hidden(centre, radius))
+        {
+            Count(_AtlasRejectedDraw);
+            return false;
+        }
+    }
+#endif
+    return true;
+}
+
+// A second cull without re-arming the counts would pass the end. Drop that slot.
+void Emit(uint draw, uint first, uint source)
+{
+    uint slot = first + Count(draw);
+    if (slot < _AtlasVisibleCapacity)
+        _AtlasVisible[slot] = source;
+}
+
+// A candidate carries the persistent placement index, its mesh draw and the
+// first visible slot of that draw.
+uint _AtlasCandidateCount;
+StructuredBuffer<uint4> _AtlasCandidates;
+StructuredBuffer<float4> _AtlasSpheres;
+
+[numthreads(LANES_PER_PACKET, 1, 1)]
+void CullModels(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _AtlasCandidateCount)
+        return;
+
+    uint4 candidate = _AtlasCandidates[id.x];
+    float4 sphere = _AtlasSpheres[SourceIndex(candidate.x)];
+    if (Intersects(sphere.xyz, sphere.w))
+        Emit(candidate.y, candidate.z, candidate.x);
+}
+
+// Each packet belongs to one proxy shape, with one indirect command.
+StructuredBuffer<uint2> _AtlasPackets;
+StructuredBuffer<PackedProxy> _AtlasProxies;
+float _AtlasMinimumRadiusSquared;
+
+[numthreads(LANES_PER_PACKET, 1, 1)]
+void CullProxies(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
+{
+    uint2 packet = _AtlasPackets[group.x];
+    if (lane >= packet.y)
+        return;
+
+    uint source = packet.x + lane;
+    Proxy proxy = DecodeProxy(_AtlasProxies[SourceIndex(source)]);
+    float3 centre = proxy.centre * float3(1, 1, -1);
+    // Apply the original-mesh pixel floor to the distant representation too.
+    float3 delta = centre - _AtlasCasterRange.xyz;
+    float radiusSquared = dot(proxy.halfSize, proxy.halfSize);
+    if (radiusSquared < _AtlasMinimumRadiusSquared * dot(delta, delta))
+        return;
+    if (Intersects(centre, sqrt(radiusSquared)))
+        Emit(0, 0, source);
+}

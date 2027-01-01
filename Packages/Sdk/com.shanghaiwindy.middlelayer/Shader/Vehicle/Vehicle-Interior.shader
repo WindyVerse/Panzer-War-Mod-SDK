@@ -108,7 +108,7 @@ Shader "WindyVerse/Vehicle/Interior"
             t += WindyNoiseValue(uv * (scale * 0.25)) * 0.5;
             return t;
         }
-#line 28 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/Vehicle-Interior.windyshader"
+#line 27 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/Vehicle-Interior.windyshader"
         #include "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/Vehicle-Interior-Lighting.hlsl"
 
         TEXTURE2D(_BaseMap);    SAMPLER(sampler_BaseMap);
@@ -262,5 +262,5 @@ Shader "WindyVerse/Vehicle/Interior"
             ENDHLSL
         }
     }
-    Fallback "Universal Render Pipeline/Unlit"
+    Fallback Off
 }

@@ -400,6 +400,10 @@ def wait_compile(args, project_path, log_mark, dll_mark, server_was_alive, resto
         seg = log_since(log_mark)
         dll_now = newest_dll(project_path)
         alive = server_alive(args.port) if server_was_alive else False
+        if server_was_alive and not alive:
+            # The server may come back from the reload on another port.
+            args.port, _ = find_port(project_path, None)
+            alive = server_alive(args.port)
         st = editor_status(args.port) if alive else None
 
         if not started:

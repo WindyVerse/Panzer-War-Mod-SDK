@@ -232,8 +232,55 @@ def shrink(points, factors):
     return [Vector([mid[i] + (p[i] - mid[i]) * factors[i] for i in range(3)]) for p in points]
 
 
-def module_points(chunk, shape):
-    """The points whose hull is the module. Every module is one convex piece, so a ray meets it twice at most."""
+SPAR_SECTIONS = [[0.0, 0.15], [0.75, 0.9]]
+SPAR_THICKNESS = 0.8
+CORE_LENGTH = 0.95
+SHAPE_BANDS = 8
+
+
+def mid_surface(points, span, chord, thick):
+    """Least-squares mid surface thick = a + b span + c chord, so dihedral, incidence and twist stay put."""
+    rows = np.array([[1.0, p[span], p[chord]] for p in points])
+    values = np.array([p[thick] for p in points])
+    a, b, c = np.linalg.lstsq(rows, values, rcond=None)[0]
+    return lambda p: a + b * p[span] + c * p[chord]
+
+
+def banded_shrink(v, long, cross_factor, long_factor):
+    """Shrinks along the part about its middle; across it, a point keeps its relative place in the cross-section
+    found at its new place along the part, so a tapered fuselage or a swept fin keeps its outline."""
+    lo, hi = min(p[long] for p in v), max(p[long] for p in v)
+    width = max((hi - lo) / SHAPE_BANDS, 1e-6)
+    members = {}
+    for p in v:
+        members.setdefault(min(SHAPE_BANDS - 1, int((p[long] - lo) / width)), []).append(p)
+    bands = sorted(members)
+    places = [lo + (k + 0.5) * width for k in bands]
+    low = [[min(q[i] for q in members[k]) for k in bands] for i in range(3)]
+    high = [[max(q[i] for q in members[k]) for k in bands] for i in range(3)]
+
+    def extent(x, i):
+        a, b = float(np.interp(x, places, low[i])), float(np.interp(x, places, high[i]))
+        return (a + b) / 2, max((b - a) / 2, 1e-6)
+
+    middle = (lo + hi) / 2
+    out = []
+    for p in v:
+        q = p.copy()
+        q[long] = middle + (p[long] - middle) * long_factor
+        for i in range(3):
+            if i != long:
+                c0, h0 = extent(p[long], i)
+                c1, h1 = extent(q[long], i)
+                q[i] = c1 + (p[i] - c0) / h0 * h1 * cross_factor
+        out.append(q)
+    return out
+
+
+def module_points(chunk, shape, local=False):
+    """The points whose hull is the module. Every module is one convex piece, so a ray meets it twice at most.
+    local shrinks about the part's own lines (a spar about each section's mid surface, a core or fill about the
+    centre line of its cross-sections) instead of the middle of the whole part; fitting tries both."""
     v, t = skin(chunk)
     mode = shape["mode"]
     if mode == "spar":
@@ -242,24 +289,36 @@ def module_points(chunk, shape):
         span, chord = "xyz".index(shape.get("span", "x")), 1
         thick = 3 - span - chord
         lo, hi = min(p[span] for p in v), max(p[span] for p in v)
+        thickness = shape.get("thickness", SPAR_THICKNESS)
         points = []
-        for a, b in shape.get("sections", [[0.0, 0.15], [0.75, 0.9]]):
+        for a, b in shape.get("sections", SPAR_SECTIONS):
             section = clip_points(v, t, span, lo + (hi - lo) * a, lo + (hi - lo) * b)
+            if len(section) < 4:
+                continue
+            middle = mid_surface(section, span, chord, thick)
             c0, c1 = min(p[chord] for p in section), max(p[chord] for p in section)
             near, far = shape["band"]
             for p in section:
                 q = p.copy()
                 q[chord] = min(c0 + (c1 - c0) * far, max(c0 + (c1 - c0) * near, q[chord]))
+                if local:
+                    q[thick] = middle(q) + (p[thick] - middle(p)) * thickness
                 points.append(q)
+        if local or not points:
+            return points
         factors = [1.0, 1.0, 1.0]
-        factors[thick] = shape.get("thickness", 0.8)
+        factors[thick] = thickness
         return shrink(points, factors)
     if mode == "core":
         long = longest_axis(v)
+        if local:
+            return banded_shrink(v, long, shape["scale"], shape.get("length", CORE_LENGTH))
         factors = [shape["scale"]] * 3
-        factors[long] = shape.get("length", 0.95)
+        factors[long] = shape.get("length", CORE_LENGTH)
         return shrink(v, factors)
     if mode == "fill":
+        if local:
+            return banded_shrink(v, longest_axis(v), shape["scale"], shape["scale"])
         return shrink(v, [shape["scale"]] * 3)
     raise ValueError(f"{chunk}: unknown module mode {mode}")
 
@@ -323,25 +382,195 @@ for plate in config.get("plates", []):
 
 # Modules.
 EXTRA = ("type", "hp", "armor", "control", "weapon")
+# Airframe and fuel tank modules stay inside the skin. One that pokes out is made smaller until at most
+# OUTSIDE_LIMIT_PCT of its surface is outside every shell: a shaped module through its own parameters (thickness or
+# scale first, then the chord band and the span), a box or cable about its centre (thinnest axis first).
+CONTAINED_TYPES = ("MainStructure", "WingSurface", "SurfaceControlRope", "AircraftFuelTank")
+OUTSIDE_LIMIT_PCT = 0.5
+FIT_SAMPLES_PER_TRI = 24
+THICKNESS_STEP = 0.9
+SIZE_STEP = 0.95
+MIN_THICKNESS = 0.3
+MIN_SCALE = 0.25
+MIN_BAND = 0.05
+MAX_FIT_STEPS = 60
+INSIDE_SLACK = 0.02
+SLIVER_HEIGHT = 0.001
+type_by_name = {m["name"]: m.get("type") for m in spec.get("extraModules", [])}
+
+
+def outward_planes(piece):
+    """Face planes turned away from the centre, in double precision. A sliver face (under SLIVER_HEIGHT high) is
+    left out: in single precision its normal is noise, and the faces around it bound the hull there anyway."""
+    v, t = piece
+    points = np.array([tuple(p) for p in v], dtype=np.float64)
+    mid = points.mean(axis=0)
+    normals, offsets = [], []
+    for a, b, c in t:
+        n = np.cross(points[b] - points[a], points[c] - points[a])
+        longest = max(np.linalg.norm(points[b] - points[a]), np.linalg.norm(points[c] - points[b]),
+                      np.linalg.norm(points[a] - points[c]))
+        if longest < 1e-9 or np.linalg.norm(n) / longest < SLIVER_HEIGHT:
+            continue
+        n /= np.linalg.norm(n)
+        if n.dot(points[a] - mid) < 0:
+            n = -n
+        normals.append(n)
+        offsets.append(n.dot(points[a]))
+    return np.array(normals), np.array(offsets)
+
+
+slice_planes = [outward_planes(s) for s in slices_all]
+
+
+def outside_pct(name, piece):
+    v, t = piece
+    rng = random.Random(name)
+    samples = []
+    for a, b, c in t:
+        for _ in range(FIT_SAMPLES_PER_TRI):
+            r, s = rng.random(), rng.random()
+            if r + s > 1:
+                r, s = 1 - r, 1 - s
+            samples.append(tuple(v[a] + (v[b] - v[a]) * r + (v[c] - v[a]) * s))
+    points = np.array(samples)
+    inside = np.zeros(len(points), dtype=bool)
+    for normals, offsets in slice_planes:
+        inside |= (points @ normals.T - offsets).max(axis=1) <= INSIDE_SLACK
+    return round(100.0 * (1.0 - inside.mean()), 1)
+
+
+def smaller_shapes(shape):
+    """The next smaller shapes, one per parameter: thinner, a narrower chord band or shorter span for a spar;
+    a slimmer or shorter core; a smaller fill."""
+    out = []
+    if shape["mode"] == "spar":
+        thickness = shape.get("thickness", SPAR_THICKNESS)
+        if thickness > MIN_THICKNESS:
+            out.append({**shape, "thickness": round(thickness * THICKNESS_STEP, 3)})
+        near, far = shape["band"]
+        mid = (near + far) / 2
+        if far - near > MIN_BAND:
+            out.append({**shape, "band": [round(mid + (near - mid) * SIZE_STEP, 3), round(mid + (far - mid) * SIZE_STEP, 3)]})
+        sections = shape.get("sections", SPAR_SECTIONS)
+        if sections[-1][1] - sections[0][0] > MIN_BAND:
+            out.append({**shape, "sections": [[round(0.5 + (a - 0.5) * SIZE_STEP, 3), round(0.5 + (b - 0.5) * SIZE_STEP, 3)]
+                                              for a, b in sections]})
+        return out
+    if shape["scale"] > MIN_SCALE:
+        out.append({**shape, "scale": round(shape["scale"] * THICKNESS_STEP, 3)})
+    if shape["mode"] == "core" and shape.get("length", CORE_LENGTH) > MIN_BAND:
+        out.append({**shape, "length": round(shape.get("length", CORE_LENGTH) * SIZE_STEP, 3)})
+    return out
+
+
+def volume(piece):
+    v, t = piece
+    return abs(sum(v[a].dot(v[b].cross(v[c])) for a, b, c in t)) / 6
+
+
+def stepped_fit(name, chunk, shape, local, max_tris):
+    """(outside %, piece, shape) once the module fits, or when it cannot be made smaller. Each step takes the
+    smaller shape that leaves the least outside, the larger one on a tie."""
+    piece = hull(module_points(chunk, shape, local), max_tris)
+    if piece is None:
+        return None
+    s, after = shape, outside_pct(name, piece)
+    for _ in range(MAX_FIT_STEPS):
+        if after <= OUTSIDE_LIMIT_PCT:
+            break
+        best = None
+        for candidate in smaller_shapes(s):
+            h = hull(module_points(chunk, candidate, local), max_tris)
+            if h is None:
+                continue
+            key = (outside_pct(name, h), -volume(h))
+            if best is None or key < best[0]:
+                best = (key, candidate, h)
+        if best is None:
+            break
+        (after, _), s, piece = best
+    return after, piece, s
+
+
+def fit_shape(name, chunk, shape, max_tris):
+    piece = hull(module_points(chunk, shape), max_tris)
+    if piece is None:
+        return None
+    before = outside_pct(name, piece)
+    if before <= OUTSIDE_LIMIT_PCT:
+        return piece
+    full = volume(piece)
+    fits = [f + (local,) for local in (False, True) for f in [stepped_fit(name, chunk, shape, local, max_tris)] if f]
+    good = [f for f in fits if f[0] <= OUTSIDE_LIMIT_PCT]
+    if good:
+        after, piece, s, local = max(good, key=lambda f: volume(f[1]))
+    else:
+        after, piece, s, local = min(fits, key=lambda f: f[0])
+    keys = ("thickness", "band", "sections", "scale", "length")
+    print("FIT", name, f"outside {before}% -> {after}%, volume kept {round(100 * volume(piece) / full)}%",
+          "local" if local else "whole", json.dumps({k: s[k] for k in keys if k in s}))
+    if after > OUTSIDE_LIMIT_PCT:
+        problems.append(f"{name}: {after}% of the module is outside the shell after fitting")
+    return piece
+
+
+def fit_piece(name, piece):
+    v, t = piece
+    before = outside_pct(name, piece)
+    if before <= OUTSIDE_LIMIT_PCT:
+        return piece
+    size = [max(p[i] for p in v) - min(p[i] for p in v) for i in range(3)]
+    thin = size.index(min(size))
+    factors = [1.0, 1.0, 1.0]
+    fitted, after = piece, before
+    for _ in range(MAX_FIT_STEPS):
+        if factors[thin] > MIN_THICKNESS:
+            factors[thin] *= THICKNESS_STEP
+        else:
+            for i in range(3):
+                if i != thin:
+                    factors[i] *= SIZE_STEP
+        fitted = (shrink(v, factors), t)
+        after = outside_pct(name, fitted)
+        if after <= OUTSIDE_LIMIT_PCT:
+            break
+    print("FIT", name, f"outside {before}% -> {after}%", "scale", [round(f, 2) for f in factors])
+    if after > OUTSIDE_LIMIT_PCT:
+        problems.append(f"{name}: {after}% of the module is outside the shell after fitting")
+    return fitted
+
+
+def has_shell(chunk):
+    return chunk in modules_by_chunk and modules_by_chunk[chunk].get("shell", True) and chunk not in shell_cfg.get("keep", [])
+
+
 modules, module_pieces = [], []
 for entry in config["modules"]:
+    source = entry.get("of") or entry.get("chunk")
+    if "chunk" in entry and "of" not in entry and entry["chunk"] not in modules_by_chunk:
+        problems.append(f"{entry['chunk']}: the spec has no module for it")
+        continue
     if "of" in entry:
         # A new module shaped from a part's geometry.
-        piece = hull(module_points(entry["of"], entry), entry.get("maxTris", 64))
         item = {"name": entry["name"]}
         item.update({k: entry[k] for k in EXTRA if k in entry})
     elif "chunk" in entry:
         chunk = entry["chunk"]
-        if chunk not in modules_by_chunk:
-            problems.append(f"{chunk}: the spec has no module for it")
-            continue
-        piece = hull(module_points(chunk, entry), entry.get("maxTris", 64))
-        name = chunk[:-3] if chunk.endswith("_D0") else chunk
-        item = {"name": name}
+        item = {"name": chunk[:-3] if chunk.endswith("_D0") else chunk}
     else:
-        piece = line_piece(entry) if "from" in entry else box_piece(entry)
         item = {"name": entry["name"]}
         item.update({k: entry[k] for k in EXTRA if k in entry})
+    kind = item.get("type") or modules_by_chunk.get(entry.get("chunk"), {}).get("type") or type_by_name.get(item["name"])
+    contained = kind in CONTAINED_TYPES and (source is None or has_shell(source))
+    if source is not None and contained:
+        piece = fit_shape(item["name"], source, entry, entry.get("maxTris", 64))
+    elif source is not None:
+        piece = hull(module_points(source, entry), entry.get("maxTris", 64))
+    else:
+        piece = line_piece(entry) if "from" in entry else box_piece(entry)
+        if piece is not None and contained:
+            piece = fit_piece(item["name"], piece)
     if piece is None:
         problems.append(f"{entry.get('name', entry.get('chunk'))}: no module geometry")
         continue
@@ -352,17 +581,7 @@ for entry in config["modules"]:
 # Scores.
 random.seed(1)
 plates = shell_pieces[len(shells) - len(config.get("plates", [])):]
-outside = {}
-for name, (v, t) in module_pieces:
-    samples = []
-    for a, b, c in t:
-        for _ in range(12):
-            r, s = random.random(), random.random()
-            if r + s > 1:
-                r, s = 1 - r, 1 - s
-            samples.append(v[a] + (v[b] - v[a]) * r + (v[c] - v[a]) * s)
-    miss = sum(1 for p in samples if not any(inside_convex(h, p) for h in slices_all))
-    outside[name] = round(100 * miss / len(samples), 1)
+outside = {name: outside_pct(name, piece) for name, piece in module_pieces}
 
 kept_chunks = [c for c, m in modules_by_chunk.items() if m.get("shell", True) and c not in shell_cfg.get("keep", [])]
 visual = join([skin(c) for c in kept_chunks])

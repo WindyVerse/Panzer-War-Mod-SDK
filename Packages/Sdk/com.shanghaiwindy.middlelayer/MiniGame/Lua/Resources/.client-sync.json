@@ -1,6 +1,6 @@
 {
  "source": "Panzer-War-Client/Packages/com.shanghaiwindy.gameframework/Core/Main/MiniGame/Lua/Resources",
- "commit": "b63d708d45e3fab76cf7fde4cb8037907897b637",
+ "commit": "3931a6faa3a6d031fd8db16a6c6b796076e015c3",
  "files": {
   "MiniGameHost.meta": "07f4d7888262758450f9bde908165fc43e96cba4bb06001c64f81c68c55761fa",
   "MiniGameHost/HostTable.lua": "95ff3b03434d4b11dc184107d1ab01fd64cd005bc368e900cae2caf6925f5615",

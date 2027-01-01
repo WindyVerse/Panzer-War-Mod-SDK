@@ -1,6 +1,6 @@
 {
  "source": "Panzer-War-Client/Packages/com.shanghaiwindy.gameframework/Core/Main/ModePack/Lua/Resources",
- "commit": "b63d708d45e3fab76cf7fde4cb8037907897b637",
+ "commit": "3931a6faa3a6d031fd8db16a6c6b796076e015c3",
  "files": {
   "ModePackHost.meta": "4c783f79715b1d682dc27d3d4442defee856223f17fb552e69e350b277a41b8f",
   "ModePackHost/HostTable.lua": "a9126dcdbe3f99e6c6a63a99a16623dd84e7a2389b514cf57f1c06a5ca2a1d40",

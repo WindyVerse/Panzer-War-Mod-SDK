@@ -1,9 +1,11 @@
 {
  "source": "Panzer-War-Client/Packages/com.shanghaiwindy.gameframework/Core/Main/LuaSandbox/Resources",
- "commit": "b63d708d45e3fab76cf7fde4cb8037907897b637",
+ "commit": "3931a6faa3a6d031fd8db16a6c6b796076e015c3",
  "files": {
   "LuaSandbox.meta": "bb53f8f3ed834522076033389b8201602e5084a8084ca8617eb83a1c819c394c",
-  "LuaSandbox/Bootstrap.lua": "79a1c3a8a80b7ffae72d312a462597f31e6bbcb312dcf4ea60d284fed141a454",
-  "LuaSandbox/Bootstrap.lua.meta": "90c4549dc7f582f69a86432e1d2497eb7677b7aa785dbcfa303b22a6ee9e31d8"
+  "LuaSandbox/Bootstrap.lua": "aae37b873bd65376d6f0ca6d703e6cb66768b9c283cf5be11a99e119d9cf6669",
+  "LuaSandbox/Bootstrap.lua.meta": "90c4549dc7f582f69a86432e1d2497eb7677b7aa785dbcfa303b22a6ee9e31d8",
+  "LuaSandbox/Watchdog.lua": "72c1e8dbf09b5f89cc2a0b6bc0528ca03d318f098ebcad857d2b8800ec42046a",
+  "LuaSandbox/Watchdog.lua.meta": "c2c694f4432fc09fa4a2496b37521d04b740adcca832632aba547b97b144ebde"
  }
 }

@@ -32,12 +32,13 @@ SPEC = _keys(
                                    strut=_keys("node axis")),)),
     wingFold=(_keys("chunk axis folding spreading"),),
     canopy=(_keys("chunk slide turn window hitBoxes"),),
+    airBrake=_keys("opensFlaps", parts=(_keys("chunk slide turn window"),)),
     surfaces=(_keys("name chunk group max te"),),
     wings=(_keys("name pos rot scale surface"),),
     fuselage=_keys("center size"),
     engines=(_keys("pivot fastProp sound thrustCurve fields"),),
     modules=(_keys("chunk name type hp armor driver engine controlsUnlinkedEngines shell oilFire fuelTankIndex "
-                   "oilEngineIndex governorEngineIndex il2Part"),),
+                   "oilEngineIndex governorEngineIndex il2Part stateChunks"),),
     extraModules=(_keys("name type hp armor center size oilFire fuelTankIndex oilEngineIndex governorEngineIndex il2Part "
                         "engine controlsUnlinkedEngines"),),
     cacheData=_keys("MainCameraFollowTarget BotPoint FFRefer"),
@@ -84,11 +85,12 @@ def _unique(problems, label, items, key="name"):
         seen.add(name)
 
 
-def _timing(problems, label, ease, window):
+def _timing(problems, label, ease, window, *, joint=False):
     if isinstance(ease, list):
         if (len(ease) < 2 or any(type(v) not in (int, float) or not 0 <= v <= 1 for v in ease)
-                or ease[0] != 0 or ease[-1] != 1):
-            problems.append(f"{label}: sampled ease needs fractions in [0, 1], starting at 0 and ending at 1")
+                or ease[0] != 0 or (max(ease) if joint else ease[-1]) != 1):
+            end = "reaching" if joint else "ending at"
+            problems.append(f"{label}: sampled ease needs fractions in [0, 1], starting at 0 and {end} 1")
     elif not isinstance(ease, str) or ease not in EASES:
         problems.append(f"{label}: ease must be linear, cosine or an array of equally spaced samples")
     if window is not None and (not isinstance(window, list) or len(window) != 2
@@ -130,7 +132,7 @@ def _gear(problems, gear):
             if c.get("axis") is not None and c["axis"] not in AXIS_NAMES:
                 problems.append(f"{label}.{c.get('chunk')}: axis must be one of {' '.join(AXIS_NAMES)}")
             if c.get("ease") is not None or c.get("window") is not None:
-                _timing(problems, f"{label}.{c.get('chunk')}", c.get("ease", ease), c.get("window"))
+                _timing(problems, f"{label}.{c.get('chunk')}", c.get("ease", ease), c.get("window"), joint=True)
 
 
 def _fold_curve(problems, label, curve):
@@ -176,6 +178,26 @@ def _canopy(problems, parts):
             problems.append(f"{label}: hitBoxes is a list of hit box / module names")
 
 
+def _air_brake(problems, brake):
+    if not isinstance(brake, dict):
+        problems.append("airBrake must be an object {parts, opensFlaps}")
+        return
+    if brake.get("opensFlaps") is not None and not isinstance(brake["opensFlaps"], bool):
+        problems.append("airBrake.opensFlaps is true or false")
+    parts = brake.get("parts") or []
+    _unique(problems, "airBrake", parts, "chunk")
+    for part in parts:
+        label = f"airBrake.{part.get('chunk')}"
+        for key in ("slide", "turn"):
+            if part.get(key) is not None:
+                _vector(problems, f"{label}.{key}", part[key])
+        window = part.get("window")
+        if window is not None and (not isinstance(window, list) or len(window) != 2 or
+                                   not all(isinstance(v, (int, float)) for v in window) or
+                                   not 0 <= window[0] < window[1] <= 1):
+            problems.append(f"{label}: window is [start, end] inside 0 (closed) .. 1 (open)")
+
+
 def _engine_link(problems, label, m):
     """Pack's rule for an engine module: one engine link (engine) or controlsUnlinkedEngines (it then controls every
     engine no other module links), not both; the flag only on Engine modules."""
@@ -194,6 +216,21 @@ def _engine_link(problems, label, m):
         problems.append(f"{label}: an Engine module needs an engine link (engine) or controlsUnlinkedEngines")
 
 
+def _state_chunks(problems, label, chunks):
+    """Explicit names for visual levels whose stem differs from the module's part."""
+    if not isinstance(chunks, dict) or not chunks:
+        problems.append(f"{label}: expected a nonempty object mapping D1..D9 to model nodes")
+        return
+    for level, node in chunks.items():
+        names = node if level == "D0" and isinstance(node, list) else [node]
+        if (not re.fullmatch(r"D[0-9]", level) or not names
+                or any(not isinstance(n, str) or not n.endswith("_" + level) for n in names)
+                or len(set(names)) != len(names)):
+            problems.append(f"{label}.{level}: expected a D0..D9 key and a node of that level")
+    if "D0" in chunks and len(chunks) == 1:
+        problems.append(f"{label}: an additional intact renderer needs a replacement level")
+
+
 def _modules(problems, data, linked):
     names, drivers = set(), 0
     owners = set()
@@ -203,6 +240,8 @@ def _modules(problems, data, linked):
             continue
         name = m.get("name") or m["chunk"].replace("_D0", "")
         owners.add(m["chunk"])
+        if "stateChunks" in m:
+            _state_chunks(problems, f"modules.{name}.stateChunks", m["stateChunks"])
         if m.get("il2Part") and m["il2Part"] != "none":
             owners.add(m["il2Part"] + "_D0")
         if name in names:
@@ -322,6 +361,8 @@ def body(spec):
         _gear(problems, data["gear"])
     _wing_fold(problems, data.get("wingFold") or [])
     _canopy(problems, data.get("canopy") or [])
+    if data.get("airBrake") is not None:
+        _air_brake(problems, data["airBrake"])
     surfaces = data.get("surfaces") or []
     _unique(problems, "surfaces", surfaces)
     for s in surfaces:
@@ -464,6 +505,10 @@ def nodes(spec, art):
 
     for name in data.get("inactive") or []:
         need("inactive", name)
+    for m in data.get("modules") or []:
+        for level, name in m.get("stateChunks", {}).items():
+            for node in name if isinstance(name, list) else [name]:
+                need(f"{m['chunk']}.stateChunks.{level}", node)
     for entry in spec.damage_links():
         if entry.get("visualChunk"):
             need("damage visual", entry["visualChunk"])
@@ -478,6 +523,8 @@ def nodes(spec, art):
         need("wingFold", panel["chunk"])
     for part in data.get("canopy") or []:
         need("canopy", part["chunk"])
+    for part in (data.get("airBrake") or {}).get("parts") or []:
+        need("airBrake", part["chunk"])
     for s in data.get("surfaces") or []:
         need(f"surfaces.{s['name']}", s["chunk"])
     for e in data.get("engines") or []:

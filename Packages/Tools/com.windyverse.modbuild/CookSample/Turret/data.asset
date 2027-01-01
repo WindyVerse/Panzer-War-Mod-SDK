@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1229938265, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: data
+  m_EditorClassIdentifier: 
+  itemGUID: c00c5a3b-0000-4000-8000-0000000000a2
+  editorAssetGuid: 
+  isDeprecated: 0
+  weight: 0
+  displayName:
+    isLocalizeTable: 0
+    defaultName: 
+    items: []
+    localizeTableKey: 
+  description:
+    isLocalizeTable: 0
+    defaultName: 
+    items: []
+    localizeTableKey: 
+  tag:
+    isLocalizeTable: 0
+    defaultName: 
+    items: []
+    localizeTableKey: 
+  icon: {fileID: 0}
+  is3DIcon: 1
+  isModulePart: 0
+  rank: 1
+  hp: 300
+  isModuleReady: 0
+  isInAppPurchase: 0
+  isOverrideSlotParent: 0
+  overrideSlotParentPath: 
+  slotInfos: []
+  diyLuaBehaviors: []
+  cookedMeshCompression: 0
+  isGenLOD: 0
+  isPriorityAdvanceLOD: 1
+  lodExtraItemPaths: []
+  visualModelFileProp:
+    assetGUID: 
+    extra: 
+  visualModelFilePath: 
+  hitBoxFileProp:
+    assetGUID: 
+    extra: 
+  hitBoxFilePath: 
+  prefabFileProp:
+    assetGUID: f1d6e0b25bf217740b135d672ff227c6
+    extra: Packages/com.windyverse.modbuild/CookSample/Turret/part.prefab
+  prefabFilePath: 

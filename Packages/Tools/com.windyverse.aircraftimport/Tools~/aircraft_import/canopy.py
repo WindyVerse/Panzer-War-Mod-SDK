@@ -34,10 +34,9 @@ def _turn(spec, angles):
     return turn
 
 
-def canopy_fields(spec, art, reference, report):
-    """The CanopyData of DynamicReferenceManager; reference(node) is a node's Transform reference in the prefab."""
+def _parts(spec, art, reference, report, label, entries):
     parts = []
-    for part in spec.data.get("canopy") or []:
+    for part in entries:
         node = find(art, part["chunk"])
         slide = _slide(spec, part.get("slide") or [0, 0, 0])
         turn = _turn(spec, part.get("turn") or [0, 0, 0])
@@ -45,7 +44,7 @@ def canopy_fields(spec, art, reference, report):
         # The hit boxes and modules that go with the part, so the closed glass does not stay behind when it opens.
         hit_boxes = part.get("hitBoxes")
         if hit_boxes is None:
-            hit_boxes = [part["chunk"].replace(INTACT, "")]
+            hit_boxes = [part["chunk"].replace(INTACT, "")] if label == "canopy" else []
         # The slide is metres along the node's own axes, wherever the node's parents scale it.
         origin = mathx.to_root(node, [0, 0, 0])
         moved = mathx.add(origin, mathx.rotate(mathx.world_rotation(node), slide))
@@ -53,6 +52,18 @@ def canopy_fields(spec, art, reference, report):
         parts.append({"node": reference(node), "closedPosition": node.position, "openPosition": opened,
                       "closedRotation": node.rotation, "turn": turn, "start": start, "end": end,
                       "hitBoxes": Array(hit_boxes)})
-        report.append(f"canopy {node.name}: opens by {tuple(round(c, 3) for c in mathx.sub(moved, origin))} m "
+        report.append(f"{label} {node.name}: opens by {tuple(round(c, 3) for c in mathx.sub(moved, origin))} m "
                       f"(model root), window {start}..{end}")
-    return {"parts": Array(parts)}
+    return Array(parts)
+
+
+def canopy_fields(spec, art, reference, report):
+    """The CanopyData of DynamicReferenceManager; reference(node) is a node's Transform reference in the prefab."""
+    return {"parts": _parts(spec, art, reference, report, "canopy", spec.data.get("canopy") or [])}
+
+
+def air_brake_fields(spec, art, reference, report):
+    """The AirBrakeData of DynamicReferenceManager: the same parts as the canopy's, with no hit boxes."""
+    brake = spec.data.get("airBrake") or {}
+    return {"parts": _parts(spec, art, reference, report, "airBrake", brake.get("parts") or []),
+            "opensFlaps": bool(brake.get("opensFlaps"))}

@@ -8,7 +8,7 @@ from .hitbox import component, transform
 from .spec import SpecError
 from .tree import find
 from .wing_fold import fold_fields
-from .canopy import canopy_fields
+from .canopy import air_brake_fields, canopy_fields
 
 ENGINE = "ShanghaiWindy.Core.Engine"
 SURFACE_GROUPS = ["WingCenter", "WingOuter", "HStab", "VStab"]
@@ -111,7 +111,8 @@ def plan(spec, posed, guids, report):
     manager = component(
         "DynamicReferenceManager", landingGear=gear_fields(posed.gear, _transform_ref),
         wingFold=fold_fields(spec, art, _transform_ref, report),
-        canopy=canopy_fields(spec, art, _transform_ref, report), Engines=components(engine_paths, "Engine"),
+        canopy=canopy_fields(spec, art, _transform_ref, report),
+        airBrake=air_brake_fields(spec, art, _transform_ref, report), Engines=components(engine_paths, "Engine"),
         WingCenterControls=Array(groups["WingCenter"]), WingOuterControls=Array(groups["WingOuter"]),
         HStabilatorControls=Array(groups["HStab"]), VStabilatorControls=Array(groups["VStab"]),
         Wings=components(wing_paths, "Wing"), wheelBrakes=Array(),

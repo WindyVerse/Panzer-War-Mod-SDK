@@ -10,7 +10,7 @@ using UnityEngine.Rendering;
 namespace WindyVerse.ModBuild
 {
     // The pack's Scene3D/scene3d.json ({"prefabs": {"<Name>": {"model": "Models/x.glb", "animations": "Models/y.glb"}}})
-    // becomes one prefab per entry, addressed "Scene3D/<Name>.prefab" in ui.bundle (client Docs/dev/MiniGame/README.md,
+    // becomes one prefab per entry, addressed "Scene3D/<Name>.prefab" in scene3d.bundle (client Docs/dev/MiniGame/README.md,
     // "Pack format"). glTF is right-handed, Unity left-handed: X is mirrored (positions and normals -x, quaternions
     // (x, -y, -z, w), inverse bind matrices S*M*S, triangle winding reversed). Materials use the stage shader with the
     // glTF base colour; the animations GLB becomes legacy clips on an Animation component at the prefab root, bound by
@@ -88,8 +88,9 @@ namespace WindyVerse.ModBuild
             }
         }
 
-        // Builds every prefab; returns address -> prefab asset path.
-        public static SortedDictionary<string, string> BuildAll(string packName, SortedDictionary<string, Source> sources)
+        // Builds every prefab and gives its objects stable ids; returns address -> prefab asset path.
+        public static SortedDictionary<string, string> BuildAll(string packName, SortedDictionary<string, Source> sources,
+            MiniGameStableIds ids)
         {
             var built = new SortedDictionary<string, string>(StringComparer.Ordinal);
             var folder = BuildFolder + "/" + packName + "/" + Folder;
@@ -108,7 +109,7 @@ namespace WindyVerse.ModBuild
 
             foreach (var pair in sources)
             {
-                built[AddressPrefix + pair.Key + PrefabExtension] = new Builder(pair.Value, shader).Build(folder);
+                built[AddressPrefix + pair.Key + PrefabExtension] = new Builder(pair.Value, shader).Build(folder, ids);
             }
 
             return built;
@@ -153,7 +154,7 @@ namespace WindyVerse.ModBuild
                 _shader = shader;
             }
 
-            public string Build(string folder)
+            public string Build(string folder, MiniGameStableIds ids)
             {
                 _model = MiniGameGlb.Load(_source.Model);
                 var root = new GameObject(_source.Name);
@@ -204,12 +205,35 @@ namespace WindyVerse.ModBuild
                         throw new InvalidOperationException("The prefab did not save: " + prefabPath);
                     }
 
+                    for (var i = 0; i < _assets.Count; i++)
+                    {
+                        ids.Add(_assets[i], containerPath + "#" + i);
+                    }
+
+                    AddIds(AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath).transform, prefabPath, ids);
+
                     Debug.Log(_report.ToString());
                     return prefabPath;
                 }
                 finally
                 {
                     UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+
+            // Keys by sibling index: names may repeat.
+            private static void AddIds(Transform node, string key, MiniGameStableIds ids)
+            {
+                ids.Add(node.gameObject, key);
+                var components = node.GetComponents<Component>();
+                for (var i = 0; i < components.Length; i++)
+                {
+                    ids.Add(components[i], key + "#" + i);
+                }
+
+                for (var i = 0; i < node.childCount; i++)
+                {
+                    AddIds(node.GetChild(i), key + "/" + i, ids);
                 }
             }
 

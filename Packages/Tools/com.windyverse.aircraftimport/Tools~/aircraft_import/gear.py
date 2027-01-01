@@ -54,6 +54,12 @@ def rest_normal(spec):
     return normal if normal[1] > 0 else [-c for c in normal]
 
 
+def _end_angle(chunk):
+    """Doors can close again and links can turn back before full extension. Match LandingGearJoint.Share(1)."""
+    ease = chunk.get("ease")
+    return chunk["angle"] * ease[-1] if isinstance(ease, list) else chunk["angle"]
+
+
 def _search(leg, chunks, wheel, hook_local, target):
     """Every combination of the free chunks' axes, first chunk outermost; ties keep the first."""
     free = [i for i, c in enumerate(leg["chunks"]) if c.get("axis") is None]
@@ -64,7 +70,7 @@ def _search(leg, chunks, wheel, hook_local, target):
         for i, a in zip(free, combo):
             axes[i] = AXES[a]
         for node, base, chunk, axis in zip(chunks, bases, leg["chunks"], axes):
-            node.rotation = mathx.multiply(base, mathx.angle_axis(chunk["angle"], axis))
+            node.rotation = mathx.multiply(base, mathx.angle_axis(_end_angle(chunk), axis))
         error = mathx.distance(mathx.to_root(wheel, hook_local), target)
         # Mirrored axes can tie exactly; rounding noise must not pick the later one.
         if error < best - 1e-6:
@@ -91,7 +97,7 @@ def _joints(spec, leg, chunks, carrier, rest_up, report):
     joints = []
     for node, base, chunk, axis in zip(chunks, bases, leg["chunks"], axes):
         angle = chunk["angle"]
-        moved = mathx.multiply(base, mathx.angle_axis(angle, axis))
+        moved = mathx.multiply(base, mathx.angle_axis(_end_angle(chunk), axis))
         window = chunk.get("window") or leg.get("window") or [0, 1]
         ease = chunk.get("ease") or leg.get("ease", "linear")
         joints.append({"node": node, "retracted": base if rest_up else moved, "axis": axis,

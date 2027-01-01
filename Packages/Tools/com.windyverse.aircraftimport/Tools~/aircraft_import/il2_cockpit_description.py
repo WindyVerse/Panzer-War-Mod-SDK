@@ -4,10 +4,11 @@ il2_instruments.py: the export's files, its material states, its sight materials
 The export folder holds <type>.fbx, materials.json, Textures/, <type>.cockpit.json (eye, look limits, night
 materials, instrument code) and <type>.glb (node tree and hidden chunks)."""
 import json
+import math
 import os
 
-from . import il2_instruments
-from .cockpit_description import MIN_WORLD_NEAR, WORLD_NEAR
+from . import il2_instruments, mathx
+from .cockpit_description import EVER, MIN_WORLD_NEAR, WORLD_NEAR
 from .spec import SpecError
 from .stage import gltf_nodes
 
@@ -15,6 +16,8 @@ from .stage import gltf_nodes
 BLEND_CLIP = 0.004
 # The class.lookLimits fields of the sidecar (il2_cockpit_class.py reads them up the class chain).
 LOOK_LIMITS = ("minMaxAzimut", "maxTangage", "minTangage")
+# CockpitChannels.GunsightView: 1 while the head is on the gunsight.
+GUNSIGHT_VIEW = "GunsightView"
 # A bomb aimer's eyepiece (CAMERAAIM) looks straight down in the model, which the bombsight view relies on
 # (FlightBombsightCameraMode turns the model's stage with the view from that rest direction); the most its y may differ.
 SIGHT_DOWN = [0.0, -1.0, 0.0]
@@ -31,12 +34,20 @@ def _load(path):
         return json.load(f)
 
 
+def _is_aperture(row):
+    """IL-2's sight mask (the Z_Z_MASK chunk): a blended material of no colour at all that writes depth, a plate with an
+    aperture at the sight glass that the reticle shows through. Classes name it Mask, mask or ReticleMask; the
+    telescope sights' textured Mask (SBD-3, D3A1) is a visible plate of their aiming view, not an aperture."""
+    color = row.get("baseColorFactor") or [1, 1, 1, 1]
+    return (row.get("alphaMode") == "BLEND" and len(color) == 4 and color[3] == 0
+            and not (row.get("il2") or {}).get("tfNoWriteZ"))
+
+
 def _surface(row, reticles):
     """(surface, alpha clip, writes depth) from the source material state."""
-    # IL-2's sight: the mask is a depth-only plate with an aperture at the sight glass; the reticle shows through it.
-    if row["name"] == "Mask":
+    if _is_aperture(row):
         # Its colour is fully transparent: nothing may be clipped. Its depth is the aperture.
-        return "Mask", 0.0, not (row.get("il2") or {}).get("tfNoWriteZ")
+        return "Mask", 0.0, True
     if not row.get("texture"):
         return "Hidden", 0.0, False
     if row["name"] in reticles:
@@ -74,7 +85,7 @@ def _eye(hooks, rows):
     if not camera:
         raise SpecError("the cockpit sidecar has no hooks.camera.CAMERA")
     aim = (hooks.get("CAMERAAIM") or {}).get("unity")
-    if not aim or not any(row["name"] == "Mask" for row in rows):
+    if not aim or not any(_is_aperture(row) for row in rows):
         return camera
     return [aim[0], aim[1], camera[2]]
 
@@ -124,6 +135,42 @@ def _gunner_eye(hooks, known):
     if node is None:
         raise SpecError(f"the gunner's CAMERA hook sits on {camera.get('chunk')!r}, which is not in the model")
     return list(camera["unity"]), node["name"], list(camera["unityForward"]), list(camera["unityUp"])
+
+
+def _rest_view(description, nodes):
+    """Include the eye's fixed animation turns in the rest view. The eye point stays in the bind pose:
+    the cooked eye rides its node and already follows those turns at runtime."""
+    fixed = {n["node"].lower(): [turn for turn in n["turns"] if turn["offset"] and not turn["inputs"]
+                                 and not turn.get("gate")] for n in description["needles"]}
+    if not any(fixed.values()):
+        return
+    by_name = {n["name"].lower(): n for n in nodes}
+    path = []
+    name = description["eyeNode"].lower()
+    while name in by_name:
+        if name in path:
+            raise SpecError(f"cycle in the cockpit CAMERA hierarchy at {name}")
+        path.append(name)
+        name = (by_name[name].get("parent") or "").lower()
+
+    # Apply child turns first. Each axis is still in the bind frame, and the evaluator multiplies turns in
+    # declaration order, so the last turn of one binding acts first on the camera vectors.
+    for i, name in enumerate(path):
+        for turn in reversed(fixed.get(name, [])):
+            # Undo the local axis mapping in il2_instruments.AXES. Rotation axes change sign on reflection.
+            x, y, z = turn["axis"]
+            axis = [y, x, -z]
+            for ancestor in path[i:]:
+                attach = by_name[ancestor].get("hierarchyAttach")
+                if attach is not None:
+                    axis = [mathx.dot(row, axis) for row in attach[:3]]
+            length = math.sqrt(mathx.dot(axis, axis))
+            if not math.isfinite(length) or length < 1e-6:
+                raise SpecError(f"invalid cockpit CAMERA rotation axis at {name}")
+            x, y, z = (v / length for v in axis)
+            rotation = mathx.angle_axis(turn["offset"], [y, -z, -x])  # body axis to Unity
+            for key in ("eyeForward", "eyeUp"):
+                description[key] = [round(v, 6) for v in mathx.rotate(rotation, description[key])]
 
 
 def _check_sight_down(hook):
@@ -217,6 +264,14 @@ def convert(directory, weapons=None, guns=None, role="pilot", airframe=None, tur
         description["aimEye"] = list(aim)
         if (source.get("gsZN") or 0) > 0:
             description["aimWorldNear"] = source["gsZN"]
+    # A telescope sight (CockpitSBD3, CockpitD3A1): no reticle on a glass, but the class's own gunsight view
+    # (doSetSimpleUse) shows its sight box once the head is on CAMERAAIM and sets IL-2's horizontal field of view.
+    view = source.get("aimView")
+    telescope = view if view and aim and not has_reticle and role == "pilot" else None
+    if telescope:
+        description["telescope"] = {"eye": list(aim), "fov": telescope.get("fov") or 0.0}
+        if (source.get("gsZN") or 0) > 0:
+            description["aimWorldNear"] = source["gsZN"]
     gyro = bool(source.get("gyroSight"))
     description["gyroSight"] = gyro
     # The head out of the open canopy (CockpitPilot's head-up hook, HookPilot.doUp): the head on CAMERAUP.
@@ -239,6 +294,8 @@ def convert(directory, weapons=None, guns=None, role="pilot", airframe=None, tur
             description["needles"].append(dict(value, node=known[name.lower()]["name"]))
         else:
             skipped[name] = "not in the model"
+    if is_gunner:
+        _rest_view(description, sidecar.get("nodes", []))
     description["pressureModels"] = il2_instruments.pressure_models(description["needles"])
     # The rpm the class's rpmGeneratedPressure loses a frame rolled past 110 deg (2 in most classes, 0.5 in
     # CockpitCW_21), when the exporter found it; the description's default otherwise.
@@ -251,6 +308,15 @@ def convert(directory, weapons=None, guns=None, role="pilot", airframe=None, tur
             skipped[name] = "nothing to draw"
         else:
             description["switches"].append(dict(value, node=node["name"]))
+    # The telescope's sight box draws only while the head is on the sight (leave() hides it again).
+    for name in (telescope or {}).get("show") or []:
+        node = known.get(name.lower())
+        if node is None or not node["mesh"]:
+            skipped[name] = "nothing to draw"
+        else:
+            description["switches"] = [s for s in description["switches"] if s["node"] != node["name"]]
+            description["switches"].append({"node": node["name"], "channel": GUNSIGHT_VIEW, "index": 0,
+                                            "min": 1.0, "max": EVER, "conditions": []})
     if gyro:
         drawn = {name: node["name"] for name, node in known.items() if node["mesh"]}
         gyro_needles, gyro_switches = il2_instruments.gyro_sight(drawn)

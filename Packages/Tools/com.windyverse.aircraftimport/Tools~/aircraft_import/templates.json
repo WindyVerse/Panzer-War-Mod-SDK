@@ -16,7 +16,7 @@
       "shellMaterial": "Packages/com.shanghaiwindy.urpresources/Main/InternalDamage/Module/Material/URP-ExternalArmor.mat",
       "airframeMaterial": "Packages/com.shanghaiwindy.coreresources/BuiltInVehicles/_Shared/AeroAirframe.physicMaterial",
       "bulletTemplate": "Packages/com.shanghaiwindy.coreresources/Editor/DocumentationSamples/vehicle-basics/Tutorial-76mm-AP.asset",
-      "registerGroup": "Packages/com.shanghaiwindy.coreresources/SharedNestBuild.asset"
+      "registerGroup": "Packages/com.shanghaiwindy.coreresources/ClientUnits/SharedClientUnits.asset"
     },
     {
       "provider": "com.shanghaiwindy.middlelayer",

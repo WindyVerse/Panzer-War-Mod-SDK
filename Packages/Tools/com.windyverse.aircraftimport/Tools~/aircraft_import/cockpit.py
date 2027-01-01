@@ -318,6 +318,9 @@ def build_ops(spec, project, report, position=PILOT):
         # Written only for a riding eye: an SDK from before these fields would refuse them.
         **({"eyeNode": info["eyeNode"], "eyeForward": info["eyeForward"], "eyeUp": info["eyeUp"]}
            if info.get("eyeNode") else {}),
+        # Written only for a telescope sight, for the same reason.
+        **({"hasTelescope": True, "telescopeEyePosition": info["telescope"]["eye"],
+            "telescopeFieldOfView": info["telescope"]["fov"]} if info.get("telescope") else {}),
         "materialOffsets": Array({"material": table.remap[m["material"]], "axis": TEXTURE_AXES.index(m["axis"]),
                                   "scale": m["scale"], "inputs": Array(_input(i, models) for i in m["inputs"])}
                                  for m in info["materialOffsets"]),

@@ -89,7 +89,7 @@ Shader "WindyVerse/Vehicle/Cockpit"
             real4 sh[7] = { unity_SHAr, unity_SHAg, unity_SHAb, unity_SHBr, unity_SHBg, unity_SHBb, unity_SHC };
             return half3(max(real3(0.0, 0.0, 0.0), SampleSH9(sh, real3(normalWS))));
         }
-#line 34 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleCockpit.windyshader"
+#line 35 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleCockpit.windyshader"
         void CockpitSun(out half3 color, out half3 direction)
         {
             Light sun = GetMainLight();
@@ -196,7 +196,7 @@ Shader "WindyVerse/Vehicle/Cockpit"
 
             return specularTerm;
         }
-#line 95 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleCockpit.windyshader"
+#line 96 "Packages/com.shanghaiwindy.middlelayer/Shader/Vehicle/VehicleCockpit.windyshader"
         TEXTURE2D(_BaseMap);    SAMPLER(sampler_BaseMap);
         TEXTURE2D(_BumpMap);    SAMPLER(sampler_BumpMap);
         TEXTURE2D(_MaskMap);    SAMPLER(sampler_MaskMap);
@@ -373,5 +373,5 @@ Shader "WindyVerse/Vehicle/Cockpit"
             ENDHLSL
         }
     }
-    Fallback "Universal Render Pipeline/Unlit"
+    Fallback Off
 }

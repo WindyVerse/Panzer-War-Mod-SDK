@@ -1,0 +1,40 @@
+#pragma only_renderers d3d11 vulkan metal
+#pragma kernel BuildDepthTiles
+#include "AtlasDepthTiles.hlsl"
+
+Texture2D<float> _AtlasDepthImage;
+RWTexture2D<float> _AtlasDepthLevels;
+uint _AtlasDepthWidth;
+
+groupshared float Tile[TILE_LANES][TILE_LANES];
+
+float EyeDepth(uint2 pixel)
+{
+    float value = _AtlasDepthImage.Load(int3(pixel, 0));
+    return value > 0 ? value : UNCOVERED_DEPTH;
+}
+
+// All four levels fit in one workgroup. No cross-group dependency or
+// read/write alias between two texture mips, including on mobile backends.
+[numthreads(TILE_LANES, TILE_LANES, 1)]
+void BuildDepthTiles(uint3 id : SV_DispatchThreadID, uint3 lane : SV_GroupThreadID)
+{
+    uint2 pixel = id.xy * FIRST_FOOTPRINT;
+    float depth = max(max(EyeDepth(pixel), EyeDepth(pixel + uint2(1, 0))),
+                      max(EyeDepth(pixel + uint2(0, 1)), EyeDepth(pixel + uint2(1, 1))));
+    Tile[lane.y][lane.x] = depth;
+    uint baseWidth = _AtlasDepthWidth / FIRST_FOOTPRINT;
+    _AtlasDepthLevels[DepthTexel(id.xy, baseWidth, baseWidth)] = depth;
+
+    [unroll] for (uint step = 2; step <= TILE_LANES; step *= 2)
+    {
+        GroupMemoryBarrierWithGroupSync();
+        if ((lane.x | lane.y) & (step - 1))
+            continue;
+        uint halfStep = step / 2;
+        float otherRow = max(Tile[lane.y + halfStep][lane.x], Tile[lane.y + halfStep][lane.x + halfStep]);
+        depth = max(depth, max(Tile[lane.y][lane.x + halfStep], otherRow));
+        Tile[lane.y][lane.x] = depth;
+        _AtlasDepthLevels[DepthTexel(id.xy / step, baseWidth / step, baseWidth)] = depth;
+    }
+}

@@ -33,18 +33,25 @@ MonoBehaviour:
   locomotion:
     movingTurnSpeed: 540
     standingTurnSpeed: 72
-    aimTurnSpeed: 900
+    aimTurnSpeed: 540
     turnStartAngle: 40
     turnEndAngle: 8
     largeTurnAngle: 80
-    relaxedDelay: 4
+    catchUpAngle: 45
+    maxTurnRate: 2.2
+    aimStartAngle: 15
+    aimEndAngle: 3
+    aimGain: 9
+    aimSlowest: 90
+    relaxedDelay: 8
     poseBlendTime: 0.25
+    raiseTime: 0.09
     fidgetInterval: 15
     walkStopPhase: 0
     jogStopPhase: 0.9041667
     runStopPhase: 0.9416667
     crouchStopPhase: 0
-    stopPhaseWindow: 0.12
+    stopPhaseWindow: 0.18
   firstPersonView:
     eyeHeightRatio: 0.92
     eyeForward: 0.04
@@ -59,18 +66,221 @@ MonoBehaviour:
     settleTime: 0.1
     landingOffset: 0.018
     sprintFieldOfViewBoost: 4
-    swayFrequency: 5
-    swayDamping: 0.6
+    swayFrequency: 4.25
+    swayDamping: 0.72
     strafeRoll: 0.5
     strafeShift: 0.0015
     verticalLag: 0.0018
-    kickBack: 0.025
-    kickRise: 2
-    maxKickBack: 0.04
-    maxKickRise: 4
-    kickFrequency: 9
-    kickDamping: 0.55
-    landingViewDip: 0.05
+    landingViewDip: 0.041
+    reloadLook: 0.8
+    emptyReloadLook: 1.8
+    reloadLookTime: 0.35
+    kicks:
+    - weaponType: 0
+      ordinaryRecoil: 0.45
+      hip: {back: 0.014, rise: 5, turn: 1.4, roll: 1.5}
+      aim: {back: 0.01, rise: 2.2, turn: 0.5, roll: 0.6}
+      attack: 90
+      frequency: 3.2
+      damping: 0.7
+      viewRoll: 0.15
+      viewWiden: 0.5
+      contactScale: 0.7
+    - weaponType: 1
+      ordinaryRecoil: 0.37
+      hip: {back: 0.014, rise: 1.4, turn: 0.8, roll: 1}
+      aim: {back: 0.009, rise: 0.45, turn: 0.25, roll: 0.35}
+      attack: 90
+      frequency: 3.4
+      damping: 0.7
+      viewRoll: 0.15
+      viewWiden: 0.5
+      contactScale: 1
+    - weaponType: 2
+      ordinaryRecoil: 0.52
+      hip: {back: 0.02, rise: 1.8, turn: 0.9, roll: 1.2}
+      aim: {back: 0.013, rise: 0.6, turn: 0.3, roll: 0.4}
+      attack: 90
+      frequency: 3
+      damping: 0.7
+      viewRoll: 0.15
+      viewWiden: 0.5
+      contactScale: 1
+    - weaponType: 3
+      ordinaryRecoil: 0.55
+      hip: {back: 0.018, rise: 1.4, turn: 0.9, roll: 1.2}
+      aim: {back: 0.012, rise: 0.5, turn: 0.3, roll: 0.5}
+      attack: 90
+      frequency: 3
+      damping: 0.75
+      viewRoll: 0.15
+      viewWiden: 0.5
+      contactScale: 1.2
+    - weaponType: 4
+      ordinaryRecoil: 0.72
+      hip: {back: 0.028, rise: 2.8, turn: 0.9, roll: 1.5}
+      aim: {back: 0.018, rise: 1.1, turn: 0.3, roll: 0.5}
+      attack: 90
+      frequency: 2.4
+      damping: 0.7
+      viewRoll: 0.25
+      viewWiden: 0.9
+      contactScale: 1
+    - weaponType: 5
+      ordinaryRecoil: 1.9
+      hip: {back: 0.045, rise: 4.5, turn: 0.9, roll: 2.5}
+      aim: {back: 0.03, rise: 2, turn: 0.4, roll: 1}
+      attack: 90
+      frequency: 1.9
+      damping: 0.72
+      viewRoll: 0.4
+      viewWiden: 1.5
+      contactScale: 1
+    - weaponType: 6
+      ordinaryRecoil: 0.8
+      hip: {back: 0.03, rise: 3, turn: 0.8, roll: 2}
+      aim: {back: 0.02, rise: 1.5, turn: 0.4, roll: 1}
+      attack: 90
+      frequency: 1.8
+      damping: 0.8
+      viewRoll: 0.4
+      viewWiden: 1.5
+      contactScale: 1.2
+    - weaponType: 7
+      ordinaryRecoil: 1.25
+      hip: {back: 0.045, rise: 5, turn: 1.1, roll: 2.5}
+      aim: {back: 0.028, rise: 2.2, turn: 0.4, roll: 1}
+      attack: 90
+      frequency: 2
+      damping: 0.72
+      viewRoll: 0.4
+      viewWiden: 1.5
+      contactScale: 1
+    contacts:
+    - contact: 1
+      shift: {x: 0, y: -0.008, z: 0}
+      turn: {x: 3, y: 0, z: 0}
+      view: {x: 0.4, y: -0.35, z: 0.8}
+      body: 0.3
+    - contact: 2
+      shift: {x: 0, y: 0.009, z: 0}
+      turn: {x: -3, y: 0, z: 0}
+      view: {x: 1.2, y: 0.2, z: -1.4}
+      body: 1.1
+    - contact: 3
+      shift: {x: 0, y: 0.003, z: 0}
+      turn: {x: -1.2, y: 0, z: 0}
+      view: {x: -0.6, y: 0, z: -0.7}
+      body: 0.5
+    - contact: 4
+      shift: {x: 0, y: 0, z: -0.008}
+      turn: {x: -2, y: 0, z: 0}
+      view: {x: -0.4, y: 0.3, z: -0.5}
+      body: 0.4
+    - contact: 5
+      shift: {x: 0, y: 0, z: 0.008}
+      turn: {x: 3, y: 0, z: -2}
+      view: {x: 1.7, y: -0.3, z: -1.5}
+      body: 0.8
+  cameraRecoil:
+    kickSpeed: 55
+    recoverySpeed: 8.5
+    thumbShare: 0.75
+  weaponPaces:
+  - weaponType: 0
+    aimedSpeed: 0.85
+    drawTime: 0.3
+    holsterTime: 0.15
+    hipHold: {x: 0, y: -0.03, z: -0.01}
+  - weaponType: 1
+    aimedSpeed: 0.8
+    drawTime: 0.45
+    holsterTime: 0.2
+    hipHold: {x: 0, y: -0.035, z: 0.016}
+  - weaponType: 2
+    aimedSpeed: 0.7
+    drawTime: 0.55
+    holsterTime: 0.23
+    hipHold: {x: 0, y: -0.03, z: 0.012}
+  - weaponType: 3
+    aimedSpeed: 0.5
+    drawTime: 0.9
+    holsterTime: 0.33
+    hipHold: {x: 0, y: -0.03, z: 0.01}
+  - weaponType: 4
+    aimedSpeed: 0.6
+    drawTime: 0.7
+    holsterTime: 0.27
+    hipHold: {x: 0, y: -0.025, z: 0.008}
+  - weaponType: 5
+    aimedSpeed: 0.5
+    drawTime: 0.63
+    holsterTime: 0.25
+    hipHold: {x: 0, y: -0.02, z: 0.004}
+  - weaponType: 6
+    aimedSpeed: 0.5
+    drawTime: 0.9
+    holsterTime: 0.35
+    hipHold: {x: 0, y: 0, z: 0}
+  - weaponType: 7
+    aimedSpeed: 0.75
+    drawTime: 0.63
+    holsterTime: 0.25
+    hipHold: {x: 0, y: -0.02, z: 0.01}
+  handlingSounds:
+    draw:
+      Guid:
+        Data1: -53493771
+        Data2: 1166928119
+        Data3: -650120019
+        Data4: 1355377436
+      Path: event:/army/weapon/common/handling
+    holster:
+      Guid:
+        Data1: -53493771
+        Data2: 1166928119
+        Data3: -650120019
+        Data4: 1355377436
+      Path: event:/army/weapon/common/handling
+  casingSound:
+    landing:
+      Guid:
+        Data1: 691302284
+        Data2: 1202381350
+        Data3: -1867401305
+        Data4: 1007794203
+      Path: event:/army/weapon/common/casing_drop
+    minDelay: 0.3
+    maxDelay: 0.5
+    interval: 0.12
+  spentCases:
+    mesh: {fileID: 5735468495157528360, guid: 07b25d316519f6b4a93b9a5a5f5dc8b3, type: 3}
+    looks:
+    - kind: 1
+      material: {fileID: 2100000, guid: e9364ed04e944984b995bc8378133adf, type: 2}
+      diameter: 0.0098
+      length: 0.02
+    - kind: 2
+      material: {fileID: 2100000, guid: e9364ed04e944984b995bc8378133adf, type: 2}
+      diameter: 0.011
+      length: 0.045
+    - kind: 3
+      material: {fileID: 2100000, guid: e9364ed04e944984b995bc8378133adf, type: 2}
+      diameter: 0.0204
+      length: 0.099
+    - kind: 4
+      material: {fileID: 2100000, guid: ad0b39063caf487bab54d1b79ab0b793, type: 2}
+      diameter: 0.0204
+      length: 0.07
+    lifetime: 0.7
+    gravity: 1
+    distance: 25
+    limit: 48
+    spin: 900
+    spread: 0.12
+  rifleHitEffect:
+    vfxName: FPS_Hit_Soldier
+  runWhileReloading: 1
   runSpeed: 4.8
   jump:
     height: 1.3

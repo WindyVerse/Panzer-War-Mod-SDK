@@ -11,17 +11,20 @@ using UnityEngine.U2D;
 
 namespace WindyVerse.ModBuild
 {
-    // Batch-mode entry that builds a mini-game pack's ui.bundle for the active build target:
+    // Batch-mode entry that builds a mini-game pack's bundles for the active build target:
     //   -executeMethod WindyVerse.ModBuild.MiniGameBuild.Build -miniGamePack Packages/<package name>
     //       [-miniGameShared Packages/<shared>,Packages/<shared>] -miniGameOutput <folder>
-    // The bundle holds UI/ (UXML, USS) of the shared sources and the pack under their pack-relative paths
-    // ("UI/Gomoku/Main.uxml"; the pack wins on the same path) and one sprite atlas of every texture under their Art/,
-    // addressed "Art/Sprites.spriteatlas"; a sprite keeps its file name without the extension ("icon.gomoku"). Each
-    // Art/Stage/<Atlas>/ folder is a stage atlas of its own, addressed "Art/Stage/<Atlas>.spriteatlas", and stays out
-    // of the UI atlas; a folder with atlas.json is pre-packed instead: its manifest, page PNGs and scenes/*.json go in
-    // as they are, addressed "Art/Stage/<Atlas>/<file>" (MiniGameStageAtlasImporter). Each Scene3D/scene3d.json entry
-    // becomes a prefab addressed "Scene3D/<Name>.prefab" (MiniGameScene3D; the pack wins on a name). The bundle lands in
-    // <folder>/<platform>/ui.bundle (Docs/minigames.md).
+    // They land in <folder>/<platform>/ (Docs/minigames.md), named as the client's PackBundles names them. An update
+    // downloads only the bundles that changed, so art that changes on its own has its own bundle:
+    // - ui.bundle: UI/ (UXML, USS) of the shared sources and the pack under their pack-relative paths
+    //   ("UI/Gomoku/Main.uxml"; the pack wins on the same path) and one sprite atlas of every texture under their Art/,
+    //   addressed "Art/Sprites.spriteatlas"; a sprite keeps its file name without the extension ("icon.gomoku").
+    // - stage.<atlas>.bundle (lowercase): one Art/Stage/<Atlas>/ folder, a stage atlas of its own addressed
+    //   "Art/Stage/<Atlas>.spriteatlas"; a folder with atlas.json is pre-packed instead: its manifest, page PNGs and
+    //   scenes/*.json go in as they are, addressed "Art/Stage/<Atlas>/<file>" (MiniGameStageAtlasImporter).
+    // - scene3d.bundle: each Scene3D/scene3d.json entry as a prefab addressed "Scene3D/<Name>.prefab" (MiniGameScene3D;
+    //   the pack wins on a name).
+    // The same sources must give the same bytes: generated assets keep fixed GUIDs and ids (MiniGameStableIds).
     public static class MiniGameBuild
     {
         public const string AtlasAddress = "Art/Sprites.spriteatlas";
@@ -30,7 +33,10 @@ namespace WindyVerse.ModBuild
         private const string SharedArgument = "-miniGameShared";
         private const char SharedSeparator = ',';
         private const string OutputArgument = "-miniGameOutput";
-        private const string BundleName = "ui.bundle";
+        private const string UiBundle = "ui.bundle";
+        private const string Scene3DBundle = "scene3d.bundle";
+        private const string StageBundlePrefix = "stage.";
+        private const string BundleExtension = ".bundle";
         private const string UiFolder = "UI";
         private const string ArtFolder = "Art";
         private const string StageFolder = "Art/Stage";
@@ -40,6 +46,7 @@ namespace WindyVerse.ModBuild
         private const string JsonExtension = ".json";
         private const string AtlasFolder = "Assets/MiniGameBuild";
         private const string AtlasExtension = ".spriteatlasv2";
+        private const string MetaExtension = ".meta";
         private const string UxmlExtension = ".uxml";
         private const string UssExtension = ".uss";
         private const string TssExtension = ".tss";
@@ -47,6 +54,13 @@ namespace WindyVerse.ModBuild
         private const int AtlasMaxTextureSize = 2048;
         private const int ExitSuccess = 0;
         private const int ExitFailure = 1;
+
+        // The assets of one bundle and their addresses, index by index.
+        private sealed class BundleContent
+        {
+            public readonly List<string> Assets = new List<string>();
+            public readonly List<string> Addresses = new List<string>();
+        }
 
         public static void Build()
         {
@@ -71,35 +85,40 @@ namespace WindyVerse.ModBuild
                 var ui = new Dictionary<string, string>();
                 var textures = new Dictionary<string, string>();
                 var stageAtlases = new SortedDictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
-                var stageFiles = new SortedDictionary<string, string>(StringComparer.Ordinal);
+                var prePacked = new SortedDictionary<string, SortedDictionary<string, string>>(StringComparer.Ordinal);
                 var scenePrefabs = new SortedDictionary<string, MiniGameScene3D.Source>(StringComparer.Ordinal);
                 foreach (var root in roots)
                 {
                     CollectUi(root, ui);
                     CollectTextures(root, textures);
-                    CollectStageTextures(root, stageAtlases, stageFiles);
+                    CollectStageTextures(root, stageAtlases, prePacked);
                     MiniGameScene3D.Collect(root, scenePrefabs);
                 }
 
-                var assets = new List<string>();
-                var addresses = new List<string>();
+                var bundles = new SortedDictionary<string, BundleContent>(StringComparer.Ordinal);
                 foreach (var pair in ui)
                 {
-                    addresses.Add(pair.Key);
-                    assets.Add(pair.Value);
+                    AddAsset(bundles, UiBundle, pair.Key, pair.Value);
                 }
 
-                foreach (var pair in stageFiles)
+                foreach (var atlas in prePacked)
                 {
-                    addresses.Add(pair.Key);
-                    assets.Add(pair.Value);
+                    foreach (var pair in atlas.Value)
+                    {
+                        AddAsset(bundles, StageBundle(atlas.Key), pair.Key, pair.Value);
+                    }
                 }
 
                 var atlasPath = BuildAtlas(Path.GetFileName(packRoot), new List<string>(textures.Values), target);
                 if (atlasPath != null)
                 {
-                    assets.Add(atlasPath);
-                    addresses.Add(AtlasAddress);
+                    AddAsset(bundles, UiBundle, AtlasAddress, atlasPath);
+                }
+
+                // A mode pack on the battle HUD has only its icon; the client needs the bundle either way.
+                if (!bundles.ContainsKey(UiBundle))
+                {
+                    throw new InvalidOperationException("Nothing to build: " + packRoot + " has no UI/ or Art/ assets");
                 }
 
                 foreach (var pair in stageAtlases)
@@ -108,26 +127,25 @@ namespace WindyVerse.ModBuild
                         new List<string>(pair.Value.Values), target);
                     if (stagePath != null)
                     {
-                        assets.Add(stagePath);
-                        addresses.Add(StageAddressPrefix + pair.Key + AtlasAddressExtension);
+                        AddAsset(bundles, StageBundle(pair.Key), StageAddressPrefix + pair.Key + AtlasAddressExtension,
+                            stagePath);
                     }
                 }
 
-                foreach (var pair in MiniGameScene3D.BuildAll(Path.GetFileName(packRoot), scenePrefabs))
+                var ids = new MiniGameStableIds();
+                foreach (var pair in MiniGameScene3D.BuildAll(Path.GetFileName(packRoot), scenePrefabs, ids))
                 {
-                    addresses.Add(pair.Key);
-                    assets.Add(pair.Value);
-                }
-
-                if (assets.Count == 0)
-                {
-                    throw new InvalidOperationException("Nothing to build: " + packRoot + " has no UI/, Art/ or Scene3D/ assets");
+                    AddAsset(bundles, Scene3DBundle, pair.Key, pair.Value);
                 }
 
                 var bundleFolder = Path.Combine(output, platform);
-                BuildBundle(target, assets, addresses, bundleFolder);
-                Debug.Log("Mini-game bundle built: " + Path.Combine(bundleFolder, BundleName) + " (" + assets.Count +
-                          " assets)\n" + string.Join("\n", addresses));
+                BuildBundles(target, bundles, ids, bundleFolder);
+                foreach (var pair in bundles)
+                {
+                    Debug.Log("Mini-game bundle built: " + Path.Combine(bundleFolder, pair.Key) + " (" +
+                              pair.Value.Assets.Count + " assets)\n" + string.Join("\n", pair.Value.Addresses));
+                }
+
                 EditorApplication.Exit(ExitSuccess);
             }
             catch (Exception e)
@@ -135,6 +153,24 @@ namespace WindyVerse.ModBuild
                 Debug.LogException(e);
                 EditorApplication.Exit(ExitFailure);
             }
+        }
+
+        private static void AddAsset(SortedDictionary<string, BundleContent> bundles, string bundleName, string address,
+            string assetPath)
+        {
+            if (!bundles.TryGetValue(bundleName, out var content))
+            {
+                content = new BundleContent();
+                bundles.Add(bundleName, content);
+            }
+
+            content.Addresses.Add(address);
+            content.Assets.Add(assetPath);
+        }
+
+        private static string StageBundle(string atlasName)
+        {
+            return StageBundlePrefix + atlasName.ToLowerInvariant() + BundleExtension;
         }
 
         // The platform folder names of the pack format (client Docs/dev/MiniGame/README.md, "Pack format").
@@ -197,9 +233,9 @@ namespace WindyVerse.ModBuild
         }
 
         // Atlas name (the folder under root/Art/Stage) -> sprite name -> texture path; a pre-packed atlas folder adds
-        // its files to prePacked instead (address -> asset path).
+        // its files to prePacked instead (atlas name -> address -> asset path).
         private static void CollectStageTextures(string root, SortedDictionary<string, Dictionary<string, string>> found,
-            SortedDictionary<string, string> prePacked)
+            SortedDictionary<string, SortedDictionary<string, string>> prePacked)
         {
             var folder = root + "/" + StageFolder;
             if (!AssetDatabase.IsValidFolder(folder))
@@ -214,7 +250,13 @@ namespace WindyVerse.ModBuild
                 if (File.Exists(manifest))
                 {
                     found.Remove(name);
-                    CollectPrePacked(atlasFolder, manifest, StageAddressPrefix + name + "/", prePacked);
+                    if (!prePacked.TryGetValue(name, out var files))
+                    {
+                        files = new SortedDictionary<string, string>(StringComparer.Ordinal);
+                        prePacked.Add(name, files);
+                    }
+
+                    CollectPrePacked(atlasFolder, manifest, StageAddressPrefix + name + "/", files);
                     continue;
                 }
 
@@ -298,6 +340,9 @@ namespace WindyVerse.ModBuild
             var atlasAsset = new SpriteAtlasAsset();
             atlasAsset.Add(sprites.ToArray());
             SpriteAtlasAsset.Save(atlasAsset, atlasPath);
+            // The object ids in the bundle come from the GUID: a fixed one, or unchanged art would give other bytes.
+            File.WriteAllText(atlasPath + MetaExtension,
+                "fileFormatVersion: 2\nguid: " + Hash128.Compute(atlasPath) + "\n");
             AssetDatabase.ImportAsset(atlasPath, ImportAssetOptions.ForceSynchronousImport);
 
             var importer = (SpriteAtlasImporter)AssetImporter.GetAtPath(atlasPath);
@@ -355,7 +400,8 @@ namespace WindyVerse.ModBuild
             importer.SaveAndReimport();
         }
 
-        private static void BuildBundle(BuildTarget target, List<string> assets, List<string> addresses, string bundleFolder)
+        private static void BuildBundles(BuildTarget target, SortedDictionary<string, BundleContent> bundles,
+            MiniGameStableIds ids, string bundleFolder)
         {
             var staging = Path.Combine(Path.GetFullPath(Path.Combine(Application.dataPath, "..")), "Temp", "MiniGameBundle");
             if (Directory.Exists(staging))
@@ -363,13 +409,18 @@ namespace WindyVerse.ModBuild
                 Directory.Delete(staging, true);
             }
 
-            var build = new AssetBundleBuild
+            var builds = new List<AssetBundleBuild>();
+            foreach (var pair in bundles)
             {
-                assetBundleName = BundleName,
-                assetNames = assets.ToArray(),
-                addressableNames = addresses.ToArray(),
-            };
-            var content = new BundleBuildContent(new[] { build });
+                builds.Add(new AssetBundleBuild
+                {
+                    assetBundleName = pair.Key,
+                    assetNames = pair.Value.Assets.ToArray(),
+                    addressableNames = pair.Value.Addresses.ToArray(),
+                });
+            }
+
+            var content = new BundleBuildContent(builds);
             var parameters = new BundleBuildParameters(target, BuildPipeline.GetBuildTargetGroup(target), staging)
             {
                 BundleCompression = UnityEngine.BuildCompression.LZ4,
@@ -383,10 +434,22 @@ namespace WindyVerse.ModBuild
             try
             {
                 IBundleBuildResults results;
-                var code = ContentPipeline.BuildAssetBundles(parameters, content, out results);
+                var tasks = DefaultBuildTasks.Create(DefaultBuildTasks.Preset.AssetBundleCompatible);
+                var code = ContentPipeline.BuildAssetBundles(parameters, content, out results, tasks, ids);
                 if (code < ReturnCode.Success)
                 {
                     throw new InvalidOperationException("The bundle build failed: " + code);
+                }
+
+                foreach (var pair in results.BundleInfos)
+                {
+                    // The client opens a stage bundle only when its atlas is used, so nothing may need another bundle.
+                    if (pair.Value.Dependencies.Length > 0)
+                    {
+                        throw new InvalidOperationException(pair.Key + " uses assets of " +
+                                                            string.Join(", ", pair.Value.Dependencies) +
+                                                            "; UI/ and Scene3D/ must not reference files under " + StageFolder);
+                    }
                 }
             }
             finally
@@ -396,7 +459,15 @@ namespace WindyVerse.ModBuild
             }
 
             Directory.CreateDirectory(bundleFolder);
-            File.Copy(Path.Combine(staging, BundleName), Path.Combine(bundleFolder, BundleName), true);
+            foreach (var old in Directory.GetFiles(bundleFolder, "*" + BundleExtension))
+            {
+                File.Delete(old);
+            }
+
+            foreach (var name in bundles.Keys)
+            {
+                File.Copy(Path.Combine(staging, name), Path.Combine(bundleFolder, name));
+            }
         }
 
         private static string OptionalArg(string name)

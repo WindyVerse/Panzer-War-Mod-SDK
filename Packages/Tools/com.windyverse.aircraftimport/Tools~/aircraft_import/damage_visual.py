@@ -96,6 +96,8 @@ def build(spec, art, inspect, report):
         inside = sum(v for n, v in pieces if n.under(part))
         return min(max(inside / total, MIN_SHARE), MAX_SHARE) if inside > 0 else FALLBACK_SHARE
 
+    aliases = {m.get("name") or m["chunk"].replace(INTACT, ""): m["stateChunks"]
+               for m in spec.data.get("modules") or [] if m.get("stateChunks")}
     entries, summary, notes = Array(), [], []
     for module, chunk in part_chunks(spec):
         if not chunk or not chunk.endswith(INTACT):
@@ -107,7 +109,7 @@ def build(spec, art, inspect, report):
         slot = chunk[:-len(INTACT)]
         if chunk in duplicates:
             notes.append(f"{module}: chunk {chunk} is not unique")
-        entry = _entry(module, slot, intact, nodes, inspect, share, summary)
+        entry = _entry(module, slot, intact, nodes, inspect, share, summary, aliases.get(module))
         if entry is not None:
             entries.append(entry)
 
@@ -124,8 +126,15 @@ def build(spec, art, inspect, report):
     return value
 
 
-def _entry(module, slot, intact, nodes, inspect, share, summary):
+def _entry(module, slot, intact, nodes, inspect, share, summary, aliases=None):
     levels = {n: nodes[f"{slot}_D{n}"] for n in range(1, MAX_LEVEL + 1) if f"{slot}_D{n}" in nodes}
+    # Only the visual state changes. The physical part, cut root and mass still follow the model's part slot.
+    for level, name in (aliases or {}).items():
+        if level != "D0":
+            levels[int(level[1:])] = nodes[name]
+    owners = (aliases or {}).get("D0")
+    if isinstance(owners, str):
+        owners = [owners]
     cap = nodes.get(slot + "_CAP")
     part = inspect["partSlots"][slot]
     is_part = part != inspect["partCount"] - 1
@@ -142,14 +151,24 @@ def _entry(module, slot, intact, nodes, inspect, share, summary):
         if shown is None:
             continue
         mode = RENDERER if is_part or shown.under(intact) else OBJECT
+        hidden = Array([_target(nodes[name], RENDERER) for name in owners] if owners else [_target(intact, mode)])
         states.append({"state": state, "show": Array([_target(shown, OBJECT)]),
-                       "hide": Array([_target(intact, mode)]), "vfx": Array()})
+                       "hide": hidden, "vfx": Array()})
 
     # Every <slot>_D subtree goes, <slot>_CAP shows and the chunk falls as a wreckage; CF is the host's kill.
     cut = {"trigger": NO_TRIGGER, "hide": Array(), "show": Array(), "vfx": Array(), "debris": Array()}
     if is_part and part != inspect["slotCF"]:
         cut["trigger"] = CUT_SIGNAL
-        cut["hide"] = Array([_target(intact, OBJECT)])
+        # A cut falls back to the current damage state for every target it leaves untouched.
+        # A painted companion or a sibling damage level can live outside the debris subtree.
+        roots = [intact]
+        for node in [nodes[name] for name in owners or []] + list(levels.values()):
+            if any(node.under(root) for root in roots):
+                continue
+            if cap and cap.under(node):
+                raise ValueError(f"{module}: hiding {node.name} on cut would also hide {cap.name}")
+            roots.append(node)
+        cut["hide"] = Array([_target(root, OBJECT) for root in roots])
         cut["show"] = Array([_target(cap, OBJECT)] if cap else [])
         cut["debris"] = Array([{"root": ref(intact), "massShare": share(intact), "lifetime": LIFETIME, "spin": SPIN,
                                 "drag": DRAG, "collider": SUBTREE_CONVEX, "vfxSpawnName": ""}])

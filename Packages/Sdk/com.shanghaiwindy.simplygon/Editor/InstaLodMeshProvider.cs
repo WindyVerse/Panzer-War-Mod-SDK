@@ -11,7 +11,7 @@ namespace ShanghaiWindy.Core
 {
     // Cook-time reduction through InstaLOD. Output is cached under CookOutputScope.LodGroupRoot keyed by
     // source mesh content + recipe, so identical parts (wheels, mirrored items) resolve to one asset.
-    public class InstaLodMeshProvider : ILodMeshProvider
+    public class InstaLodMeshProvider : ILodMeshProvider, ILodErrorReducer
     {
         private const string PlaceholderShader = "Hidden/InternalErrorShader";
         private const int OperationTimeoutMs = 10 * 60 * 1000;
@@ -27,6 +27,38 @@ namespace ShanghaiWindy.Core
             {
                 Debug.LogError($"[InstaLOD] {meshName}: {e.Message}\n{e.StackTrace}");
                 return null;
+            }
+        }
+
+        public bool IsReady(out string reason)
+        {
+            try
+            {
+                EnsureNativeReady();
+                reason = null;
+                return true;
+            }
+            catch (Exception e)
+            {
+                reason = e.Message;
+                return false;
+            }
+        }
+
+        public bool TryReduce(LodMeshData source, in LodErrorRecipe recipe, out LodMeshData result, out string error)
+        {
+            try
+            {
+                EnsureNativeReady();
+                result = InstaLodErrorReducer.Reduce(source, recipe);
+                error = null;
+                return true;
+            }
+            catch (Exception e)
+            {
+                result = null;
+                error = e.Message;
+                return false;
             }
         }
 

@@ -2,11 +2,12 @@
 -- LuaEnv with the full globals, right after the sandbox's host table chunk (MiniGameHost/HostTable,
 -- ModePackHost/HostTable) set SANDBOX_HOST. It builds the wrapped primitives once, removes every way back to C# and the
 -- file system, then loads the sandbox's root module and the pack entry as text. Nothing below hands a C# object to
--- pack or prelude code.
+-- pack or prelude code. LuaWatch came first (LuaSandbox/Watchdog.lua): coroutine and xpcall are its guarded versions, and
+-- it stops a call over the time or memory budget, so nothing here deals with that.
 --
 -- SANDBOX_HOST fields:
 --   name        text for messages ("mini-game", "mode pack")
---   primitives  the C# primitive class (budget, modules, entry, log)
+--   primitives  the C# primitive class (modules, entry, log)
 --   roots       { { prefix = "windy", init = "windy/init" }, ... }: prelude module roots; the first is the sandbox's own,
 --               its init chunk receives the host table and returns the namespace whose run(class) takes the entry
 --   build       function() -> the host table (closures over the primitives)
@@ -15,89 +16,20 @@ local config = SANDBOX_HOST
 SANDBOX_HOST = nil
 
 local P = config.primitives
-local HOOK_INSTRUCTIONS = P.HookInstructions
 local MAX_STRING_REP_BYTES = P.MaxStringRepBytes
 
 local G = _G
 local textLoad = load
-local setHook = debug.sethook
 local debugTraceback = debug.traceback
-local coroutineCreate = coroutine.create
-local coroutineResume = coroutine.resume
-local coroutineYield = coroutine.yield
-local coroutineStatus = coroutine.status
-local coroutineRunning = coroutine.running
-local coroutineIsYieldable = coroutine.isyieldable
-local realPcall = pcall
-local realXpcall = xpcall
 local realError = error
 local realSelect = select
 local realType = type
 local realTostring = tostring
-local realSetmetatable = setmetatable
 local realCollectgarbage = collectgarbage
 local stringRep = string.rep
 local stringGsub = string.gsub
 local stringSub = string.sub
 local tableConcat = table.concat
-local tablePack = table.pack
-local tableUnpack = table.unpack or unpack
-
--- The error value of an aborted call. Wrapped pcall / xpcall / resume pass it on, so game code cannot swallow it.
-local abortMessage = config.name .. " call aborted: time or memory budget exceeded"
-local ABORT = realSetmetatable({}, {
-    __tostring = function()
-        return abortMessage
-    end
-})
-
-local function budgetHook()
-    if P.IsOverBudget(realCollectgarbage("count")) then
-        realError(ABORT, 0)
-    end
-end
-
-local function passAbort(ok, ...)
-    if not ok and realSelect(1, ...) == ABORT then
-        realError(ABORT, 0)
-    end
-    return ok, ...
-end
-
-local function safePcall(fn, ...)
-    return passAbort(realPcall(fn, ...))
-end
-
-local function safeXpcall(fn, handler, ...)
-    local function guardedHandler(err)
-        if err == ABORT then
-            return ABORT
-        end
-        return handler(err)
-    end
-    return passAbort(realXpcall(fn, guardedHandler, ...))
-end
-
-local function safeCreate(fn)
-    local thread = coroutineCreate(fn)
-    setHook(thread, budgetHook, "", HOOK_INSTRUCTIONS)
-    return thread
-end
-
-local function safeResume(thread, ...)
-    return passAbort(coroutineResume(thread, ...))
-end
-
-local function safeWrap(fn)
-    local thread = safeCreate(fn)
-    return function(...)
-        local results = tablePack(coroutineResume(thread, ...))
-        if not results[1] then
-            realError(results[2], 0)
-        end
-        return tableUnpack(results, 2, results.n)
-    end
-end
 
 local function safeRep(text, count, separator)
     local length = #realTostring(text) * count
@@ -117,11 +49,8 @@ local function safeCollectgarbage(option)
     return 0
 end
 
--- The error with its Lua stack; an aborted call's value passes unchanged.
+-- The error with its Lua stack.
 local function traceback(err, level)
-    if err == ABORT then
-        return ABORT
-    end
     if level == nil then
         level = 1
     end
@@ -143,8 +72,8 @@ host.setDispatcher = function(dispatcher) preludeDispatch = dispatcher end
 host.traceback = traceback
 
 local SAFE_GLOBALS = {
-    "assert", "error", "getmetatable", "ipairs", "next", "pairs", "rawequal", "rawget", "rawlen", "rawset",
-    "select", "setmetatable", "tonumber", "tostring", "type", "_VERSION"
+    "assert", "error", "getmetatable", "ipairs", "next", "pairs", "pcall", "rawequal", "rawget", "rawlen", "rawset",
+    "select", "setmetatable", "tonumber", "tostring", "type", "xpcall", "_VERSION"
 }
 
 local safeString = copyTable(string)
@@ -153,15 +82,7 @@ safeString.rep = safeRep
 local safeTable = copyTable(table)
 local safeMath = copyTable(math)
 local safeUtf8 = copyTable(utf8)
-local safeCoroutine = {
-    create = safeCreate,
-    resume = safeResume,
-    wrap = safeWrap,
-    yield = coroutineYield,
-    status = coroutineStatus,
-    running = coroutineRunning,
-    isyieldable = coroutineIsYieldable
-}
+local safeCoroutine = copyTable(coroutine)
 
 local function printToLog(...)
     local count = realSelect("#", ...)
@@ -182,8 +103,6 @@ local function newEnvironment(requireFunction)
     env.math = safeMath
     env.utf8 = safeUtf8
     env.coroutine = safeCoroutine
-    env.pcall = safePcall
-    env.xpcall = safeXpcall
     env.collectgarbage = safeCollectgarbage
     env.print = printToLog
     env.require = requireFunction
@@ -292,9 +211,6 @@ local function dispatch(kind, handle, args)
 end
 
 P.SetDispatcher(dispatch)
-
--- The main thread is hooked from here on; coroutines are hooked when created.
-setHook(budgetHook, "", HOOK_INSTRUCTIONS)
 
 -- Strings keep their methods but no longer hand out the real string table.
 local stringMetatable = getmetatable("")

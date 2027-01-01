@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1042130866, guid: 0512a3c011ce1c84db3d9ccc1f4d6d2e, type: 3}
+  m_Name: BuildPipeline-CookSample
+  m_EditorClassIdentifier: 
+  linkedObjects:
+  - {fileID: 11400000, guid: f4950dd42c1735f4da547a0efeec7bcf, type: 2}
+  isLoadManifest: 1
+  shareDependenceShaders: 1
+  shareDependenceTextures: 1
+  shareDependenceModels: 0
+  shareDependenceMaterials: 1
+  shareDependenceAssets: 1
+  sharedBlockInfos: []
+  sharedBundleNum: 0
+  appenModPackHashToDependences: 1
+  forceRepackPrefabBeforeBuild: 0
+  shaderCollectionData: {fileID: 0}
+  configPaths: []
+  modelBuildQuality: 0
+  unitPackFormat: 0
+  linkedModPackage: {fileID: 11400000, guid: 0ce89206aa65d0241bc559f0bf6059a7, type: 2}
+  isEncryption: 0
+  encryptionKey: 
+  encryptionIV: 
+  isBuildLog: 0
+  atlasIndexes: []

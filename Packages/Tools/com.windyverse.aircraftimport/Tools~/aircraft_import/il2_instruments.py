@@ -934,10 +934,15 @@ def _smoothing(sidecar):
 
 def _constants(sidecar):
     """Class fields set only to a literal, by their value: states the pilot toggles in IL-2 (the sight's sun filter,
-    dimPosition), which our game keeps at the class's initial value."""
+    dimPosition), which our game keeps at the class's initial value. A stepped toggle (the export's `rest`: the
+    Ki-84's dimmer, the A6M2's standby sight) takes the value its tick walks it to with the dimmer toggle off and the
+    cockpit intact."""
     fields = (sidecar.get("class") or {}).get("fields") or []
     constants = {}
     for field in fields:
+        if field.get("rest") is not None:
+            constants[field["field"]] = float(field["rest"])
+            continue
         if field.get("channels") or field.get("smoothing"):
             continue
         match = re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)[fd]?\s*", field.get("raw") or "")

@@ -109,7 +109,6 @@ DIYMapBaseData = CS.ShanghaiWindy.Core.DIYMapBaseData
 SerializeVector3 = CS.ShanghaiWindy.Core.Data.SerializeVector3
 uGUI_Localization = CS.ShanghaiWindy.Core.uGUI_Localization
 
-OutlineHelper = CS.OutlineHelper
 HitBox = CS.ShanghaiWindy.Core.HitBox
 InternalModule = CS.ShanghaiWindy.Core.InternalModule
 
