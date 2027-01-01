@@ -2,15 +2,19 @@
 
 - 下载 `Panzer-War-Mod-SDK-sdk-*.zip`，完整解压后打开其中的 `UnityProject`。
 - ZIP 包含实际 DLL 和全部本地依赖；Git 克隆用户需要安装 Git LFS 并运行 `git lfs pull`。
+- **着色器体积：** 打包时，没有地图内容的包（载具、材质、特效等）自动去掉光照贴图变体，着色器体积可以小好几倍，加载更快、更省内存。之前带着这些变体发布的包，用新版 SDK 重新打包即可。包含地图、DIY 地图部件或场景的包不受影响；如果其他包的地图要用本包的着色器，请在构建管线上勾选“保留光照贴图变体”。
+- **Shader size:** packs without map content (vehicles, materials, effects) are now built without lightmap variants. Their shaders can be several times smaller, load faster and use less memory. Rebuild packs published with these variants. Packs with a map, DIY map parts or a scene are unchanged; tick "Keep Lightmap Variants" on the build pipeline if a map in another pack uses your shaders.
+- **编辑器脚本：** `AssetShaderManager.AsyncApplySrpMat` 和 `BaseInitSystem.ApplySRPMat` 已移除，改用 `SurfaceMaterials` 和 `MaterialScope`。没有自己写脚本的作者不受影响。
+- **Editor scripts:** `AssetShaderManager.AsyncApplySrpMat` and `BaseInitSystem.ApplySRPMat` are gone; use `SurfaceMaterials` and `MaterialScope`. Authors without scripts of their own are not affected.
 - 保留载具、地图、瞄具、涂装、贴花等用户示例，SDK 与官方模组工程同步。
-- 飞机导入：新增炮手和投弹手座舱、轰炸瞄准具、可操作座舱盖、座舱 PBR 材质（在游戏里显示需要下一次游戏更新）；发动机细节、挂载阻力和破损外观按 IL-2 数据对齐。挂载和武器方案可以直接用文字标签命名。
+- 飞机导入：新增炮手和投弹手座舱、轰炸瞄准具、可操作座舱盖、座舱 PBR 材质；发动机细节、挂载阻力和破损外观按 IL-2 数据对齐。挂载和武器方案可以直接用文字标签命名。
 - 飞机拟真数据格式仍是 12，正式版客户端能读。以后只在不兼容改动时才升级，新增字段一律可选。校验工具会拦下比 SDK 更新的格式。
-- 弹药资产的面板会显示当前生效的模块伤害规则；HEAT、HE 和 HESH 默认不再跳弹。新的穿深和碎片规则随下一次游戏更新生效。
+- 弹药资产的面板会显示当前生效的模块伤害规则；HEAT、HE 和 HESH 默认不再跳弹。
 - 街机飞机数据：`wingArea` 是按 8000 kg 归一化的约定值（常用 35），不要填真实翼面积，否则轻型飞机会很迟钝。
 - `aero_sim` 可以在编辑器里离线对比飞行数据（极速、爬升、盘旋、失速、滚转、加速），不用进 Play，也不改资产：`http://localhost:19840/aero_sim` 或 MCP 桥。
-- Aircraft import: gunner and bomb aimer cockpits, bombsights, working canopies and PBR cockpit materials (shown in the game from its next update); engine details, store drag and damage visuals follow the IL-2 data. Stores and loadouts can be named with plain text labels.
+- Aircraft import: gunner and bomb aimer cockpits, bombsights, working canopies and PBR cockpit materials; engine details, store drag and damage visuals follow the IL-2 data. Stores and loadouts can be named with plain text labels.
 - The realistic flight data format stays at 12, which released clients read. It only changes for incompatible data from now on; new fields are optional. Validation rejects data newer than the SDK.
-- Bullet assets show the module damage rule in effect; HEAT, HE and HESH no longer ricochet by default. The new penetration and fragment rules take effect with the next game update.
+- Bullet assets show the module damage rule in effect; HEAT, HE and HESH no longer ricochet by default.
 - Arcade aircraft data: `wingArea` is a value against an 8000 kg reference mass (usually 35). Do not enter the real wing area, or light aircraft turn sluggish.
 - `aero_sim` compares flight data offline in the editor (top speed, climb, turn, stall, roll, acceleration) without Play and without writing assets: `http://localhost:19840/aero_sim` or the MCP bridge.
 - Bf 109 F-2 飞机示例是完整配置：座舱、伤害盒与内部模块、破损、武器和拟真飞行数据，发行流程会构建它的模组包。
